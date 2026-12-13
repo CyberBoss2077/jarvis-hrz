@@ -272,7 +272,7 @@ def _espera_cierre(exe_stem: str, tope: float = 3.0) -> bool:
 _PROTEGIDOS = {
     "system", "registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass",
     "svchost", "dwm", "explorer", "fontdrvhost", "sihost", "ctfmon", "audiodg",
-    "msmpeng", "python", "pythonw", "jarvis-hrz", "msedgewebview2",
+    "msmpeng", "python", "pythonw", "jarvis-hrz", "viernes", "msedgewebview2",
 }
 
 

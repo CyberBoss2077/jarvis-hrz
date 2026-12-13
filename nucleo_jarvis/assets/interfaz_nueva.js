@@ -1,4 +1,4 @@
-// ============ JARVIS-HRZ - Solo interfaz (sin funcionalidades) ============
+// ============ VIERNES - Solo interfaz (sin funcionalidades) ============
 // Este archivo contiene unicamente comportamiento visual: toggles, abrir/cerrar
 // modales, autoajuste del textarea y mostrar/ocultar contrasenas.
 // No hace peticiones de red ni guarda datos.

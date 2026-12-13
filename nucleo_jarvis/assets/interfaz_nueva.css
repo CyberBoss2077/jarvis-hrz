@@ -588,7 +588,7 @@ body::after {
   margin-right: 0;
 }
 
-/* Badge de versión: mismo color del texto "JARVIS-HRZ", con fondo tipo pastilla
+/* Badge de versión: mismo color del texto "VIERNES", con fondo tipo pastilla
    para que se lea como una etiqueta clara de la versión en uso. */
 .header-version {
   display: inline-flex;

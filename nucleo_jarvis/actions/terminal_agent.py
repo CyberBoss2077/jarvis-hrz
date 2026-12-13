@@ -41,7 +41,7 @@ import uuid
 from pathlib import Path
 
 # ── Ajustes ────────────────────────────────────────────────────────────────
-TITULO_CONSOLA = "JARVIS-HRZ  ·  Terminal"
+TITULO_CONSOLA = "VIERNES  ·  Terminal"
 MAX_SALIDA = 3000          # chars de salida que se devuelven al modelo
 TIMEOUT_DEFECTO = 120
 TIMEOUT_MAX = 600
@@ -194,7 +194,7 @@ function Marco-Fila($texto, $color, $n) {
 $anchoMarco = [Math]::Min(64, $ancho - 4)
 Escribir '' 'Gray'
 Escribir ("  " + $esqTL + ($borde * $anchoMarco) + $esqTR) 'DarkCyan'
-Marco-Fila "JARVIS-HRZ   Terminal de operaciones" 'Cyan' $anchoMarco
+Marco-Fila "VIERNES   Terminal de operaciones" 'Cyan' $anchoMarco
 Marco-Fila "" 'Gray' $anchoMarco
 Marco-Fila "Equipo    $env:COMPUTERNAME\$env:USERNAME" 'Gray' $anchoMarco
 Marco-Fila "Shell     PowerShell $($PSVersionTable.PSVersion)" 'DarkGray' $anchoMarco
