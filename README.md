@@ -1,4 +1,11 @@
-# JARVIS-HRZ
+# VIERNES
+
+> El asistente se llama **VIERNES** (FRIDAY en inglés). El ejecutable instalado,
+> su carpeta en `%LOCALAPPDATA%` y el repositorio siguen diciendo `JARVIS-HRZ`:
+> son nombres de ARCHIVO y de CARPETA, no el nombre del asistente. Cambiarlos
+> deja huérfanos tus datos (cuentas de Google, memoria, tokens), así que se
+> renombran aparte y con migración, no de pasada.
+
 
 Asistente de escritorio para Windows: habla, escucha, controla el PC, recuerda lo
 que le cuentas y usa herramientas (navegador, archivos, código, WhatsApp, ajedrez,

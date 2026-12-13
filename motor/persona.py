@@ -77,6 +77,33 @@ def bloque_hora(ahora: datetime | None = None, al_conectar: bool = False) -> str
     return txt
 
 
+def _bloque_idioma(code) -> str:
+    """Instrucción de idioma, a partir de lo que el usuario eligió.
+
+    Antes esta línea decía "español (Colombia)" a secas, escrito a mano: daba
+    igual lo que se eligiera en Configuración, la personalidad siempre pedía
+    español y acababa peleándose con el idioma de la sesión.
+
+    En modo automático no se nombra ningún idioma: se le pide que conteste en
+    el del usuario y que cambie con él dentro de la misma conversación.
+    """
+    try:
+        from config.idiomas import IDIOMAS_JARVIS, IDIOMA_AUTO, normalizar_idioma
+    except Exception:
+        return ("[IDIOMA] Responde en el idioma en el que te hable el usuario.")
+    code = normalizar_idioma(code)
+    if not code or code == IDIOMA_AUTO:
+        return (
+            "[IDIOMA] Responde SIEMPRE en el idioma en el que te hable el usuario, y cambia con él "
+            "dentro de la misma conversación. No anuncies el cambio ni preguntes qué idioma quiere."
+        )
+    nombre = IDIOMAS_JARVIS.get(code, code)
+    return (
+        f"[IDIOMA] Responde en {nombre} ({code}), salvo que el usuario te pida otro idioma "
+        "explícitamente o te escriba en otro."
+    )
+
+
 def construir(cfg: dict, mapa_pantallas: str = "", perfil: str = "", ubicacion: str = "") -> str:
     base = (RAIZ / "persona.txt").read_text(encoding="utf-8")
     trat = cfg.get("tratamientos") or ["señor", "jefe"]
@@ -85,7 +112,7 @@ def construir(cfg: dict, mapa_pantallas: str = "", perfil: str = "", ubicacion: 
         base,
         "[TRATAMIENTO — OBLIGATORIO] Dirígete al usuario solo como: " + ", ".join(f"«{t}»" for t in trat)
         + ". Alterna entre ellas.",
-        "Idioma: español (Colombia). Responde siempre en español salvo que el usuario pida otro idioma.",
+        _bloque_idioma(cfg.get("idioma")),
     ]
     if ubicacion:
         partes.append(f"[UBICACIÓN ACTUAL DEL USUARIO] {ubicacion} (la que guardó en Configuración). Es la que vale para "

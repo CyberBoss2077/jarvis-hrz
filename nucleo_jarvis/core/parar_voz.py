@@ -22,7 +22,7 @@ from typing import Callable, Optional
 # ("para usted", "para mañana"), pero aquí solo se evalúa el audio en el que el
 # detector ya notó voz NUEVA encima del eco, así que el riesgo es bajo.
 PARAR = ("para", "párale", "detente", "basta", "cállate", "callate", "silencio", "alto",
-         "stop", "espera", "viernes", "biernes",
+         "stop", "espera", "viernes", "biernes", "friday", "fraidei",
          "pare", "espere", "cállese")
 # Palabras que VIERNES dice él mismo todo el rato ("para usted", "espera un momento…"): su eco
 # las activaba solas y le cortaban la respuesta. Solo cuentan si lo reconocido es CORTO (1-2
@@ -30,7 +30,7 @@ PARAR = ("para", "párale", "detente", "basta", "cállate", "callate", "silencio
 # "viernes" va aquí por la misma razón que "para": es el día de la semana y
 # aparece en cualquier frase ("el viernes te aviso"). Solo corta dicho solo.
 _AMBIGUAS = {"para", "pare", "espera", "espere", "alto", "silencio",
-             "viernes", "biernes"}
+             "viernes", "biernes", "friday", "fraidei"}
 _DISTRACTORES = ("el", "la", "de", "que", "en", "y", "los", "un", "una", "es", "se", "por",
                  "con", "no", "su", "al", "lo", "como", "más", "pero", "sus", "le", "ya",
                  "o", "fue", "este", "ha", "sí", "porque", "esta", "son", "entre", "cuando",

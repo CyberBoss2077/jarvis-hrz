@@ -1,5 +1,7 @@
 # --- Runtime y binarios ---
 JARVIS-HRZ.exe
+VIERNES.exe
+Viernes.exe
 _internal/
 datos/
 __pycache__/

@@ -1001,6 +1001,33 @@ class _Api:
 
     # ---- Idioma en el que habla VIERNES ----
 
+    @staticmethod
+    def _tabla_idiomas():
+        """Tabla de idiomas, venga de donde venga.
+
+        Se prueban tres sitios, en este orden:
+          1. `main`, que es donde vivía y donde puede estar actualizada.
+          2. `__main__`, que es el nombre REAL del script de arranque en la app
+             empaquetada: ahí `import main` falla, y ese fallo era justo el que
+             dejaba el desplegable de idiomas con solo "Automático" y "español".
+          3. `config/idiomas.py`, la copia del repo, que siempre está.
+
+        Devuelve (IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO, normalizar_idioma).
+        """
+        import importlib
+        for modulo in ("main", "__main__"):
+            try:
+                m = importlib.import_module(modulo)
+                if all(hasattr(m, a) for a in
+                       ("IDIOMAS_JARVIS", "IDIOMA_DEFAULT", "IDIOMA_AUTO", "normalizar_idioma")):
+                    return (m.IDIOMAS_JARVIS, m.IDIOMA_DEFAULT,
+                            m.IDIOMA_AUTO, m.normalizar_idioma)
+            except Exception:
+                pass
+        from config.idiomas import (IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO,
+                                    normalizar_idioma)
+        return IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO, normalizar_idioma
+
     def get_languages(self):
         """Idiomas disponibles y el que está elegido ahora.
 
@@ -1008,8 +1035,8 @@ class _Api:
         usuario); el resto son idiomas fijos ordenados por nombre.
         """
         try:
-            from main import (IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO,
-                              normalizar_idioma)
+            (IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO,
+             normalizar_idioma) = self._tabla_idiomas()
         except Exception as e:
             return {"ok": False, "error": str(e), "items": []}
         cfg = _leer_cfg()
@@ -1033,7 +1060,7 @@ class _Api:
         idioma anterior hasta el siguiente arranque.
         """
         try:
-            from main import normalizar_idioma
+            normalizar_idioma = self._tabla_idiomas()[3]
             # Se guarda SIEMPRE normalizado: un código que la API no acepte
             # cierra la sesión con un 1007 y la deja reintentando en bucle.
             code = normalizar_idioma(code)

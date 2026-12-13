@@ -186,6 +186,25 @@ PALABRAS_CLAVE = (
     # Formas truncadas: la 's' final se pierde a menudo en el corte del lote de
     # audio. Siguen teniendo dos sílabas, así que no colisionan con nada corto.
     "vierne", "bierne",
+    # --- El nombre en inglés ---
+    # VIERNES y FRIDAY son el mismo nombre, y el usuario puede llamarlo en
+    # cualquiera de los dos idiomas.
+    #
+    # AVISO, porque aquí hay un límite que no depende del código: el modelo
+    # local de Vosk es el PEQUEÑO DE ESPAÑOL. Su vocabulario es español, y una
+    # palabra que no esté en él Vosk la ignora al armar la gramática, sin dar
+    # ningún error. Así que estas formas están puestas para que funcionen si el
+    # modelo las conoce, y si no las conoce, no estorban: no cuestan nada ni
+    # rompen nada, simplemente no llegan a dispararse.
+    #
+    # Las grafías son españolas a propósito: lo que escucha Vosk no es cómo se
+    # escribe "Friday" sino cómo suena dicho en voz alta, y la transcripción
+    # sale con letras españolas.
+    #
+    # Esto solo afecta a DESPERTAR desde el reposo. Una vez abierta la ventana
+    # de escucha, lo que se dice va al modelo de la nube, que entiende los dos
+    # nombres en cualquier idioma sin depender de esta lista.
+    "friday", "fraidei", "fraide", "fraidi", "fraiday",
 )
 
 # Determinantes y preposiciones que delatan que "viernes" es el DÍA y no una
@@ -200,6 +219,10 @@ _ANTES_DE_DIA = frozenset((
     "el", "este", "ese", "aquel", "los", "esos", "del", "al",
     "proximo", "proximos", "pasado", "pasados", "siguiente", "cada",
     "otro", "mismo", "un", "algun", "hasta",
+    # Las inglesas, por lo mismo: "on Friday", "this Friday", "by Friday".
+    # Con el modelo español rara vez llegarán a transcribirse, pero si algún
+    # día se cambia a un modelo multilingüe el filtro ya está puesto.
+    "on", "this", "last", "next", "every", "by", "until", "till",
 ))
 
 # La gramática de Vosk se restringe a un puñado de palabras: el reconocimiento se

@@ -35,6 +35,33 @@ _SESION_PERDIDA = ("not found", "expired", "already exists", "invalid session ha
 _CUOTA_O_LLAVE = ("quota", "429", "resource_exhausted", "api key", "api_key", "permission", "403")
 
 
+
+def _codigo_api(code) -> str:
+    """Código de idioma que la API de audio acepta de verdad.
+
+    Devuelve el español soportado si el valor guardado no se reconoce, y el
+    idioma del sistema cuando el modo es "automático".
+    """
+    try:
+        from config.idiomas import normalizar_idioma, IDIOMA_AUTO, IDIOMA_DEFAULT
+    except Exception:
+        return "es-US"
+    code = normalizar_idioma(code)
+    if code and code != IDIOMA_AUTO:
+        return code
+    if code == IDIOMA_AUTO:
+        # Punto de partida del reconocimiento: el idioma del sistema, si está
+        # soportado. El modelo cambia de idioma solo, por prompt.
+        try:
+            import locale
+            base = normalizar_idioma((locale.getdefaultlocale()[0] or "").replace("_", "-"))
+            if base and base != IDIOMA_AUTO:
+                return base
+        except Exception:
+            pass
+    return IDIOMA_DEFAULT
+
+
 def _cfg_vad(cfg: dict) -> dict:
     silencio = max(200, min(2000, int(cfg.get("vad_silencio_ms", 750))))
     ini = "START_SENSITIVITY_" + ("HIGH" if str(cfg.get("vad_inicio", "LOW")).upper() == "HIGH" else "LOW")
@@ -78,7 +105,14 @@ class Sesion:
             sp = types.SpeechConfig(voice_config=types.VoiceConfig(
                 prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=c.get("voz", "Algenib"))))
             try:
-                sp.language_code = c.get("idioma", "es-ES")
+                # El código se NORMALIZA antes de mandarlo. La API solo acepta
+                # su propia lista: "es-ES" (el valor por defecto que traía este
+                # archivo) y "auto" no están en ella, y un código que no acepta
+                # cierra la sesión con un 1007 que la deja reintentando en
+                # bucle. "auto" además no es un idioma, es una regla de
+                # conducta: para el reconocimiento se usa un idioma concreto y
+                # del cambio en caliente se encarga el modelo por prompt.
+                sp.language_code = _codigo_api(c.get("idioma"))
             except Exception:
                 pass
             kw["speech_config"] = sp
