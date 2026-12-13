@@ -2,12 +2,12 @@
 
 Por qué existe
 --------------
-Con el micrófono silenciado en Windows, JARVIS se comportaba exactamente igual
+Con el micrófono silenciado en Windows, VIERNES se comportaba exactamente igual
 que si estuviera roto: arrancaba, decía "Mic stream open" y se quedaba callado
 para siempre. No hay ningún error, ninguna excepción y ningún aviso, porque desde
 dentro todo funciona: el flujo de audio está abierto y llegan bloques. Lo que
 llega es el goteo de un micrófono muteado (del orden de 0,0001 de RMS, unas 100
-veces por debajo del umbral de la palabra clave), así que «JARVIS» nunca se
+veces por debajo del umbral de la palabra clave), así que «VIERNES» nunca se
 detecta y nada sale hacia la nube.
 
 Desde fuera eso se ve como "es lento", "no me responde" o "a veces me oye y a
@@ -49,7 +49,7 @@ def _volumen_microfono():
     apartamento ya cerrado y Windows lanza una violación de acceso
     ("access violation writing 0x1"). Python la reporta como "Exception ignored
     in __del__" y sigue, pero es corrupción de memoria de verdad: en un proceso
-    que corre horas, como JARVIS, acaba en caídas sin explicación.
+    que corre horas, como VIERNES, acaba en caídas sin explicación.
 
     Anular las referencias y forzar el recolector NO alcanza: pycaw retiene por
     dentro alguno de los objetos, así que siempre queda algo que se libera más

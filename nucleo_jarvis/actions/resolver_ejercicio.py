@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """resolver_ejercicio.py — Resuelve ejercicios y los muestra bien formateados en el chat.
 
-Por qué existe: JARVIS habla. Todo lo que responde llega al chat como la
+Por qué existe: VIERNES habla. Todo lo que responde llega al chat como la
 transcripción de lo que dice, y una resolución de matemáticas dictada en voz
 alta es ilegible ("equis al cuadrado más dos equis menos ocho igual a cero,
 entonces equis igual a menos b más menos raíz de...").
 
 Este módulo hace lo contrario: pide la resolución COMPLETA en markdown con
 LaTeX, la inyecta tal cual en el chat (donde KaTeX la renderiza como en un
-libro: fracciones, integrales, raíces) y le devuelve a JARVIS solo una frase
+libro: fracciones, integrales, raíces) y le devuelve a VIERNES solo una frase
 para decir en voz alta. Así el usuario ve el desarrollo paso a paso y escucha
 el resultado.
 
@@ -200,7 +200,7 @@ def _openrouter(prompt: str, img_b64: str = "", mime: str = "", modelo: str = ""
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "HTTP-Referer": "https://github.com/jarvis-beta",
-                "X-Title": "JARVIS AI Assistant",
+                "X-Title": "VIERNES AI Assistant",
                 "Content-Type": "application/json",
             },
             method="POST",
@@ -365,7 +365,7 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
 
     # GEMINI PRIMERO, OpenRouter de respaldo. Antes era al revés, y eso gastaba
     # saldo de OpenRouter para pedirle "google/gemini-2.5-flash": el mismo modelo
-    # al que JARVIS llega gratis con la clave de Gemini del usuario. Cuando el
+    # al que VIERNES llega gratis con la clave de Gemini del usuario. Cuando el
     # saldo se agotaba, resolver ejercicios devolvía HTTP 402 aunque la clave de
     # Gemini estuviera intacta.
     solucion = _gemini(prompt, img_bytes, mime)
@@ -384,8 +384,8 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
                 "frase y sugerile revisar las keys en Configuración.")
 
     # El guion hablado va al final, en una línea "HABLADO:". Se saca del texto
-    # (no es para mostrar) y se le pasa a JARVIS para que lo diga: antes la
-    # herramienta solo decía "no lo leas" y JARVIS se quedaba callado, así que
+    # (no es para mostrar) y se le pasa a VIERNES para que lo diga: antes la
+    # herramienta solo decía "no lo leas" y VIERNES se quedaba callado, así que
     # el usuario veía la solución sin que nadie le explicara nada.
     hablado = ""
     m_hab = re.search(r"^\s*HABLADO\s*:\s*([\s\S]+)$", solucion, re.MULTILINE | re.IGNORECASE)
@@ -403,7 +403,7 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
     if player:
         try:
             # add_solution_message deja un hueco arriba del desarrollo para la
-            # explicación que JARVIS dice a continuación, así queda todo en un
+            # explicación que VIERNES dice a continuación, así queda todo en un
             # solo bloque y en el orden natural: primero el qué, después la
             # cuenta. Si la UI es vieja, cae en el mensaje normal.
             if hasattr(player, "add_solution_message"):

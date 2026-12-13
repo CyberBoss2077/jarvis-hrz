@@ -1,5 +1,5 @@
 """
-core/vision_vivo.py — JARVIS ve la pantalla o la cámara EN VIVO (modo profesor).
+core/vision_vivo.py — VIERNES ve la pantalla o la cámara EN VIVO (modo profesor).
 
 Antes: "¿qué hay en mi pantalla?" tomaba UNA captura, la mandaba a otro modelo, esperaba
 y contaba el resultado (lento, y ciego entre pregunta y pregunta). La cámara no existía.
@@ -19,7 +19,7 @@ from typing import Callable, Optional
 
 # [AUDITORÍA] Valores recalibrados por latencia. Cada imagen que llega al modelo
 # son cientos de tokens que debe procesar ANTES de contestar; a 1 imagen/s (y con
-# la esfera animada de JARVIS "cambiando" la pantalla sin parar) el contexto
+# la esfera animada de VIERNES "cambiando" la pantalla sin parar) el contexto
 # crecía ~15.000 tokens por minuto y las respuestas pasaban de 2 s a 13 s.
 MAX_LADO_PANTALLA = 1024   # sigue siendo legible; "detalle" manda 1920 cuando hace falta
 MAX_LADO_CAMARA = 640
@@ -41,7 +41,7 @@ _WDA_EXCLUDEFROMCAPTURE = 0x11     # Windows 10 2004+: el usuario la ve, la capt
 
 
 def _ventanas_propias() -> list[int]:
-    """Ventanas visibles de nivel superior de ESTE proceso (JARVIS: ventana principal, widget…)."""
+    """Ventanas visibles de nivel superior de ESTE proceso (VIERNES: ventana principal, widget…)."""
     try:
         import ctypes
         import os
@@ -159,7 +159,7 @@ class VisionEnVivo:
         # Alimenta la ventanita flotante de la interfaz; no afecta lo que ve el modelo.
         self._previa = previa
         # ignorar(): True cuando los cambios de pantalla no significan nada (la
-        # ventana activa es la del propio JARVIS, con su esfera animada).
+        # ventana activa es la del propio VIERNES, con su esfera animada).
         self._ignorar = ignorar
         self.guiando = False        # modo profesor: comenta los cambios por su cuenta
         self._pedir_detalle = threading.Event()
@@ -169,7 +169,7 @@ class VisionEnVivo:
         self.monitor = 1
         self._monitor_recordado: Optional[int] = None   # la pantalla que el usuario eligió en esta sesión
         self._reiniciar_previa = False
-        self._ventanas_ocultas: set = set()     # ventanas de JARVIS excluidas de la captura
+        self._ventanas_ocultas: set = set()     # ventanas de VIERNES excluidas de la captura
         self._hilo: Optional[threading.Thread] = None
         self._parar = threading.Event()
         self._inicio = 0.0
@@ -363,11 +363,11 @@ class VisionEnVivo:
                     self._avisar("[VISION] Vista en vivo apagada automáticamente (20 min).")
                     self.modo = None
                     return
-                # [ESPEJO] Al mirar la pantalla, las ventanas de JARVIS (con la ventanita "JARVIS
+                # [ESPEJO] Al mirar la pantalla, las ventanas de VIERNES (con la ventanita "VIERNES
                 # está viendo") se marcan como NO capturables: el usuario las sigue viendo, pero la
                 # captura no las incluye. Sin esto, si la ventanita cae en la pantalla que se mira,
                 # la imagen contiene la ventanita, que contiene la imagen, que…: túnel infinito.
-                # Se repite cada 3 s por si se abre otra ventana de JARVIS (widget, avisos).
+                # Se repite cada 3 s por si se abre otra ventana de VIERNES (widget, avisos).
                 if sct is not None and time.time() - getattr(self, "_t_afinidad", 0.0) > 3.0:
                     self._t_afinidad = time.time()
                     _nuevas = set(_ventanas_propias()) - self._ventanas_ocultas
@@ -430,7 +430,7 @@ class VisionEnVivo:
             self._avisar(f"[VISION] Se detuvo la vista en vivo: {e}")
             self.modo = None
         finally:
-            # [ESPEJO] Al dejar de mirar, las ventanas de JARVIS vuelven a poder capturarse
+            # [ESPEJO] Al dejar de mirar, las ventanas de VIERNES vuelven a poder capturarse
             # (grabadores de pantalla, capturas del propio usuario).
             try:
                 _afinidad(self._ventanas_ocultas, _WDA_NONE)

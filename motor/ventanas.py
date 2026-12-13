@@ -29,7 +29,7 @@ def _ct_user32():
 
 
 def _es_ventana_del_usuario(hwnd) -> bool:
-    """¿Es una ventana real del usuario, y no de JARVIS ni del sistema?
+    """¿Es una ventana real del usuario, y no de VIERNES ni del sistema?
 
     El descarte se hace por PID, no por título. Filtrar por la palabra "jarvis"
     descartaba ventanas legítimas del usuario: el editor abierto en la carpeta
@@ -48,7 +48,7 @@ def _es_ventana_del_usuario(hwnd) -> bool:
         if not user32.IsWindowVisible(hwnd):
             return False
 
-        # Ventanas de este propio proceso (JARVIS): fuera.
+        # Ventanas de este propio proceso (VIERNES): fuera.
         pid = wintypes.DWORD()
         user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
         if pid.value == ctypes.windll.kernel32.GetCurrentProcessId():
@@ -135,7 +135,7 @@ def _buscar_ventana_minimizada() -> int | None:
     """La ventana minimizada más grande del usuario.
 
     Respaldo para "restaura la ventana" cuando no hay memoria de qué minimizó
-    JARVIS (por ejemplo si la minimizó el usuario a mano).
+    VIERNES (por ejemplo si la minimizó el usuario a mano).
     """
     try:
         import ctypes
@@ -163,7 +163,7 @@ def _buscar_ventana_minimizada() -> int | None:
 
 
 def _buscar_ventana_usuario() -> int | None:
-    """Respaldo: la ventana visible más grande que no sea de JARVIS ni del sistema.
+    """Respaldo: la ventana visible más grande que no sea de VIERNES ni del sistema.
 
     Se usa cuando _last_user_hwnd está vacío o ya no es válido (la ventana se
     cerró), para que minimizar/maximizar no se queden sin hacer nada.
@@ -240,7 +240,7 @@ class Ventanas:
                 pass
 
     def jarvis_en_primer_plano(self) -> bool:
-        """La ventana activa pertenece a ESTE proceso (la de JARVIS). Por PID: no depende del título."""
+        """La ventana activa pertenece a ESTE proceso (la de VIERNES). Por PID: no depende del título."""
         try:
             hw = _ct_user32().GetForegroundWindow()
             return bool(hw) and _pid_de(hw) == _pid_propio()
@@ -277,7 +277,7 @@ class Ventanas:
             pass
 
     def a_restaurar(self):
-        """Última minimizada por JARVIS que sigue minimizada; si no, otra de la pila; si no, la minimizada más grande."""
+        """Última minimizada por VIERNES que sigue minimizada; si no, otra de la pila; si no, la minimizada más grande."""
         while self._minimizadas:
             hwnd, _titulo = self._minimizadas[-1]
             if _es_ventana_del_usuario(hwnd) and _esta_minimizada(hwnd):

@@ -141,7 +141,7 @@ def _save_conversation(conv: dict) -> None:
 # ── Guardado en segundo plano ──────────────────────────────────────────────
 # `add_message` lee el archivo entero, lo vuelve a serializar y lo reescribe.
 # Se llamaba de forma SÍNCRONA al cerrar cada turno (una vez para lo que dijo el
-# usuario y otra para lo que contestó JARVIS), dentro del bucle de asyncio que
+# usuario y otra para lo que contestó VIERNES), dentro del bucle de asyncio que
 # atiende el audio. Es decir: dos ciclos completos de disco justo en el instante
 # en que el usuario espera oír la respuesta, y el coste crece con el largo de la
 # conversación.

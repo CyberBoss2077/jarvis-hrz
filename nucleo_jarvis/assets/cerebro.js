@@ -1,10 +1,10 @@
 /* ============================================================================
-   CEREBRO — la memoria de JARVIS a la vista.
-   · Barra lateral: lo que JARVIS sabe de ti, por categorías; borrar un recuerdo o vaciar la memoria.
+   CEREBRO — la memoria de VIERNES a la vista.
+   · Barra lateral: lo que VIERNES sabe de ti, por categorías; borrar un recuerdo o vaciar la memoria.
    · «Ver red neuronal»: la memoria encapsulada en una membrana. Núcleo en el centro, temas (hexágonos) en el
      anillo interior, recuerdos (neuronas) en el exterior. Lo que arrastras se queda donde lo sueltas.
        – Al hablarle, el núcleo se activa; si lo que dices toca un recuerdo, la señal va hasta él.
-       – Cuando JARVIS consulta su memoria: barrido de búsqueda → la señal llega al recuerdo → vuelve al núcleo
+       – Cuando VIERNES consulta su memoria: barrido de búsqueda → la señal llega al recuerdo → vuelve al núcleo
          con la información. Solo se anima lo que de verdad ocurre.
    Datos: window.pywebview.api.cerebro_datos() / cerebro_grafo() (solo lectura, datos/memoria.db).
    Eventos: Python llama a window.cerebroPulso({tipo, datos, consulta, clave, categoria}).
@@ -115,7 +115,7 @@
   }
 
   function borrarDato(id, clave) {
-    confirmar('¿Olvidar este recuerdo?', `«${clave}» se borrará de la memoria de JARVIS para siempre.`, async () => {
+    confirmar('¿Olvidar este recuerdo?', `«${clave}» se borrará de la memoria de VIERNES para siempre.`, async () => {
       const a = api();
       const r = a && a.cerebro_borrar_dato ? await a.cerebro_borrar_dato(id) : null;
       if (window.mostrarToast) window.mostrarToast(r && r.ok ? `«${clave}»` : 'No se pudo borrar', r && r.ok ? 'success' : 'error', r && r.ok ? 'Recuerdo olvidado' : 'Error');
@@ -127,7 +127,7 @@
   function limpiar(que) {
     const t = (_datos && _datos.totales) || {};
     const textos = que === 'todo'
-      ? ['¿Vaciar la memoria de JARVIS?', `Se borrarán ${t.datos || 0} recuerdos, el historial antiguo y las copias de seguridad. JARVIS quedará como nuevo. No se puede deshacer.`, 'Vaciar']
+      ? ['¿Vaciar la memoria de VIERNES?', `Se borrarán ${t.datos || 0} recuerdos, el historial antiguo y las copias de seguridad. VIERNES quedará como nuevo. No se puede deshacer.`, 'Vaciar']
       : ['¿Borrar el historial antiguo?', `Se borrarán ${t.frases || 0} frases de conversaciones guardadas antes y su copia de seguridad. Tus recuerdos se conservan.`, 'Borrar'];
     confirmar(textos[0], textos[1], async () => {
       const a = api();
@@ -139,7 +139,7 @@
     }, textos[2]);
   }
 
-  // La barra lateral NO reacciona a lo que JARVIS piensa o busca (ni avisos, ni tarjetas que se abren, ni
+  // La barra lateral NO reacciona a lo que VIERNES piensa o busca (ni avisos, ni tarjetas que se abren, ni
   // desplazamientos): solo se actualiza en silencio cuando cambia lo guardado. La actividad se ve en la red.
   function mostrarActividad() {}
 
@@ -619,7 +619,7 @@
     const vacio = $('cbCargando');
     if (vacio) {
       vacio.style.display = datos.length ? 'none' : 'flex';
-      vacio.textContent = 'Todavía no hay recuerdos. Cuéntale algo a JARVIS y aparecerá aquí.';
+      vacio.textContent = 'Todavía no hay recuerdos. Cuéntale algo a VIERNES y aparecerá aquí.';
     }
     pintarDetalle();
   }
@@ -800,7 +800,7 @@
       viaje(dest.slice(0, 6), {
         color: morado ? '#a78bfa' : '#667085', colorVuelta: '#ffffff',
         alLlegar: (n) => estado(`Recuerdo encontrado: <b>${esc(n.label)}</b>`, 2400),
-        alVolver: (n) => estado(`Información enviada a JARVIS: <b>${esc(n.detalle || n.label)}</b>`, 3000),
+        alVolver: (n) => estado(`Información enviada a VIERNES: <b>${esc(n.detalle || n.label)}</b>`, 3000),
       });
     } else if (ev.tipo === 'guardado') {
       estado(`Nuevo recuerdo: <b>${esc(ev.clave || '')}</b>`, 3500);

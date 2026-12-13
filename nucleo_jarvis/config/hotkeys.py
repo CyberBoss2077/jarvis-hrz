@@ -1,4 +1,4 @@
-"""hotkeys.py — Atajos de teclado GLOBALES de JARVIS (configurables).
+"""hotkeys.py — Atajos de teclado GLOBALES de VIERNES (configurables).
 
 Antes los atajos estaban clavados a fuego en main.py: Ctrl+Space para el
 micrófono y Shift+Space para interrumpir, registrados una sola vez al arrancar
@@ -26,7 +26,7 @@ DEFAULTS: dict = {
 # Acciones soportadas: (clave en config, id de hotkey Win32, nombre legible)
 ACTIONS: tuple[tuple[str, int, str], ...] = (
     ("hotkey_toggle_mic", 1, "Activar/desactivar micrófono"),
-    ("hotkey_interrupt", 2, "Interrumpir a JARVIS"),
+    ("hotkey_interrupt", 2, "Interrumpir a VIERNES"),
 )
 
 # Combinaciones ofrecidas en la interfaz. Se evitan las que Windows reserva

@@ -1,11 +1,11 @@
-"""motor/telefono.py — JARVIS en el teléfono (app web instalable / PWA). Ver docs/telefono.md.
+"""motor/telefono.py — VIERNES en el teléfono (app web instalable / PWA). Ver docs/telefono.md.
 
 Qué hace
   · Servidor HTTPS + WebSocket (aiohttp) en el mismo bucle asyncio del motor, puerto `telefono.puerto` (8765).
   · El teléfono se EMPAREJA escaneando un QR del panel «Teléfono»: el QR lleva un código de un solo uso (10 min) que se
     cambia por una llave de dispositivo (256 bits). En disco solo se guarda su huella SHA-256 (datos/telefono/).
   · Por el WebSocket: el teléfono manda texto, órdenes («parar») y audio del micrófono (PCM 16 kHz); recibe lo que se
-    dice (transcripciones), el estado de JARVIS y su voz (PCM 24 kHz) para oírla allí.
+    dice (transcripciones), el estado de VIERNES y su voz (PCM 24 kHz) para oírla allí.
   · Una sola forma de llegar: INTERNET, con Tailscale Funnel. Dirección FIJA https://<pc>.<red>.ts.net con
     certificado válido de verdad: funciona con datos móviles o con cualquier Wi-Fi, el navegador no avisa de nada y
     el teléfono puede INSTALARLA como app (PWA). El teléfono no necesita nada.
@@ -15,7 +15,7 @@ Qué hace
     únicamente porque Funnel necesita algo a lo que apuntar: nunca se reparte esa dirección al teléfono, porque un
     certificado propio sobre una IP no es de confianza y el navegador no deja instalar la app.
 
-Seguridad: quien tenga una llave de dispositivo puede pedirle a JARVIS lo mismo que tú (abrir programas, enviar
+Seguridad: quien tenga una llave de dispositivo puede pedirle a VIERNES lo mismo que tú (abrir programas, enviar
 WhatsApp…). Todo (salvo los archivos de la app) exige llave. Quita los dispositivos que no uses desde el panel.
 """
 from __future__ import annotations
@@ -46,11 +46,14 @@ CERT, LLAVE = CARPETA / "cert.pem", CARPETA / "llave.pem"
 TIPOS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json",
          ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".woff2": "font/woff2"}
-# Tailscale propio de JARVIS: todo dentro del proyecto, nada instalado en Windows.
+# Tailscale propio de VIERNES: todo dentro del proyecto, nada instalado en Windows.
 TS_DIR = RAIZ / "datos" / "tailscale"
 TS_BIN = TS_DIR / "bin"                        # tailscale.exe + tailscaled.exe (se bajan solos la primera vez)
 TS_ESTADO = TS_DIR / "estado"                  # cuenta, llave del nodo y configuración del Funnel
 TS_SOCK = r"\\.\pipe\jarvis-tailscaled"        # canal propio (no el del Tailscale del sistema)
+# NO se renombra con el asistente: es el nombre del equipo en la red de
+# Tailscale, y de él sale la dirección pública del teléfono. Cambiarlo registra
+# un nodo nuevo y la dirección guardada en el móvil deja de funcionar.
 TS_NOMBRE = "jarvis"                           # → https://jarvis.<tu-red>.ts.net
 TS_PAQUETES = "https://pkgs.tailscale.com/stable/"
 # Versiones de Tailscale con Funnel roto desde fuera (el nombre resuelve pero el TLS se corta: ERR_CONNECTION_CLOSED).
@@ -115,11 +118,11 @@ def _ips_publicas(host: str) -> tuple[list[str], str]:
 
 def probar_publico(host: str, salud_id: str) -> tuple[str, str]:
     """Abre https://<host>/api/salud COMO LO HARÍA EL TELÉFONO (DNS público, certificado verificado, ida y vuelta por
-    los servidores de Tailscale) y comprueba que contesta ESTE JARVIS.
+    los servidores de Tailscale) y comprueba que contesta ESTE VIERNES.
 
     Devuelve (estado, detalle): ok | dns (el nombre aún no está publicado) | tls (la conexión segura se corta: el fallo
     típico de Funnel, el que el teléfono muestra como «no se puede acceder» / ERR_CONNECTION_CLOSED) | reenvio
-    (Tailscale contesta pero no llega a JARVIS) | red (no se pudo conectar) | http (respuesta inesperada)."""
+    (Tailscale contesta pero no llega a VIERNES) | red (no se pudo conectar) | http (respuesta inesperada)."""
     import ssl
     ips, motivo = _ips_publicas(host)
     if not ips:
@@ -163,9 +166,9 @@ def probar_publico(host: str, salud_id: str) -> tuple[str, str]:
         if codigo == 200 and salud_id.encode() in datos:
             return "ok", ""
         if codigo == 200 and b'"jarvis"' in datos:
-            return "http", "En esa dirección contesta OTRO JARVIS (otra instalación conectada a la misma cuenta)."
+            return "http", "En esa dirección contesta OTRO VIERNES (otra instalación conectada a la misma cuenta)."
         if codigo in (502, 503, 504):
-            return "reenvio", f"Tailscale contesta ({codigo}) pero no llega a JARVIS."
+            return "reenvio", f"Tailscale contesta ({codigo}) pero no llega a VIERNES."
         if codigo == 0:
             ultimo = ("tls", "La conexión se cerró sin respuesta.")
             continue
@@ -207,7 +210,7 @@ class Cliente:
         self.ws, self.disp = ws, disp
         self.cola: asyncio.Queue = asyncio.Queue(maxsize=400)
         self.tirados = 0                                    # trozos perdidos por cola llena (diagnóstico)
-        self.voz = True                       # quiere oír a JARVIS en el teléfono
+        self.voz = True                       # quiere oír a VIERNES en el teléfono
         self.capturando = False               # hay una captura de la pantalla del PC en curso para este teléfono
 
 
@@ -241,7 +244,7 @@ class Telefono:
         #   Funnel en la cuenta) | activo | error
         self.fijo_url, self.fijo_estado, self.fijo_aviso, self.fijo_enlace = "", "apagado", "", ""
         self._fijo_proc = None
-        self._ts_proc = None                  # nuestro tailscaled (proceso normal, se cierra con JARVIS)
+        self._ts_proc = None                  # nuestro tailscaled (proceso normal, se cierra con VIERNES)
         self._ts_log = None
         self._ocupado = False
         self._sesion_activa = False
@@ -250,7 +253,7 @@ class Telefono:
         # (DNS sin publicar, regresión de Tailscale, el nodo dejó de ser destino del Funnel…). Lo comprueba el PC
         # contra su propia dirección pública y, si falla, se repara solo (ver _vigilar_publico).
         self.fijo_verif: dict = {"estado": "", "detalle": "", "cuando": 0.0}
-        self._salud_id = secrets.token_hex(8)    # para saber que quien contesta es ESTE JARVIS
+        self._salud_id = secrets.token_hex(8)    # para saber que quien contesta es ESTE VIERNES
         self._tarea_verif: Optional[asyncio.Task] = None
         self._reparaciones = 0
         self._runner = None
@@ -326,7 +329,7 @@ class Telefono:
         primero = host.split(".", 1)[0]
         if not host or primero == TS_NOMBRE:
             return ""
-        return f"Dirección nueva («{primero}»): si el teléfono ya tenía JARVIS, escanea este QR otra vez."
+        return f"Dirección nueva («{primero}»): si el teléfono ya tenía VIERNES, escanea este QR otra vez."
 
     # ------------------------------------------------------------------ uso desde el motor
     def activo(self) -> bool:
@@ -372,14 +375,14 @@ class Telefono:
         self._emitir(json.dumps({"tipo": "fin_turno"}))
 
     def estado(self, e: str, voz: str = "") -> None:
-        """`e`: estado de la esfera (puede ser MUTED). `voz`: si JARVIS habla/piensa de verdad (cierre de tarjetas)."""
+        """`e`: estado de la esfera (puede ser MUTED). `voz`: si VIERNES habla/piensa de verdad (cierre de tarjetas)."""
         self._emitir(json.dumps({"tipo": "estado", "estado": e, "voz": voz or e}))
 
     def interrumpido(self) -> None:
         self._emitir(json.dumps({"tipo": "cortar_voz"}))
 
     def cerrar_tarjetas(self) -> None:
-        """Interrupción confirmada: el teléfono quita la tarjeta que abrió JARVIS por voz (no las abiertas a mano)."""
+        """Interrupción confirmada: el teléfono quita la tarjeta que abrió VIERNES por voz (no las abiertas a mano)."""
         self._emitir(json.dumps({"tipo": "cerrar_tarjetas"}))
 
     def conectado(self) -> bool:
@@ -401,7 +404,7 @@ class Telefono:
         return self.activo()
 
     def actividad(self, clave: str, titulo: str, estado: str = "trabajando", detalle: str = "") -> None:
-        """Lo que JARVIS está haciendo ahora («Consultando el clima»…): el teléfono lo muestra mientras trabaja."""
+        """Lo que VIERNES está haciendo ahora («Consultando el clima»…): el teléfono lo muestra mientras trabaja."""
         self._emitir(json.dumps({"tipo": "actividad", "clave": clave, "titulo": titulo[:80], "detalle": detalle[:120],
                                  "estado": estado}, ensure_ascii=False))
 
@@ -462,11 +465,11 @@ class Telefono:
         self._tarea_fijo = asyncio.create_task(self.fijo(True))
 
     def cerrar_procesos(self) -> None:
-        """Al cerrar JARVIS: mata al instante nuestro tailscaled y la orden en curso. Se puede llamar desde cualquier
+        """Al cerrar VIERNES: mata al instante nuestro tailscaled y la orden en curso. Se puede llamar desde cualquier
         hilo (usa el pid, no el transporte de asyncio). La cuenta y el Funnel quedan guardados en datos/tailscale.
 
         Además se barre por si queda algún tailscaled NUESTRO sin referencia: `_demonio()` reutiliza el que ya esté
-        vivo (si JARVIS se cerró mal), y entonces `_ts_proc` es None y antes se quedaba abierto para siempre. Se
+        vivo (si VIERNES se cerró mal), y entonces `_ts_proc` es None y antes se quedaba abierto para siempre. Se
         filtra por la ruta del ejecutable, así que un Tailscale instalado en Windows no se toca."""
         import signal
         for nombre in ("_fijo_proc", "_ts_proc"):
@@ -562,7 +565,7 @@ class Telefono:
             v = self._traspasos.pop(tras, None) if _RE_TRASPASO.fullmatch(tras) else None
             if v is None or v[0] < ahora or not any(d["id"] == v[1] for d in self.disp):
                 self._fallos.setdefault(ip, []).append(ahora)
-                return web.json_response({"ok": False, "error": "El enlace de instalación venció. Abre JARVIS en Safari "
+                return web.json_response({"ok": False, "error": "El enlace de instalación venció. Abre VIERNES en Safari "
                                                                 "y vuelve a pulsar «Instalar»."}, status=403)
             sufijo = " · app"
         elif not cod or time.time() > self._codigo_hasta or not secrets.compare_digest(cod, self.codigo):
@@ -688,7 +691,7 @@ class Telefono:
 
 
     # ------------------------------------------------------------------ Tailscale propio (internet, dirección fija)
-    # JARVIS lleva su PROPIO Tailscale dentro del proyecto (datos/tailscale/): no se instala nada en Windows, no
+    # VIERNES lleva su PROPIO Tailscale dentro del proyecto (datos/tailscale/): no se instala nada en Windows, no
     # hay driver, ni servicio, ni administrador, ni reinicio. `tailscaled` corre como un proceso normal en modo
     # «userspace-networking» (la red virtual va dentro del proceso, sin adaptador de red) y con su propio canal
     # (`--socket`), así que no choca con un Tailscale del sistema si lo hubiera.
@@ -778,7 +781,7 @@ class Telefono:
             await asyncio.sleep(1)
 
     async def _demonio(self) -> bool:
-        """Arranca nuestro tailscaled si no está ya (si JARVIS se cerró mal, el anterior sigue vivo y se reutiliza)."""
+        """Arranca nuestro tailscaled si no está ya (si VIERNES se cerró mal, el anterior sigue vivo y se reutiliza)."""
         vivo, _ = await self._backend()
         if vivo:
             return True
@@ -853,7 +856,7 @@ class Telefono:
         if not nombre:
             self._fijo("error", "Activa MagicDNS en tu cuenta de Tailscale (login.tailscale.com → DNS).")
             return {"ok": False, "error": self.fijo_aviso}
-        self._fijo("iniciando", "Publicando JARVIS en internet…")
+        self._fijo("iniciando", "Publicando VIERNES en internet…")
         asyncio.create_task(self._publicar(nombre))
         return {"ok": True}
 
@@ -883,7 +886,7 @@ class Telefono:
             p.kill()
             await p.wait()
         if self._fijo_proc is not p:
-            return -2, texto                                 # lo cortaron (apagar / cerrar JARVIS)
+            return -2, texto                                 # lo cortaron (apagar / cerrar VIERNES)
         self._fijo_proc = None
         return p.returncode or 0, texto
 
@@ -897,7 +900,7 @@ class Telefono:
 
         No se depende de lo que haga la orden `tailscale up`: en Windows tailscaled apaga la sesión en cuanto se
         desconecta la orden que la pidió (por eso antes volvía a «Arrancando…» sin fin). Con `--unattended` el
-        motor sigue solo, y JARVIS lee el estado directamente (enlace de login y «Running») cada 2 s."""
+        motor sigue solo, y VIERNES lee el estado directamente (enlace de login y «Running») cada 2 s."""
         import subprocess
         if self._sesion_activa:
             return
@@ -943,17 +946,17 @@ class Telefono:
         destino = f"https+insecure://127.0.0.1:{self.puerto}"
         cod, texto = await self._seguir(["serve", "--bg", "--yes", destino], "habilitar",
                                         "Falta activar HTTPS en tu cuenta de Tailscale: escanea este código con el "
-                                        "teléfono, pulsa «Enable» y JARVIS sigue solo.")
+                                        "teléfono, pulsa «Enable» y VIERNES sigue solo.")
         if cod == -2:
             return
         if cod != 0:
             u = self._ultima(texto)
             self._fijo("error", ("Tailscale no pudo activar HTTPS: " + u)[:220] if u else "Tailscale no pudo activar HTTPS.")
             return
-        self._fijo("iniciando", "Publicando JARVIS en internet…")
+        self._fijo("iniciando", "Publicando VIERNES en internet…")
         cod, texto = await self._seguir(["funnel", "--bg", "--yes", destino],
                                         "habilitar", "Falta permitir el acceso desde internet en tu cuenta: escanea "
-                                                     "este código con el teléfono, acepta y JARVIS sigue solo.")
+                                                     "este código con el teléfono, acepta y VIERNES sigue solo.")
         if cod == -2:
             return
         if cod == 0:
@@ -968,7 +971,7 @@ class Telefono:
         elif self.fijo_estado != "apagado":
             self.fijo_url = ""
             u = self._ultima(texto)
-            self._fijo("error", ("Tailscale no pudo publicar: " + u)[:220] if u else "Tailscale no pudo publicar JARVIS.")
+            self._fijo("error", ("Tailscale no pudo publicar: " + u)[:220] if u else "Tailscale no pudo publicar VIERNES.")
 
     # ------------------------------------------------------------------ ¿se llega desde internet? (y reparación)
     def _vigilar(self) -> None:
@@ -1040,7 +1043,7 @@ class Telefono:
             await self._ts("funnel", "--https=443", "off")
             cod, texto = await self._seguir(["funnel", "--bg", "--yes", destino], "habilitar",
                                             "Tailscale pide volver a permitir el acceso desde internet: acepta y "
-                                            "JARVIS sigue solo.")
+                                            "VIERNES sigue solo.")
             if cod == 0:
                 self._fijo("activo")
                 self._vigilar()

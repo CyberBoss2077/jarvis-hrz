@@ -1,4 +1,4 @@
-"""ui.py — Interfaz de JARVIS usando pywebview.
+"""ui.py — Interfaz de VIERNES usando pywebview.
 
 Ventana nativa ligera que renderiza assets/interfaz.html.
 Comunicación bidireccional Python↔JS sin necesidad de PyQt6.
@@ -400,7 +400,7 @@ class _Api:
         try:
             # Solo se entra a la app si hay un usuario REAL con uid válido.
             # Esto evita que un login fallido (ej: "cuenta ya existe con otro
-            # método") o un payload incompleto abra JARVIS "sin usuario".
+            # método") o un payload incompleto abra VIERNES "sin usuario".
             if not isinstance(user, dict) or not str(user.get("uid") or "").strip():
                 return {"ok": False, "error": "Datos de sesión inválidos."}
 
@@ -542,7 +542,7 @@ class _Api:
         return {"enabled": enabled}
 
     def toggle_tts(self):
-        """Toggle TTS: cuando OFF, JARVIS no reproduce audio (solo texto en chat)."""
+        """Toggle TTS: cuando OFF, VIERNES no reproduce audio (solo texto en chat)."""
         return self.set_tts(not self.ui.tts_enabled)
 
     def read_message_aloud(self, text):
@@ -657,7 +657,7 @@ class _Api:
         threading.Timer(0.05, self.ui._show_main_window).start()
 
     def minimize(self):
-        # Con el modo segundo plano activo, minimizar deja a JARVIS como widget
+        # Con el modo segundo plano activo, minimizar deja a VIERNES como widget
         # flotante en vez de mandarlo a la barra de tareas.
         if self.ui.background_mode:
             self.ui.ir_a_widget()
@@ -690,7 +690,7 @@ class _Api:
             cfg["background_mode"] = valor
             _guardar_cfg(cfg)
             # Si se desactiva mientras el widget está a la vista, volver a la
-            # ventana normal para no dejar a JARVIS sin interfaz visible.
+            # ventana normal para no dejar a VIERNES sin interfaz visible.
             if not valor and self.ui.widget_visible:
                 self.ui.restaurar_desde_widget()
             return {"ok": True, "enabled": valor}
@@ -724,7 +724,7 @@ class _Api:
             return {"ok": False, "error": str(e)}
 
     def ir_a_widget(self):
-        """Manda JARVIS al widget flotante (desde un botón de la interfaz)."""
+        """Manda VIERNES al widget flotante (desde un botón de la interfaz)."""
         if not _plan_permite("background"):
             return {"ok": False, "error": "El modo segundo plano requiere el plan Premium."}
         try:
@@ -744,7 +744,7 @@ class _Api:
 
     def close_window(self):
         # Con el modo segundo plano activo, cerrar NO termina el programa:
-        # la ventana se oculta y JARVIS sigue disponible en el widget flotante.
+        # la ventana se oculta y VIERNES sigue disponible en el widget flotante.
         if self.ui.background_mode:
             self.ui.ir_a_widget()
             return
@@ -848,7 +848,7 @@ class _Api:
                              f"de {_config_dir()}",
                 }
 
-            # La config ya está escrita en disco. Si avisar a JARVIS falla
+            # La config ya está escrita en disco. Si avisar a VIERNES falla
             # (por ejemplo porque el event loop de la sesión murió), eso no
             # invalida el guardado: se registra y se sigue, en vez de mostrarle
             # al usuario "Error al guardar" sobre algo que sí se guardó.
@@ -959,7 +959,7 @@ class _Api:
     def save_location_coords(self, lat, lon):
         """Guarda las coordenadas GPS PRECISAS del usuario (desde el botón de config).
 
-        Marca las coordenadas como precisas para que JARVIS (geolocation.py) las
+        Marca las coordenadas como precisas para que VIERNES (geolocation.py) las
         priorice sobre la detección por IP y reporte la misma ubicación exacta.
         """
         try:
@@ -979,7 +979,7 @@ class _Api:
                 })
                 _req = _ur.Request(
                     f"https://nominatim.openstreetmap.org/reverse?{_params}",
-                    headers={"User-Agent": "JARVIS/1.0"},
+                    headers={"User-Agent": "VIERNES/1.0"},
                 )
                 with _ur.urlopen(_req, timeout=6) as _r:
                     _a = (_json.loads(_r.read().decode()) or {}).get("address") or {}
@@ -999,7 +999,7 @@ class _Api:
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
-    # ---- Idioma en el que habla JARVIS ----
+    # ---- Idioma en el que habla VIERNES ----
 
     def get_languages(self):
         """Idiomas disponibles y el que está elegido ahora.
@@ -1029,7 +1029,7 @@ class _Api:
         """Guarda el idioma y reconecta la sesión para que se aplique ya.
 
         No basta con guardarlo: el idioma va en el prompt y en la config de voz,
-        que se arman al conectar. Sin reconectar, JARVIS seguiría hablando en el
+        que se arman al conectar. Sin reconectar, VIERNES seguiría hablando en el
         idioma anterior hasta el siguiente arranque.
         """
         try:
@@ -1122,7 +1122,7 @@ class _Api:
             return {"ok": False, "error": str(e)}
 
     def get_user_location_info(self):
-        """Ubicación efectiva que está usando JARVIS ahora mismo (para diagnóstico)."""
+        """Ubicación efectiva que está usando VIERNES ahora mismo (para diagnóstico)."""
         try:
             from actions.geolocation import get_current_location, country_name_from_code
             info = get_current_location(force_refresh=True)
@@ -1197,10 +1197,10 @@ class _Api:
             return {"ok": False, "error": str(e)}
 
     def save_honorifics(self, honorifics):
-        """Guarda cómo quiere el usuario que JARVIS se dirija a él.
+        """Guarda cómo quiere el usuario que VIERNES se dirija a él.
 
         Una lista vacía vuelve a los valores de fábrica en vez de dejar a
-        JARVIS sin ninguna forma de tratamiento.
+        VIERNES sin ninguna forma de tratamiento.
         """
         try:
             limpios = self._normalizar_honorificos(honorifics)
@@ -1572,7 +1572,7 @@ class _Api:
         try:
             # Se consulta al MISMO módulo que usan las herramientas de Gmail y
             # Calendar. Así la interfaz no puede decir "conectado" mientras
-            # JARVIS no encuentra el archivo (que era justo el síntoma del bug
+            # VIERNES no encuentra el archivo (que era justo el síntoma del bug
             # en la app empaquetada).
             from actions.google_auth import status as _google_status
             st = _google_status()
@@ -1767,7 +1767,7 @@ class _Api:
             # Validar que es JSON valido...
             datos = json.loads(content)
             # ...y que es de verdad un client_secrets de OAuth. Subir el JSON de
-            # una cuenta de servicio (u otro archivo cualquiera) dejaba a JARVIS
+            # una cuenta de servicio (u otro archivo cualquiera) dejaba a VIERNES
             # fallando después, en el momento de autorizar, con un error opaco.
             if not isinstance(datos, dict) or not ({"installed", "web"} & set(datos)):
                 return {
@@ -1858,7 +1858,7 @@ class _Api:
             return {"ok": False, "error": str(e)}
 
     # ------------------------------------------------------------------
-    #  Restablecer JARVIS: dejarlo como recién instalado
+    #  Restablecer VIERNES: dejarlo como recién instalado
     # ------------------------------------------------------------------
 
     # Preferencias que NO son datos personales ni credenciales. Se conservan
@@ -1916,7 +1916,7 @@ class _Api:
             return {"ok": False, "error": str(e)}
 
     def reset_jarvis(self, borrar_conversaciones=False):
-        """Deja JARVIS como recién instalado.
+        """Deja VIERNES como recién instalado.
 
         Borra credenciales, API keys y toda la configuración personal. Las
         conversaciones y la memoria solo se tocan si `borrar_conversaciones`
@@ -1995,7 +1995,7 @@ class _Api:
             # --- 6) Ubicación: borrarla explícitamente ---
             # El paso 2 ya la saca de la config, pero se limpia aparte porque
             # geolocation guarda su propia caché en memoria y vuelve a persistir
-            # la ubicación en cuanto alguien le pregunta. Sin esto, JARVIS seguía
+            # la ubicación en cuanto alguien le pregunta. Sin esto, VIERNES seguía
             # dando el clima y las noticias del usuario anterior después de un
             # restablecimiento.
             try:
@@ -2024,7 +2024,7 @@ class _Api:
                 except Exception as e:
                     detalle["errores"].append(f"aviso a la sesión: {e}")
 
-            print(f"[RESET] JARVIS restablecido. "
+            print(f"[RESET] VIERNES restablecido. "
                   f"Claves borradas: {len(detalle['config'])}, "
                   f"archivos: {len(detalle['archivos'])}")
             if detalle["errores"]:
@@ -2116,7 +2116,7 @@ class _Api:
         # Intentar con ipinfo.io que da coordenadas
         try:
             req = urllib.request.Request("https://ipapi.co/json/",
-                                        headers={"User-Agent": "JARVIS/1.0"})
+                                        headers={"User-Agent": "VIERNES/1.0"})
             resp = urllib.request.urlopen(req, timeout=8)
             data = json.loads(resp.read().decode())
             lat = data.get("latitude")
@@ -2128,7 +2128,7 @@ class _Api:
                     f"lat={lat}&lon={lon}&format=json&accept-language=es"
                     f"&addressdetails=1&zoom=18"
                 )
-                req2 = urllib.request.Request(rev_url, headers={"User-Agent": "JARVIS/1.0"})
+                req2 = urllib.request.Request(rev_url, headers={"User-Agent": "VIERNES/1.0"})
                 resp2 = urllib.request.urlopen(req2, timeout=8)
                 geo = json.loads(resp2.read().decode())
                 if geo and geo.get("address"):
@@ -2249,7 +2249,7 @@ class _Api:
         import urllib.request
         import re as _re
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "JARVIS/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "VIERNES/1.0"})
             resp = urllib.request.urlopen(req, timeout=10)
             final_url = resp.url
             # Intentar extraer coordenadas: @lat,lon o /search/lat,lon o /place/lat,lon
@@ -2259,7 +2259,7 @@ class _Api:
             if m:
                 lat, lon = m.group(1), m.group(2)
                 geo_url = f"https://nominatim.openstreetmap.org/reverse?format=json&lat={lat}&lon={lon}&zoom=16&addressdetails=1"
-                req2 = urllib.request.Request(geo_url, headers={"User-Agent": "JARVIS/1.0"})
+                req2 = urllib.request.Request(geo_url, headers={"User-Agent": "VIERNES/1.0"})
                 resp2 = urllib.request.urlopen(req2, timeout=8)
                 data = json.loads(resp2.read().decode())
                 return {
@@ -2646,7 +2646,7 @@ class MockRoot:
         html_path = str((assets_dir / "interfaz.html").absolute())
         self.ui._logged_in = logged
         self.ui._window = webview.create_window(
-            "JARVIS AI",
+            "VIERNES AI",
             url=html_path,
             js_api=self.ui._api,
             width=1280,
@@ -2662,7 +2662,7 @@ class MockRoot:
         self.ui._window.events.shown += self.ui._on_shown
         # Interceptar el cierre nativo (la X de la barra de título). Devolver
         # False cancela el cierre: con el modo segundo plano activo, la ventana
-        # se oculta y JARVIS sigue vivo en el widget flotante.
+        # se oculta y VIERNES sigue vivo en el widget flotante.
         self.ui._window.events.closing += self.ui._on_closing
         # Minimizar con el modo activo también manda al widget.
         try:
@@ -2740,7 +2740,7 @@ class JarvisUI:
 
         # ---- Modo segundo plano (widget flotante) ----
         # Si está activo, cerrar o minimizar la ventana principal no termina el
-        # programa: JARVIS se queda como widget encima de las demás ventanas.
+        # programa: VIERNES se queda como widget encima de las demás ventanas.
         # Requiere plan de pago: si el usuario bajó a Free con el flag guardado,
         # el modo queda desactivado en vez de seguir vigente por inercia.
         try:
@@ -2762,7 +2762,7 @@ class JarvisUI:
         self.root = MockRoot(self)
 
         self.muted = True
-        # True mientras JARVIS teclea en la pantalla del usuario: el rótulo
+        # True mientras VIERNES teclea en la pantalla del usuario: el rótulo
         # rojo "Escribiendo" tiene prioridad sobre cualquier otro estado.
         self._escribiendo = False
         # Cuándo se tomó el pestillo y cuánto puede durar. Sin caducidad, si la
@@ -2772,7 +2772,7 @@ class JarvisUI:
         self._escribiendo_ts = 0.0
         self._escribiendo_ttl = 180.0
         # ── Arranque ────────────────────────────────────────────────────────
-        # Mientras JARVIS se está inicializando, la esfera muestra en qué paso va
+        # Mientras VIERNES se está inicializando, la esfera muestra en qué paso va
         # en vez de mentir. Antes el arranque se veía así: "INACTIVO" un rato y
         # luego "PROCESANDO" (el mismo rótulo que usa para pensar una respuesta),
         # o sea que no había forma de distinguir "todavía estoy cargando" de
@@ -2796,7 +2796,7 @@ class JarvisUI:
         self._arranque_ttl = 90.0
         # Cargar estado TTS desde config (persiste entre sesiones).
         # Viene ACTIVA de fábrica en todos los planes: si el usuario nunca la
-        # tocó, JARVIS responde con voz. Solo queda apagada si la apagó él.
+        # tocó, VIERNES responde con voz. Solo queda apagada si la apagó él.
         self.tts_enabled = True
         try:
             self.tts_enabled = bool(_leer_cfg().get("tts_enabled", True))
@@ -2861,7 +2861,7 @@ class JarvisUI:
     # ── Arranque: qué está cargando y cuándo se puede hablar ───────────────
 
     def set_arranque(self, texto: str, paso: int = 0):
-        """Muestra en la esfera en qué paso del arranque va JARVIS.
+        """Muestra en la esfera en qué paso del arranque va VIERNES.
 
         `paso` es un número de orden y sirve para que los avisos no vayan hacia
         atrás. Hace falta porque el arranque NO es secuencial: el precalentado de
@@ -2872,7 +2872,7 @@ class JarvisUI:
         if _shutting_down or self._arranque_terminado:
             # Una vez que el arranque acabó, no se vuelve a entrar: hay hilos de
             # fondo (el precalentado de módulos) que terminan tarde y avisan
-            # cuando JARVIS ya está operativo. Sin esta puerta, ese aviso tardío
+            # cuando VIERNES ya está operativo. Sin esta puerta, ese aviso tardío
             # volvería a echar el pestillo y taparía la esfera con un cartel de
             # carga en mitad de una conversación.
             return
@@ -2952,7 +2952,7 @@ class JarvisUI:
         return True
 
     def _estado_actual(self) -> str:
-        """Estado real de JARVIS en reposo, para no inventarse "escuchando".
+        """Estado real de VIERNES en reposo, para no inventarse "escuchando".
 
         El micrófono apagado manda (es una decisión del usuario). Si está abierto,
         se pregunta al gestor de atención, que sabe si está transmitiendo, esperando
@@ -2972,13 +2972,13 @@ class JarvisUI:
         """Actualiza el estado de la esfera.
 
         Estados: MUTED (micrófono APAGADO por el usuario), ARMED (a la espera de
-        «JARVIS»), ASLEEP (reposo profundo), LISTENING (transmitiendo), THINKING,
+        «VIERNES»), ASLEEP (reposo profundo), LISTENING (transmitiendo), THINKING,
         SPEAKING, WRITING.
 
         ARMED y ASLEEP implican micrófono VIVO: se escucha en local buscando la
         palabra clave, pero no sale audio del equipo. Solo MUTED apaga el oído, y
         a ese estado se llega únicamente con el atajo de teclado o el botón; nunca
-        por una orden de voz, porque JARVIS se quedaría sordo a su propio nombre.
+        por una orden de voz, porque VIERNES se quedaría sordo a su propio nombre.
         """
         if _shutting_down:
             return
@@ -2992,7 +2992,7 @@ class JarvisUI:
         if self._arranque_bloquea():
             return
         # If muted, always show MUTED regardless of requested state.
-        # WRITING es la excepción: JARVIS está tecleando en el editor del usuario
+        # WRITING es la excepción: VIERNES está tecleando en el editor del usuario
         # y eso hay que verlo aunque el micrófono esté silenciado.
         if state == "WRITING":
             self._escribiendo = True
@@ -3093,7 +3093,7 @@ class JarvisUI:
         self.set_state(self._estado_actual())
 
     def noticias_show_fin(self):
-        """Avisa al front de que JARVIS dejó de hablar.
+        """Avisa al front de que VIERNES dejó de hablar.
 
         El periódico deja de seguir la lectura (la nota resaltada) pero se queda
         abierto para leerlo con calma; se cierra con la X, Esc o un clic fuera.
@@ -3106,7 +3106,7 @@ class JarvisUI:
     def _programar_cierre_panel(self, segundos: float = 1.2):
         """Programa el cierre del panel del widget, cancelando el anterior.
 
-        El retardo es CORTO a propósito: en cuanto JARVIS calla, el panel debe
+        El retardo es CORTO a propósito: en cuanto VIERNES calla, el panel debe
         irse casi al momento (antes eran 7 s y el widget se quedaba plantado en
         pantalla con la ficha abierta mucho después de terminar de hablar). El
         margen que queda solo cubre los micro-huecos de audio entre frases.
@@ -3133,7 +3133,7 @@ class JarvisUI:
             self._timer_cierre_panel = None
 
     def _cancelar_cierre_panel(self):
-        """Anula un cierre pendiente (JARVIS volvió a hablar)."""
+        """Anula un cierre pendiente (VIERNES volvió a hablar)."""
         try:
             if self._timer_cierre_panel is not None:
                 self._timer_cierre_panel.cancel()
@@ -3142,7 +3142,7 @@ class JarvisUI:
             pass
 
     def _cerrar_panel_widget(self):
-        """Cierra el panel del widget, salvo que JARVIS esté hablando otra vez."""
+        """Cierra el panel del widget, salvo que VIERNES esté hablando otra vez."""
         self._timer_cierre_panel = None
         try:
             jarvis = getattr(self, "_jarvis_instance", None)
@@ -3326,7 +3326,7 @@ class JarvisUI:
     def stream_jarvis_chunk(self, chunk: str):
         if _shutting_down:
             return
-        text = chunk.replace("JARVIS:", "")
+        text = chunk.replace("VIERNES:", "")
         if text.strip():
             if self.jarvis_response_buffer:
                 # No inventar un espacio donde el modelo puso un salto de línea.
@@ -3348,7 +3348,7 @@ class JarvisUI:
                 f"{_json.dumps(self.jarvis_response_buffer)});"
             )
             # Mostrar también lo que dice en el widget flotante. Si había un
-            # cierre programado, se anula: JARVIS sigue respondiendo.
+            # cierre programado, se anula: VIERNES sigue respondiendo.
             if self._widget is not None:
                 try:
                     self._cancelar_cierre_panel()
@@ -3409,7 +3409,7 @@ class JarvisUI:
     # SOLO las que de verdad MIRAN la pantalla. Antes también estaban las de
     # investigar (web_search, deep_research, openrouter_agent, noticias,
     # codebase) y eso estaba mal: preguntar «¿quién es Albert Einstein?» dispara
-    # openrouter_agent, así que la pantalla se iluminaba entera como si JARVIS
+    # openrouter_agent, así que la pantalla se iluminaba entera como si VIERNES
     # estuviera espiando el escritorio cuando lo único que hacía era buscar un
     # dato. La aurora significa «te estoy mirando la pantalla»; usarla para otra
     # cosa la convierte en ruido y, peor, en una señal engañosa.
@@ -3425,7 +3425,7 @@ class JarvisUI:
         """Enciende o apaga la aurora de los bordes de la pantalla.
 
         Nunca lanza: es puramente decorativo, así que si el efecto falla (una
-        versión de Windows que no lo admita, por ejemplo) JARVIS tiene que seguir
+        versión de Windows que no lo admita, por ejemplo) VIERNES tiene que seguir
         funcionando exactamente igual.
         """
         if _shutting_down:
@@ -3477,7 +3477,7 @@ class JarvisUI:
         self._eval_js("if(window._jarvisModoVozFin) window._jarvisModoVozFin();")
 
     def set_chat_phase(self, fase: str):
-        """Muestra en el chat qué está haciendo JARVIS ahora mismo.
+        """Muestra en el chat qué está haciendo VIERNES ahora mismo.
 
         La respuesta puede tardar (búsquedas, herramientas, varias vueltas del
         modelo) y sin esto el chat se queda en blanco: el usuario no sabe si su
@@ -3547,7 +3547,7 @@ class JarvisUI:
 
     def add_solution_message(self, text: str):
         """Inyecta un bloque de SOLUCIÓN (una resolución paso a paso) dejando
-        arriba un hueco para la explicación que JARVIS va a decir a continuación.
+        arriba un hueco para la explicación que VIERNES va a decir a continuación.
 
         Sin esto, la explicación hablada aparecía como una burbuja suelta DEBAJO
         del desarrollo: el usuario leía primero el procedimiento entero y al
@@ -3638,7 +3638,7 @@ class JarvisUI:
         Al vaciar la cola se DESCARTAN los estados intermedios repetidos: si en
         el mismo lote llegan diez actualizaciones del subtítulo, solo importa la
         última. Sin esto, la interfaz acumularía retraso durante una respuesta
-        larga y el texto seguiría apareciendo mucho después de que JARVIS
+        larga y el texto seguiría apareciendo mucho después de que VIERNES
         terminara de hablar.
         """
         while not _shutting_down:
@@ -3710,7 +3710,7 @@ class JarvisUI:
             from ctypes import wintypes
 
             user32 = ctypes.windll.user32
-            titulo = "JARVIS AI"
+            titulo = "VIERNES AI"
             encontrado = []
 
             @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -3739,7 +3739,7 @@ class JarvisUI:
         """Oculta la ventana principal y muestra el widget flotante.
 
         Si el widget no se puede crear, la ventana principal se queda visible:
-        es preferible a dejar a JARVIS funcionando sin ninguna interfaz.
+        es preferible a dejar a VIERNES funcionando sin ninguna interfaz.
         """
         w = self._get_widget()
         if w is None or not w.mostrar():
@@ -3753,7 +3753,7 @@ class JarvisUI:
             return False
         self._en_widget = True
         # Reflejar el estado actual en el widget. No basta con mirar `muted`: si
-        # JARVIS está en espera de su nombre o en reposo, el widget debe mostrarlo
+        # VIERNES está en espera de su nombre o en reposo, el widget debe mostrarlo
         # y no un genérico "escuchando" que sería mentira.
         try:
             w.set_state(self._estado_actual())
@@ -3836,7 +3836,7 @@ class JarvisUI:
     def _on_shown(self):
         """Window shown — set initial state.
 
-        Si JARVIS todavía está arrancando, lo que se pinta es el aviso de carga y
+        Si VIERNES todavía está arrancando, lo que se pinta es el aviso de carga y
         no "INACTIVO". Y hay que repintarlo AQUÍ a propósito: la sesión arranca en
         su hilo antes de que exista la ventana, y `_eval_js` descarta en silencio
         todo lo que se le mande sin ventana. Los primeros pasos del arranque caen
@@ -3857,7 +3857,7 @@ class JarvisUI:
         self._eval_js("if(window.updateState) window.updateState('MUTED');")
 
     def _show_app_window(self):
-        """Navega desde el login hacia la interfaz principal de JARVIS."""
+        """Navega desde el login hacia la interfaz principal de VIERNES."""
         try:
             assets_dir = _assets_dir()
             html_path = str((assets_dir / "interfaz.html").absolute())

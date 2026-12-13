@@ -1,5 +1,5 @@
 // ============================================================================
-// PERIÓDICO DE JARVIS — una sola plantilla para noticias y para «¿quién es…?»
+// PERIÓDICO DE VIERNES — una sola plantilla para noticias y para «¿quién es…?»
 // ----------------------------------------------------------------------------
 // Python arma la página completa (motor/perfil.py y actions/noticias.py) y llama a
 //   window._periodicoAbrir(pagina)
@@ -8,7 +8,7 @@
 //           foto{url, pie, retrato}, ficha{titulo, filas[[etq, valor]]},
 //           secciones[{titulo, texto, url}], pie[{titulo, texto, imagen, pagina, url}], url, fuente}
 // La página tiene un tamaño FIJO (como un periódico impreso) y se escala para
-// caber en pantalla sin scroll. Se cierra sola cuando JARVIS termina de hablar
+// caber en pantalla sin scroll. Se cierra sola cuando VIERNES termina de hablar
 // (window._periodicoEstado recibe el estado de la esfera), con la X, Esc o un clic fuera.
 // ============================================================================
 (function () {
@@ -17,7 +17,7 @@
   const ANCHO = 820, ALTO = 1180;      // tamaño de diseño de la página
   const ALTO_PANTALLA = 0.9;           // ocupa como mucho el 90 % del alto: se ve grande sin taparlo todo
   const CIERRE_MS = 2000;              // margen tras callar (cubre las pausas entre frases)
-  const SIN_HABLA_MS = 15000;          // se abrió con JARVIS ya callado: se ve un rato y se cierra
+  const SIN_HABLA_MS = 15000;          // se abrió con VIERNES ya callado: se ve un rato y se cierra
   const MIN_VISIBLE_MS = 8000;         // nunca desaparece antes de esto
   const MAX_MS = 120000;               // tope absoluto, pase lo que pase
 
@@ -62,7 +62,7 @@
     return i;
   }
 
-  // ---- «El Diario de JARVIS»: diseño propio para las NOTICIAS DEL DÍA ----
+  // ---- «El Diario de VIERNES»: diseño propio para las NOTICIAS DEL DÍA ----
   // Moderno de diario de referencia: mancheta con secciones, portada a dos columnas (foto grande + titular),
   // tres notas con foto y «Más titulares» a dos columnas. Usa `pagina.notas` (todas, la portada primero).
   // Las páginas de personas («¿quién es…?») siguen con «The Chronicle».
@@ -70,7 +70,7 @@
     const fondo = el('div', 'pd-fondo');
     fondo.setAttribute('role', 'dialog');
     fondo.setAttribute('aria-modal', 'true');
-    fondo.setAttribute('aria-label', 'El Diario de JARVIS: ' + (p.titular || ''));
+    fondo.setAttribute('aria-label', 'El Diario de VIERNES: ' + (p.titular || ''));
     const marco = el('div', 'pd-marco');
     const hoja = el('article', 'pd-hoja dj');
     hoja.lang = 'es';
@@ -98,7 +98,7 @@
     sup.appendChild(el('span', 'dj-sup-d', (p.vol || '').replace(/^VOL\.[^N]*/, '')));
     hoja.appendChild(sup);
     const cab = el('header', 'dj-cab');
-    cab.appendChild(el('h1', 'dj-nombre', 'El Diario de JARVIS'));
+    cab.appendChild(el('h1', 'dj-nombre', 'El Diario de VIERNES'));
     cab.appendChild(el('div', 'dj-lema', p.lema || ''));
     hoja.appendChild(cab);
     const nav = el('nav', 'dj-nav');
@@ -160,7 +160,7 @@
 
     const fin = el('footer', 'pd-fin dj-fin');
     fin.appendChild(el('span', null, 'Fuente: ' + (p.fuente || '')));
-    fin.appendChild(el('span', null, 'Compilado por J.A.R.V.I.S.'));
+    fin.appendChild(el('span', null, 'Compilado por Viernes'));
     hoja.appendChild(fin);
 
     fondo.addEventListener('click', (e) => { if (e.target === fondo) window._periodicoCerrar(); });
@@ -287,7 +287,7 @@
 
     const fin = el('footer', 'pd-fin');
     fin.appendChild(el('span', null, 'Fuente: ' + (p.fuente || '')));
-    fin.appendChild(el('span', null, 'Compilado por J.A.R.V.I.S.'));
+    fin.appendChild(el('span', null, 'Compilado por Viernes'));
     hoja.appendChild(fin);
 
     fondo.addEventListener('click', (e) => { if (e.target === fondo) window._periodicoCerrar(); });
@@ -420,8 +420,8 @@
   };
 
   // Estado de la esfera (lo manda Python en cada cambio). Al dejar de hablar, se cierra.
-  // Cierre automático: mientras JARVIS habla o piensa, abierta; cuando calla, se cierra a los CIERRE_MS. Si se abrió
-  // con JARVIS ya callado (la edición tarda ~2 s en prepararse y a veces llega cuando ya terminó de leer), se cierra
+  // Cierre automático: mientras VIERNES habla o piensa, abierta; cuando calla, se cierra a los CIERRE_MS. Si se abrió
+  // con VIERNES ya callado (la edición tarda ~2 s en prepararse y a veces llega cuando ya terminó de leer), se cierra
   // a los SIN_HABLA_MS. Siempre queda visible al menos MIN_VISIBLE_MS. Si el usuario la toca, ya no se cierra sola.
   // Si el usuario la toca (para leer o abrir una nota), no se le cierra en la cara: espera LEYENDO_MS desde el
   // último toque. Reabierta a mano desde el chat (auto = false), solo se cierra con la X, Esc o un clic fuera.
@@ -468,7 +468,7 @@
     try { if (_focoPrevio && _focoPrevio.focus) _focoPrevio.focus({ preventScroll: true }); } catch (e) {}
   };
 
-  // El usuario interrumpió a JARVIS: la página abierta por voz se va YA (sin esperar MIN_VISIBLE_MS ni CIERRE_MS).
+  // El usuario interrumpió a VIERNES: la página abierta por voz se va YA (sin esperar MIN_VISIBLE_MS ni CIERRE_MS).
   // La reabierta a mano desde el chat (auto = false) no se toca.
   window._periodicoCerrarAuto = function () {
     if (_ed && _ed.auto) window._periodicoCerrar();
@@ -485,7 +485,7 @@
     r.type = 'button';
     r.title = 'Abrir la página';
     r.appendChild(el('span', 'pd-recorte-cab' + (pagina.tipo === 'noticias' ? ' dj-recorte' : ''),
-                     pagina.tipo === 'noticias' ? 'El Diario de JARVIS' : 'The Chronicle'));
+                     pagina.tipo === 'noticias' ? 'El Diario de VIERNES' : 'The Chronicle'));
     r.appendChild(el('span', 'pd-recorte-tit', pagina.titular));
     r.appendChild(el('span', 'pd-recorte-pie', (pagina.subtitulo || '') + ' · Abrir'));
     r.addEventListener('click', () => window._periodicoAbrir(pagina, { reabrir: true }));

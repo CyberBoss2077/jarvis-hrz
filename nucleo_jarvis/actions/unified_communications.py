@@ -90,7 +90,7 @@ def unified_communications(parameters: dict, player=None) -> str:
             
         payload = {
             "content": message,
-            "username": "JARVIS AI Assistant"
+            "username": "VIERNES AI Assistant"
         }
         
         try:
@@ -113,7 +113,7 @@ def unified_communications(parameters: dict, player=None) -> str:
         from actions.gmail_control import gmail_control
         return gmail_control({
             "action": "send", "to": recipient, "body": message,
-            "subject": parameters.get("subject") or "Mensaje de JARVIS",
+            "subject": parameters.get("subject") or "Mensaje de VIERNES",
         }, player=player)
 
     else:

@@ -1,4 +1,4 @@
-"""Tarjetas de actividad del chat: qué herramienta está usando JARVIS, contado como lo vería una persona.
+"""Tarjetas de actividad del chat: qué herramienta está usando VIERNES, contado como lo vería una persona.
 
 El chat antes solo mostraba una burbuja genérica («Trabajando en eso») y nunca avisaba cuándo terminaba una herramienta.
 Aquí se traduce cada llamada (nombre + argumentos) a una tarjeta: marca (icono), título y un detalle corto.

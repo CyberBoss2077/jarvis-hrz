@@ -24,7 +24,7 @@ class TaskQueue:
             except:
                 pass
                 
-        # Iniciar hilo en segundo plano para no bloquear el sistema JARVIS
+        # Iniciar hilo en segundo plano para no bloquear el sistema VIERNES
         threading.Thread(target=self._process_task, args=(goal, task_id, speak), daemon=True).start()
         return task_id
         

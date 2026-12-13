@@ -11,7 +11,7 @@ Eventos usados por el motor:
   barge_local       seg_a_silencio (cuánto tardó en callar)
   barge_falso       el servidor no confirmó voz del usuario
   herramienta       nombre, seg, dedupe
-  eco               nivel_crudo, nivel_limpio, erle_db  (muestreo mientras JARVIS habla)
+  eco               nivel_crudo, nivel_limpio, erle_db  (muestreo mientras VIERNES habla)
   turno_completo
   hueco             seg (silencio entre fin de audio y siguiente audio dentro de un turno de herramienta)
   sesion            tipo = conectada (n, reanudada) | caida (motivo, abierta, reanudando, seg, handle_descartado)

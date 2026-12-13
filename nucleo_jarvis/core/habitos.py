@@ -1,4 +1,4 @@
-"""core/habitos.py — Lo que JARVIS aprende de cómo usás el equipo.
+"""core/habitos.py — Lo que VIERNES aprende de cómo usás el equipo.
 
 Qué es y qué NO es
 ------------------
@@ -8,7 +8,7 @@ qué fue lo último de cada cosa. No es una red neuronal, y es a propósito: con
 datos de una sola persona una red no tendría de dónde aprender, tardaría en
 entrenar y, lo peor, no se podría explicar por qué sugiere algo. Un histograma
 por franja horaria acierta desde el tercer dato, cuesta microsegundos y siempre
-se puede justificar. Para «JARVIS ya sabe que a esta hora abrís el editor» es
+se puede justificar. Para «VIERNES ya sabe que a esta hora abrís el editor» es
 exactamente la herramienta correcta.
 
 La regla que lo hace útil en vez de molesto
@@ -118,7 +118,7 @@ def _sanear(datos: dict) -> dict:
     de un «podrías poner algunas cosas» en el que no hay ni una palabra que
     distinga una intención de otra.
 
-    Dejar esa basura no es neutro: un `open_app` vacío puede hacer que JARVIS
+    Dejar esa basura no es neutro: un `open_app` vacío puede hacer que VIERNES
     intente abrir algo sin saber qué, y una clave de frase genérica se activaría
     con cualquier frase cortés. Se limpia una sola vez y se marca la versión.
     """
@@ -313,7 +313,7 @@ def registrar(tipo: str, detalle: str = "", medio: str = "",
 
 
 def registrar_arranque() -> None:
-    """Una sesión más. Sirve para saber a qué horas suele usar JARVIS."""
+    """Una sesión más. Sirve para saber a qué horas suele usar VIERNES."""
     global _sucio
     try:
         with _lock:
@@ -355,7 +355,7 @@ def ultimo(tipo: str) -> str:
 # trabajar», «trabajemos» y «quiero trabajar un rato» caigan en la misma casilla
 # en vez de crear tres entradas con una sola observación cada una.
 _VACIAS = {
-    "jarvis", "por", "favor", "quiero", "quieres", "puedes", "podes", "podés",
+    "viernes", "por", "favor", "quiero", "quieres", "puedes", "podes", "podés",
     "vamos", "vamo", "voy", "ir", "dale", "venga", "ahora", "ya", "un", "una",
     "unos", "unas", "poco", "poquito", "algo", "algun", "alguna", "el", "la",
     "los", "las", "de", "del", "al", "a", "y", "o", "que", "qué", "me", "mi",
@@ -468,7 +468,7 @@ def frases_relevantes(cuando: datetime | None = None, tope: int = 6) -> list[dic
     """Frases aprendidas, con lo que suele seguirlas EN ESTA FRANJA.
 
     A diferencia de las costumbres por hora, aquí basta UNA observación para
-    informar: el coste de equivocarse es que JARVIS proponga algo y le digan que
+    informar: el coste de equivocarse es que VIERNES proponga algo y le digan que
     no, mientras que el beneficio de acertar es que entienda «vamos a trabajar»
     a la primera. Pero la confianza se etiqueta, para que pueda proponer en vez
     de afirmar cuando solo lo vio una vez.

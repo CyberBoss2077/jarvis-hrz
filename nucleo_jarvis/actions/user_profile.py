@@ -8,7 +8,7 @@ sirve para anticiparse a nada. Y encima nadie lo leía nunca.
 El aprendizaje de verdad vive ahora en `core/habitos.py` (histogramas por hora y
 día, con detalle). Aquí se conserva el perfil simple —nombre, preferencias,
 notas— y se expone lo aprendido para que el usuario pueda PREGUNTARLO y
-BORRARLO. Eso último no es un extra: si JARVIS mide cómo usás el equipo, tenés
+BORRARLO. Eso último no es un extra: si VIERNES mide cómo usás el equipo, tenés
 derecho a ver qué tiene y a borrarlo de una frase.
 """
 import json

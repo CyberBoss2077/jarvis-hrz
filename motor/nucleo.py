@@ -5,10 +5,10 @@ Problema que resuelve: V3 era un solo `main.py` de ~9.400 líneas. Aquí el Moto
 La interfaz (banco de pruebas hoy, `JarvisUI` real en F5) se pasa como objeto con estos métodos (todos opcionales):
     estado(nombre)            LISTENING | THINKING | SPEAKING | MUTED   (mismos nombres que la esfera de V3)
     usuario(texto)            trozo transcrito de lo que dijo el usuario
-    jarvis(texto)             trozo transcrito de lo que dice JARVIS
+    jarvis(texto)             trozo transcrito de lo que dice VIERNES
     log(texto)                línea de registro
     nivel(entrada, salida)    niveles 0-1 (esfera)
-    vista_previa(tipo, modo, profesor, b64)   ventanita «JARVIS está viendo»
+    vista_previa(tipo, modo, profesor, b64)   ventanita «VIERNES está viendo»
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ from .vision import captura_para_telefono
 DECL_PANTALLA_TEL = {
     "name": "mostrar_pantalla_en_telefono",
     "description": (
-        "Envía al TELÉFONO del usuario una imagen de lo que hay AHORA en la pantalla del PC; la app de JARVIS en el "
+        "Envía al TELÉFONO del usuario una imagen de lo que hay AHORA en la pantalla del PC; la app de VIERNES en el "
         "teléfono la muestra (y desde ahí puede verla en vivo). Úsala cuando, hablándote desde el teléfono, diga "
         "'muéstrame mi pantalla', 'qué hay en el PC', 'enséñame lo que tengo abierto en la computadora', 'mándame "
         "una captura'. NO sirve para que TÚ mires la pantalla: para eso está vista_en_vivo."),
@@ -45,7 +45,7 @@ DECL_PANTALLA_TEL = {
 }
 
 # Herramientas que cambian lo que se ve en pantalla: con la vista en vivo encendida, al terminar se manda una
-# imagen nueva en cuanto JARVIS queda libre (así comprueba el resultado en vez de razonar con la imagen vieja).
+# imagen nueva en cuanto VIERNES queda libre (así comprueba el resultado en vez de razonar con la imagen vieja).
 ACCIONES_PANTALLA = frozenset({
     "browser_control", "visual_click", "computer_control", "app_control", "open_app", "pestanas", "web_navigation",
     "text_input", "youtube_video", "spotify_control", "file_controller", "computer_settings", "contextual_control"})
@@ -76,7 +76,7 @@ class Motor:
             try:
                 self.memoria = Memoria(ruta_db=mcfg.get("ruta_db"), cfg=mcfg, log=self._log, metrica=metricas.registrar,
                                        on_evento=self._cerebro_evento)
-            except Exception as e:                      # sin memoria JARVIS sigue hablando; solo se avisa
+            except Exception as e:                      # sin memoria VIERNES sigue hablando; solo se avisa
                 self._log(f"[MEMORIA] no pude abrirla ({type(e).__name__}: {e}). Sigo sin memoria.")
         self.vision = VisionEnVivo(enviar=self._imagen_desde_hilo, avisar=self._log, previa=self._previa,
                                    al_cambio_grande=self._vista_cambio_grande, libre=self._libre_para_imagen,
@@ -93,7 +93,7 @@ class Motor:
         self.sesion = Sesion(self.cfg, self.llaves, self._prompt, self.registro.declaraciones,
                              self._evento, self._log)
         self.silenciado = False
-        # JARVIS en el teléfono (motor/telefono.py, docs/telefono.md)
+        # VIERNES en el teléfono (motor/telefono.py, docs/telefono.md)
         self._tel_mic_hasta = 0.0
         self.telefono = None
         tcfg = self.cfg.get("telefono") or {}
@@ -128,7 +128,7 @@ class Motor:
                     self.cfg, self.cfg.get('voz', 'Algenib'), self.cfg.get('modelo', ''), self.audio.reproducir,
                     puede_sonar=self._relleno_puede_sonar, t_audio_modelo=lambda: self._t_audio_modelo,
                     t_interrupcion=lambda: self._t_interrupcion, trabajando=lambda: self.turnos.herramientas > 0, log=self._log)
-            except Exception as e:                  # sin relleno JARVIS funciona igual, solo con silencios
+            except Exception as e:                  # sin relleno VIERNES funciona igual, solo con silencios
                 self._log(f'[RELLENO] no pude iniciarlo ({type(e).__name__}: {e}).')
         self.listo = threading.Event()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
@@ -217,7 +217,7 @@ class Motor:
 
     # ------------------------------------------------------------------ Domótica
     def _domotica_cambio(self) -> None:
-        """JARVIS cambió un enchufe por voz: si el panel de Domótica está abierto, se repinta."""
+        """VIERNES cambió un enchufe por voz: si el panel de Domótica está abierto, se repinta."""
         try:
             self.ui._eval_js("window.domoticaRefrescar && window.domoticaRefrescar()")
         except Exception:
@@ -232,7 +232,7 @@ class Motor:
             pass
 
     def _wa_reproducir(self, pcm: bytes) -> None:
-        """Hace sonar una nota de voz por el altavoz de JARVIS y espera a que termine. «Para» la corta (audio.cortar
+        """Hace sonar una nota de voz por el altavoz de VIERNES y espera a que termine. «Para» la corta (audio.cortar
         vacía el búfer). Va por la misma salida que su voz: el cancelador de eco la conoce y no se «oye a sí mismo»."""
         self._wa_sonando = True
         try:
@@ -246,7 +246,7 @@ class Motor:
             ult = [time.monotonic(), 0.0]                  # (cuándo, cola) de la última mirada
 
             def cortado() -> bool:
-                """Botón de parar / «Jarvis» (_cancelado) o el usuario habló encima: la cola se vació de golpe."""
+                """Botón de parar / «Viernes» (_cancelado) o el usuario habló encima: la cola se vació de golpe."""
                 if self._cancelado.is_set():
                     self.audio.cortar()
                     return True
@@ -288,7 +288,7 @@ class Motor:
             pass
 
     def _tel_texto(self, texto: str) -> None:
-        """Mensaje escrito en el teléfono: igual que escribirle en el PC (despierta a JARVIS y responde)."""
+        """Mensaje escrito en el teléfono: igual que escribirle en el PC (despierta a VIERNES y responde)."""
         try:
             self.ui.usuario(texto)
         except Exception:
@@ -299,7 +299,7 @@ class Motor:
         self.escribir(texto)
 
     def _tel_hablar_ini(self) -> None:
-        """Pulsó «hablar» en el teléfono: JARVIS despierta y, si estaba hablando, se calla para escuchar."""
+        """Pulsó «hablar» en el teléfono: VIERNES despierta y, si estaba hablando, se calla para escuchar."""
         self._tel_mic_hasta = time.monotonic() + 3.0
         self.despertar("teléfono")
         if self.audio.reproduciendo:
@@ -334,7 +334,7 @@ class Motor:
 
     def _whatsapp_mensaje(self, chat: str, vista: str, n: int) -> None:
         """Llegó un mensaje que hay que anunciar (WhatsApp.avisa ya filtró: todos / elegidos / nadie).
-        Se agrupan los que lleguen juntos y JARVIS los anuncia cuando esté libre."""
+        Se agrupan los que lleguen juntos y VIERNES los anuncia cuando esté libre."""
         if not self._plan_incluye("whatsapp"):           # bajó de plan con WhatsApp ya conectado: no se anuncia
             return
         with self._wa_lock:
@@ -344,15 +344,15 @@ class Motor:
         threading.Thread(target=self._whatsapp_anunciar, name="wa-aviso", daemon=True).start()
 
     def _whatsapp_anunciar(self) -> None:
-        """Antes: si JARVIS estaba en reposo el aviso se descartaba, y en espera de «Jarvis» la respuesta podía
+        """Antes: si VIERNES estaba en reposo el aviso se descartaba, y en espera de «Viernes» la respuesta podía
         perderse; por eso solo llegaba con la ventana de WhatsApp abierta. Ahora: tono al instante, y el anuncio
-        despierta a JARVIS (como un recordatorio) en cuanto termina de hablar, sin cortarlo."""
+        despierta a VIERNES (como un recordatorio) en cuanto termina de hablar, sin cortarlo."""
         wcfg = self.cfg.get("whatsapp") or {}
         if wcfg.get("tono_aviso", True):
             threading.Thread(target=self._tono_whatsapp, daemon=True).start()
         time.sleep(1.2)                                 # junta los que lleguen casi a la vez
         t0 = time.monotonic()
-        while time.monotonic() - t0 < 25:               # espera a que JARVIS quede libre (máx. 25 s, no lo interrumpe)
+        while time.monotonic() - t0 < 25:               # espera a que VIERNES quede libre (máx. 25 s, no lo interrumpe)
             libre = (self.turnos.estado == ESCUCHANDO and not self.audio.reproduciendo
                      and self.turnos.herramientas == 0 and self.sesion.conectada.is_set())
             if libre:
@@ -374,7 +374,7 @@ class Motor:
             lineas = "; ".join(f"«{c}» ({n} sin leer)" for c, _v, n in pend[:5])
             texto = ("[AVISO DE WHATSAPP] Mensajes nuevos de: " + lineas + ". Avísale al usuario en una sola frase "
                      "quién le escribió, SIN decir de qué trata. Si quiere saberlo, él te pedirá que se lo leas.")
-        self.despertar("aviso de WhatsApp")             # sale del reposo / de la espera de «Jarvis» para poder hablar
+        self.despertar("aviso de WhatsApp")             # sale del reposo / de la espera de «Viernes» para poder hablar
 
         async def _hacer():
             self._soltar_mordaza(forzar=True)
@@ -386,7 +386,7 @@ class Motor:
     def _tono_whatsapp() -> None:
         try:
             import winsound
-            for f, ms in ((988, 70), (1319, 110)):      # dos notas cortas, distintas de los tonos de JARVIS
+            for f, ms in ((988, 70), (1319, 110)):      # dos notas cortas, distintas de los tonos de VIERNES
                 winsound.Beep(f, ms)
         except Exception:
             pass
@@ -437,7 +437,7 @@ class Motor:
             self._log(f"[PERFIL] no disponible: {type(e).__name__}: {e}")
         if self.memoria is not None:
             registrar_memoria(self.registro, self.memoria)
-        # WhatsApp Web dentro de JARVIS (docs/whatsapp.md). Sustituye al `whatsapp` de V3 (que abría el navegador).
+        # WhatsApp Web dentro de VIERNES (docs/whatsapp.md). Sustituye al `whatsapp` de V3 (que abría el navegador).
         self.whatsapp = None
         self._wa_pend: list[tuple[str, str, int]] = []
         self._wa_lock = threading.Lock()
@@ -472,7 +472,7 @@ class Motor:
                                          vision=self.vision, cancelado=self._cancelado,
                                          reposo=self.entrar_en_reposo, ui=self.ui, whatsapp=self.whatsapp)
                 self.puente = puente_v3.instalar(self.registro, self.cfg, ctx, self._log)
-            except Exception as e:                      # sin las herramientas de V3 JARVIS sigue hablando
+            except Exception as e:                      # sin las herramientas de V3 VIERNES sigue hablando
                 self._log(f"[V3] no pude instalar las herramientas de V3 ({type(e).__name__}: {e}).")
 
     async def _tool_vista(self, args: dict) -> str:
@@ -517,7 +517,7 @@ class Motor:
 
     def _imagen_desde_hilo(self, datos: bytes, mime: str, nota: Optional[str] = None) -> bool:
         """Hilo de captura -> imagen al modelo, SOLO si está libre (entre turnos, sin herramientas).
-        False = no se mandó (la visión la reintenta en cuanto JARVIS queda libre). Con `nota` (ventana activa y
+        False = no se mandó (la visión la reintenta en cuanto VIERNES queda libre). Con `nota` (ventana activa y
         pestañas) va como mensaje imagen + texto, sin pedir respuesta."""
         if not self._libre_para_imagen():
             return False
@@ -535,7 +535,7 @@ class Motor:
         return True
 
     def _vista_cambio_grande(self) -> None:
-        """Modo profesor: la pantalla cambió claramente (abrió algo, salió un error…). JARVIS comenta el paso solo,
+        """Modo profesor: la pantalla cambió claramente (abrió algo, salió un error…). VIERNES comenta el paso solo,
         como mucho cada 15 s y solo si está libre."""
         if not self.vision.guiando or self._loop is None or time.monotonic() - self._t_profesor < 15.0:
             return
@@ -557,8 +557,8 @@ class Motor:
     def _tool_pantalla_telefono(self, args: dict) -> str:
         tel = self.telefono
         if tel is None or not tel.conectado():
-            return ("No hay ningún teléfono conectado a JARVIS ahora mismo. Díselo en una frase: que abra la app de "
-                    "JARVIS en el teléfono (o la empareje desde el botón Teléfono del PC).")
+            return ("No hay ningún teléfono conectado a VIERNES ahora mismo. Díselo en una frase: que abra la app de "
+                    "VIERNES en el teléfono (o la empareje desde el botón Teléfono del PC).")
         r = self._captura_pc({"monitor": (args or {}).get("monitor"), "calidad": "alta"})
         if not r:
             return "[ERROR] No pude capturar la pantalla del PC."
@@ -573,7 +573,7 @@ class Motor:
                 "Díselo en una frase corta. No describas la imagen salvo que te lo pida.")
 
     async def _vista_como_turno(self, pregunta: Optional[str]) -> None:
-        """La imagen actual como mensaje (con la pregunta si la hay) cuando JARVIS está libre de verdad."""
+        """La imagen actual como mensaje (con la pregunta si la hay) cuando VIERNES está libre de verdad."""
         try:
             if not pregunta:
                 self.vision.pedir_fresca()
@@ -666,11 +666,11 @@ class Motor:
             return
         a = self.atencion
         if a is not None:
-            # En ARMADO/DORMIDO el audio NO sale del equipo: se oye en local buscando «Jarvis». Solo en ACTIVO se transmite.
+            # En ARMADO/DORMIDO el audio NO sale del equipo: se oye en local buscando «Viernes». Solo en ACTIVO se transmite.
             if not a.procesar(pcm, nivel_limpio):
                 self._preroll.clear()
                 return
-            previo = list(a.tomar_prebuffer())          # el arranque de la frase («Jarvis, ¿qué…») que se dijo antes del despertar
+            previo = list(a.tomar_prebuffer())          # el arranque de la frase («Viernes, ¿qué…») que se dijo antes del despertar
         else:
             previo = []
         if self.sesion.conectada.is_set():
@@ -795,7 +795,7 @@ class Motor:
                 except Exception:
                     pass
             # Con la vista en vivo encendida, tras una acción que cambia la pantalla se pide una imagen nueva: llega
-            # en cuanto JARVIS quede libre y así comprueba el resultado con lo que de verdad hay ahora.
+            # en cuanto VIERNES quede libre y así comprueba el resultado con lo que de verdad hay ahora.
             if self.vision.modo == "pantalla" and actividad.real(fc)[0] in ACCIONES_PANTALLA:
                 async def _fresca():
                     await asyncio.sleep(0.8)
@@ -808,7 +808,7 @@ class Motor:
             self._t_tool_resp = time.monotonic()
             if self.relleno is not None:
                 self.relleno.herramienta_terminada()
-            for fc in fcs:                      # lo que JARVIS hizo queda en la memoria (salvo las propias herramientas de memoria)
+            for fc in fcs:                      # lo que VIERNES hizo queda en la memoria (salvo las propias herramientas de memoria)
                 nombre = getattr(fc, "name", "?")
                 args = dict(getattr(fc, "args", None) or {})
                 if nombre == "usar_herramienta":        # en la memoria queda la herramienta real, no la puerta
@@ -917,12 +917,12 @@ class Motor:
         self._estado_cambio(self.turnos.estado, "atencion")
 
     def _on_palabra_clave(self, venia_dormido: bool = False) -> None:
-        """Se dijo «Jarvis». Al salir del reposo el tono es la ÚNICA respuesta (no dice «de acuerdo, señor»)."""
+        """Se dijo «Viernes». Al salir del reposo el tono es la ÚNICA respuesta (no dice «de acuerdo, señor»)."""
         self._soltar_mordaza(forzar=True)
         self._cancelado.clear()
         metricas.registrar("despertar", desde_reposo=bool(venia_dormido))
         if getattr(self, "_wa_sonando", False):
-            self._cancelado.set()                       # «Jarvis» mientras suena una nota de voz: se corta
+            self._cancelado.set()                       # «Viernes» mientras suena una nota de voz: se corta
 
         def _sonar():
             try:
@@ -937,7 +937,7 @@ class Motor:
         threading.Thread(target=_sonar, name="tono-wake", daemon=True).start()
 
     def _esta_ocupado(self) -> bool:
-        """Mientras JARVIS trabaja (habla, herramientas, o los 6 s de cortesía tras acabar) la ventana de atención no expira."""
+        """Mientras VIERNES trabaja (habla, herramientas, o los 6 s de cortesía tras acabar) la ventana de atención no expira."""
         t = self.turnos
         ocupado = bool(self.audio.reproduciendo or t.herramientas > 0 or t.estado in (PENSANDO, HABLANDO, HERRAMIENTA))
         ahora = time.monotonic()
@@ -961,7 +961,7 @@ class Motor:
             self.turnos.descartando = False
 
     def despertar(self, motivo: str = "aviso") -> None:
-        """Abre la ventana de atención (palabra clave, mensaje escrito, atajo, recordatorio): equivale a haber dicho «Jarvis»."""
+        """Abre la ventana de atención (palabra clave, mensaje escrito, atajo, recordatorio): equivale a haber dicho «Viernes»."""
         self._cancelado.clear()
         self._soltar_mordaza(forzar=True)
         self._atn("despertar", motivo)
@@ -972,7 +972,7 @@ class Motor:
         if a is None:
             return "El reposo no está disponible en este momento."
         if not a.palabra_clave:
-            return ("[REPOSO NO DISPONIBLE] Falta el modelo de voz local, así que sin la palabra «Jarvis» no podría despertarse. "
+            return ("[REPOSO NO DISPONIBLE] Falta el modelo de voz local, así que sin la palabra «Viernes» no podría despertarse. "
                     "Díselo al usuario en una frase.")
         a.dormir("orden del usuario")
         apagado = []
@@ -1010,10 +1010,10 @@ class Motor:
         detalle = f" Apagado: {', '.join(apagado)}." if apagado else ""
         return ("[REPOSO ACTIVADO — no respondas a esto, no lo digas en voz alta, no lo comentes, no te despidas: "
                 f"guarda silencio absoluto ahora mismo] Transmisión cortada y avisos proactivos silenciados.{detalle} "
-                "Un pitido ya confirmó el reposo al usuario. El micrófono sigue oyendo «Jarvis» en local para volver.")
+                "Un pitido ya confirmó el reposo al usuario. El micrófono sigue oyendo «Viernes» en local para volver.")
 
     def inyectar_prioridad(self, texto: str) -> None:
-        """Aviso prioritario (recordatorio, alarma, sismo): rompe el reposo, corta lo que diga JARVIS y lo anuncia."""
+        """Aviso prioritario (recordatorio, alarma, sismo): rompe el reposo, corta lo que diga VIERNES y lo anuncia."""
         self.despertar("aviso prioritario")
 
         async def _hacer():
@@ -1110,7 +1110,7 @@ class Motor:
 
             def _listo(ruta):
                 if a.cargar_modelo(ruta):
-                    self._log("[ATENCION] Modelo de voz local listo: ya puede decir «Jarvis» para llamarlo.")
+                    self._log("[ATENCION] Modelo de voz local listo: ya puede decir «Viernes» para llamarlo.")
                     self._estado_cambio(self.turnos.estado, "modelo vosk")
             self._log("[ATENCION] Falta el modelo de voz local: lo descargo una vez (~39 MB) en segundo plano.")
             asegurar_en_segundo_plano(progreso=lambda m: self._log(f"[ATENCION] {m}"), al_terminar=_listo)
@@ -1200,7 +1200,7 @@ class Motor:
     def _vigilar_audio(self) -> None:
         """Si el micrófono o el altavoz dejan de dar señales de vida, se reabren solos.
 
-        Era el fallo de «se queda en espera, le digo Jarvis y no responde»: Windows invalida el dispositivo (micrófono
+        Era el fallo de «se queda en espera, le digo Viernes y no responde»: Windows invalida el dispositivo (micrófono
         USB en suspensión selectiva, cambio del dispositivo predeterminado, reposo del equipo) y PortAudio deja de llamar
         a los callbacks sin lanzar nada. Las métricas lo mostraban: la línea «mic» de cada 5 s se cortaba de golpe y no
         volvía hasta reiniciar, con el bucle del motor vivo.
@@ -1288,7 +1288,7 @@ class Motor:
             if self._detenido:
                 return
             self._detenido = True
-        # `detener()` es SIEMPRE la antesala de que muera el proceso: lo llaman la X de la ventana, «apaga JARVIS»
+        # `detener()` es SIEMPRE la antesala de que muera el proceso: lo llaman la X de la ventana, «apaga VIERNES»
         # y el vigilante de la ventana, y los tres terminan matándolo. Por eso aquí solo se espera por lo que
         # Windows NO puede deshacer por nosotros:
         #     · la memoria y su copia del día (si no, se pierde lo último de la sesión),
@@ -1304,7 +1304,7 @@ class Motor:
             try:
                 fn()
             except Exception as e:
-                self._log(f"[JARVIS] cierre: «{nombre}» falló ({type(e).__name__}: {e}).")
+                self._log(f"[VIERNES] cierre: «{nombre}» falló ({type(e).__name__}: {e}).")
             d = time.monotonic() - t
             metricas.traza_cierre(f"  motor/{nombre}: {d:.2f} s")
             if d >= 0.2:
@@ -1330,7 +1330,7 @@ class Motor:
         _paso("memoria", lambda: self._mem("cerrar"))
         if self.whatsapp is not None:
             _paso("whatsapp", self.whatsapp.cerrar_ya)
-        resumen = (f"[JARVIS] Cerrado en {time.monotonic() - t0:.1f} s."
+        resumen = (f"[VIERNES] Cerrado en {time.monotonic() - t0:.1f} s."
                    + (" Lo más lento: " + ", ".join(lentos) + "." if lentos else ""))
         metricas.traza_cierre(resumen)
         self._log(resumen)

@@ -14,7 +14,7 @@ Prioridad de fuentes (de más a menos exacta):
 
 Nota: el botón de configuración obtiene coordenadas GPS de alta precisión desde
 el navegador y las guarda con save_location_coords. Este módulo reutiliza ESAS
-mismas coordenadas para que JARVIS reporte exactamente la misma ubicación.
+mismas coordenadas para que VIERNES reporte exactamente la misma ubicación.
 """
 
 import json
@@ -227,7 +227,7 @@ def geocode_text(texto: str) -> dict | None:
             "limit": "1",
         })
         url = f"https://nominatim.openstreetmap.org/search?{params}"
-        req = urllib.request.Request(url, headers={"User-Agent": "JARVIS/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "VIERNES/1.0"})
         with urllib.request.urlopen(req, timeout=8) as resp:
             data = json.loads(resp.read().decode())
         if not data:
@@ -254,7 +254,7 @@ def _reverse_geocode(lat: str, lon: str) -> str | None:
     """Convierte coordenadas GPS en un texto legible usando Nominatim.
 
     Es el MISMO servicio y formato que usa el botón de configuración, para que la
-    ubicación de JARVIS coincida con la que ve el usuario allí.
+    ubicación de VIERNES coincida con la que ve el usuario allí.
     """
     if not lat or not lon:
         return None
@@ -263,7 +263,7 @@ def _reverse_geocode(lat: str, lon: str) -> str | None:
             f"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}"
             f"&format=json&accept-language=es&addressdetails=1&zoom=18"
         )
-        req = urllib.request.Request(url, headers={"User-Agent": "JARVIS/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "VIERNES/1.0"})
         resp = urllib.request.urlopen(req, timeout=6)
         data = json.loads(resp.read().decode())
         a = data.get("address") or {}
@@ -311,7 +311,7 @@ def _detect_by_ip() -> dict | None:
     )
     for url, city_k, region_k, country_k, lat_k, lon_k in providers:  # noqa: B007
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "JARVIS/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "VIERNES/1.0"})
             resp = urllib.request.urlopen(req, timeout=5)
             data = json.loads(resp.read().decode())
 
@@ -439,7 +439,7 @@ def get_current_location(force_refresh: bool = False) -> dict:
             return result
 
     # 4) Ubicación configurada por el usuario (lo que muestra Configuración).
-    #    Es la FUENTE DE VERDAD: NO se sobrescribe por IP. Así JARVIS siempre
+    #    Es la FUENTE DE VERDAD: NO se sobrescribe por IP. Así VIERNES siempre
     #    coincide con lo que el usuario ve/definió en Configuración.
     loc_cfg = (cfg.get("user_location") or "").strip()
     if loc_cfg and "(aprox. por IP)" not in loc_cfg:
@@ -591,7 +591,7 @@ def list_countries() -> list[dict]:
 def _nominatim(endpoint: str, params: dict, timeout: int = 8):
     """Llamada a Nominatim con el User-Agent que exige su política de uso."""
     url = f"https://nominatim.openstreetmap.org/{endpoint}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"User-Agent": "JARVIS/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "VIERNES/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode())
 
@@ -609,7 +609,7 @@ def _photon(query: str, osm_tags: list[str], limit: int, timeout: int = 8) -> li
     params = [("q", query), ("lang", "default"), ("limit", str(limit))]
     params += [("osm_tag", t) for t in osm_tags]
     url = "https://photon.komoot.io/api?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"User-Agent": "JARVIS/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "VIERNES/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         datos = json.loads(resp.read().decode())
     return [f.get("properties") or {} for f in (datos.get("features") or [])]
@@ -952,7 +952,7 @@ def get_structured_location() -> dict:
 def clear_location() -> list[str]:
     """Borra TODA la ubicación guardada y devuelve las claves eliminadas.
 
-    Se usa al restablecer JARVIS: si la ubicación sobrevive al borrado de
+    Se usa al restablecer VIERNES: si la ubicación sobrevive al borrado de
     credenciales, el asistente sigue dando el clima y las noticias del dueño
     anterior, que es justo lo que un restablecimiento debería evitar.
     """

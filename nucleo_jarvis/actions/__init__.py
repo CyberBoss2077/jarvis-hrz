@@ -1,1 +1,1 @@
-"""JARVIS Actions package."""
+"""VIERNES Actions package."""

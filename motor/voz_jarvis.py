@@ -1,4 +1,4 @@
-"""motor/voz_jarvis.py — texto -> audio con la voz REAL de JARVIS.
+"""motor/voz_jarvis.py — texto -> audio con la voz REAL de VIERNES.
 
 La voz que eliges en Configuración es una voz de Gemini Live (Algenib, Charon…) y su timbre depende del modelo en vivo.
 El TTS aparte de Gemini o edge-tts suenan a OTRA persona. Por eso, igual que las frases de espera
@@ -47,7 +47,7 @@ def _hora(m: re.Match) -> str:
 def preparar_texto(texto: str) -> str:
     """Texto tecleado (chat) -> texto para LEER en voz alta. El modelo en vivo lee lo que le das tal cual: «5pm» sonaba
     «cinco pe eme», «xq» «equis», un enlace eran 13 s deletreando «slash slash…», y sin puntuación leía acelerado y
-    más fuerte. Lo que dicta JARVIS por voz ya viene así de limpio, por eso esa nota sonaba bien y la del botón no."""
+    más fuerte. Lo que dicta VIERNES por voz ya viene así de limpio, por eso esa nota sonaba bien y la del botón no."""
     t = _URL.sub(" el enlace ", texto or "")
     t = _EMOJI.sub(" ", t)
     t = _HORA.sub(_hora, t)
@@ -109,7 +109,7 @@ def pcm(texto: str, voz: str, modelo: str, llaves: Iterable[str]) -> bytes:
         except Exception as e:
             ultimo = e
             continue                                          # otra llave (cupo, 1011…)
-    raise RuntimeError(f"No pude generar la voz de JARVIS: {str(ultimo)[:160]}")
+    raise RuntimeError(f"No pude generar la voz de VIERNES: {str(ultimo)[:160]}")
 
 
 def _nivelar(datos: bytes, objetivo_rms: float = 3800.0, techo: float = 0.89) -> bytes:

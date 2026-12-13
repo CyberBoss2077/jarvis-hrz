@@ -1,11 +1,11 @@
 """
-core/fluidez.py — Cero silencios muertos mientras JARVIS trabaja.
+core/fluidez.py — Cero silencios muertos mientras VIERNES trabaja.
 
 Cuando una herramienta tarda (buscar, mirar la pantalla, crear un documento…) el modelo
-se queda callado esperando el resultado. Para quien habla con JARVIS, ese silencio se
-siente como que no lo escuchó. Aquí se llena con el estilo de JARVIS:
+se queda callado esperando el resultado. Para quien habla con VIERNES, ese silencio se
+siente como que no lo escuchó. Aquí se llena con el estilo de VIERNES:
 
-  · a los 0,7 s, si la herramienta sigue y JARVIS no ha dicho nada: una confirmación
+  · a los 0,7 s, si la herramienta sigue y VIERNES no ha dicho nada: una confirmación
     corta y formal grabada con SU voz ("Enseguida, señor.", "Consultando.")
   · un tono suave de "sistema procesando" mientras espera
   · a los 7 s y a los 16 s: avances ("Sigue en curso, señor. Unos segundos más.")
@@ -31,7 +31,7 @@ from typing import Dict, List, Optional
 SAMPLE_RATE = 24000          # igual que la voz del modelo (RECEIVE_SAMPLE_RATE)
 TROZO = 2400                 # 100 ms por trozo: si interrumpen, se corta enseguida
 
-# Estilo JARVIS: sereno, preciso, formal, con humor seco. Frases propias (no de películas).
+# Estilo VIERNES: sereno, preciso, formal, con humor seco. Frases propias (no de películas).
 FRASES: Dict[str, List[str]] = {
     "confirmar": [
         "Enseguida, señor.",
@@ -321,7 +321,7 @@ class Fluidez:
 # ---------- grabación de las frases (una sola vez) ----------
 def grabar_frases(base_dir: Path, voz: str, claves: List[str], modelo: str = "gemini-2.5-flash-preview-tts",
                   imprimir=print) -> int:
-    """Graba las frases que falten con la voz de JARVIS. Rota entre las llaves si una no tiene cupo."""
+    """Graba las frases que falten con la voz de VIERNES. Rota entre las llaves si una no tiene cupo."""
     from google import genai
     from google.genai import types
 
@@ -368,7 +368,7 @@ def grabar_frases(base_dir: Path, voz: str, claves: List[str], modelo: str = "ge
 
 def grabar_frases_live(base_dir: Path, voz: str, claves: List[str], modelo_live: str,
                        imprimir=print) -> int:
-    """Graba las frases con el MISMO modelo de voz en vivo que usa JARVIS.
+    """Graba las frases con el MISMO modelo de voz en vivo que usa VIERNES.
 
     El TTS aparte (gemini-2.5-flash-preview-tts) tiene el timbre del modelo 2.5:
     con el modelo 3.8, "Enseguida, señor" sonaba con otra voz. Pedírselas al
@@ -454,7 +454,7 @@ def grabar_en_segundo_plano(base_dir: Path, voz: str, claves: List[str], al_term
     usar_live = bool(modelo_live) and not modelo_live.split("/")[-1].startswith("gemini-2.5")
 
     def _hilo():
-        time.sleep(20)  # que JARVIS arranque primero
+        time.sleep(20)  # que VIERNES arranque primero
         try:
             if usar_live:
                 n = grabar_frases_live(base_dir, voz, claves, modelo_live)

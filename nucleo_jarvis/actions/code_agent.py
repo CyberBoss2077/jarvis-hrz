@@ -96,7 +96,7 @@ def _post(messages: list, max_tokens: int = 2500, temperature: float = 0.0) -> s
         headers = {
             "Authorization": f"Bearer {_get_api_key()}",
             "HTTP-Referer": "https://github.com/jarvis-beta",
-            "X-Title": "JARVIS Code Agent",
+            "X-Title": "VIERNES Code Agent",
             "Content-Type": "application/json",
         }
         req = urllib.request.Request(
@@ -1063,7 +1063,7 @@ def _quedan_huecos(codigo: str) -> list:
 #
 # Esta separación es importante. Antes cualquier desvío, incluido "las comillas
 # cambiaron de " a '", se trataba como "no quedó bien" y disparaba una
-# reescritura completa. Resultado: JARVIS rellenaba bien, se autorechazaba y lo
+# reescritura completa. Resultado: VIERNES rellenaba bien, se autorechazaba y lo
 # volvía a hacer, a veces peor. Un cambio de comillas no rompe nada; una llave
 # perdida o un hueco sin rellenar sí.
 _MARCAS_COSMETICAS = (
@@ -1216,7 +1216,7 @@ def _resolver(info: dict, extra: str = "", log=None, codigo_real: str = "") -> d
     """Genera la solución como EDICIONES MÍNIMAS sobre lo que ya hay en el editor.
 
     Antes se pedía "el archivo completo para reemplazar todo el editor" y de ahí
-    venían los dos problemas típicos: JARVIS borraba un ejercicio entero para
+    venían los dos problemas típicos: VIERNES borraba un ejercicio entero para
     volver a escribirlo desde cero (aunque solo faltara rellenar una condición) y
     en el camino cambiaba el estilo del código ajeno. Ahora se pide una lista de
     reemplazos exactos ("buscar" / "reemplazar") y el archivo completo queda solo
@@ -1548,7 +1548,7 @@ def plan_pendiente() -> bool:
 
     Lo consulta main.py al cerrarse el turno: si el modelo anunció el plan pero
     se le olvidó llamar a action='apply', el trabajo se quedaba a medias y el
-    usuario veía cómo JARVIS decía "ahora lo escribo" y no escribía nada.
+    usuario veía cómo VIERNES decía "ahora lo escribo" y no escribía nada.
 
     La condición del destino es imprescindible. `solve` también se usa para LEER
     el ejercicio cuando la solución va a otro sitio (un archivo en el escritorio,
@@ -1576,7 +1576,7 @@ def _enfocar_editor(caja, hint_hwnd=None, log=None) -> tuple[int, int] | None:
     """Hace clic dentro del área de texto del editor para poner el cursor ahí.
 
     Sin esto la escritura se va a donde estuviera el foco (la barra de
-    direcciones, el chat de JARVIS, etc.), que es una de las causas de que
+    direcciones, el chat de VIERNES, etc.), que es una de las causas de que
     'no escriba nada'.
     """
     pg = _pyautogui()
@@ -1710,7 +1710,7 @@ def _escribir_tecleando(pg, codigo: str, log=None, velocidad: str = "normal",
                         cancelado=None) -> bool:
     """Teclea el código carácter por carácter, como si lo escribiera una persona.
 
-    Es el método por defecto: se ve a JARVIS escribir. Para que salga limpio hay
+    Es el método por defecto: se ve a VIERNES escribir. Para que salga limpio hay
     que neutralizar la ayuda del editor:
 
     - Indentación: se escribe el contenido sin su sangría y luego, tras cada
@@ -2651,7 +2651,7 @@ def _verificar_a_fondo(codigo_esperado: str, original: str, caja, pg,
 
     # Solo lo BLOQUEANTE tumba la verificación. Un cambio de comillas o de
     # sangría se avisa, pero el ejercicio está resuelto: rehacerlo por eso era
-    # justo lo que hacía que JARVIS se corrigiera a sí mismo en bucle.
+    # justo lo que hacía que VIERNES se corrigiera a sí mismo en bucle.
     bloqueantes, cosmeticos = _clasificar(fallos)
     if bloqueantes:
         return (False, "; ".join(bloqueantes))
@@ -3111,7 +3111,7 @@ def _aplicar(pg, codigo: str, info: dict, hint_hwnd, log,
     caja = info.get("editor_box") or []
     tipo = info.get("tipo_editor") or ""
 
-    # La interfaz pasa a ESCRIBIENDO (rojo) mientras JARVIS teclea. Se restaura
+    # La interfaz pasa a ESCRIBIENDO (rojo) mientras VIERNES teclea. Se restaura
     # en el finally de más abajo, así que también vuelve a su sitio si algo falla.
     #
     # teclado_limpio apaga Bloq Mayús mientras se teclea y lo devuelve como

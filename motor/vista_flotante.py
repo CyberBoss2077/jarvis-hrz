@@ -1,6 +1,6 @@
 """motor/vista_flotante.py — lo que necesita la vista en vivo INTEGRADA en el widget del segundo plano.
 
-Cuando JARVIS mira la pantalla, el propio widget crece hacia arriba y muestra lo que ve (nucleo_jarvis/ui/widget.py +
+Cuando VIERNES mira la pantalla, el propio widget crece hacia arriba y muestra lo que ve (nucleo_jarvis/ui/widget.py +
 assets/widget.html). Aquí solo vive el «control» que el widget consulta: qué se puede mirar (pantallas y aplicaciones
 abiertas), cambiarlo en caliente y dejar de mirar.
 """

@@ -36,7 +36,7 @@
 
   async function llamar(metodo, ...args) {
     const a = api();
-    if (!a || typeof a[metodo] !== 'function') return { ok: false, error: 'JARVIS todavía está iniciando. Prueba en unos segundos.' };
+    if (!a || typeof a[metodo] !== 'function') return { ok: false, error: 'VIERNES todavía está iniciando. Prueba en unos segundos.' };
     try { return (await a[metodo](...args)) || { ok: false, error: 'Sin respuesta.' }; }
     catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
   }
@@ -142,14 +142,14 @@
     });
 
     const bDel = el('button', 'hud-btn-ico peligro'); bDel.type = 'button'; bDel.innerHTML = ICO_BORRAR;
-    bDel.title = 'Quitar de JARVIS'; bDel.setAttribute('aria-label', 'Eliminar ' + (d.nombre || 'equipo'));
+    bDel.title = 'Quitar de VIERNES'; bDel.setAttribute('aria-label', 'Eliminar ' + (d.nombre || 'equipo'));
     bDel.addEventListener('click', () => {
       const borrar = async () => {
         const r = await llamar('domotica_borrar', d.did);
-        if (r.ok) { aviso(`«${d.nombre}» eliminado de JARVIS.`, 'ok'); cargar(false); }
+        if (r.ok) { aviso(`«${d.nombre}» eliminado de VIERNES.`, 'ok'); cargar(false); }
         else aviso(r.error || 'No pude eliminarlo.', 'error');
       };
-      const msg = `JARVIS dejará de controlar «${d.nombre}». El equipo sigue en la app CozyLife y puedes volver a agregarlo.`;
+      const msg = `VIERNES dejará de controlar «${d.nombre}». El equipo sigue en la app CozyLife y puedes volver a agregarlo.`;
       if (typeof window._mostrarConfirmacion === 'function') window._mostrarConfirmacion('¿Eliminar equipo?', msg, borrar);
       else if (window.confirm(msg)) borrar();
     });
@@ -231,7 +231,7 @@
           c.appendChild(formulario({ nombre: '', tipo: 'enchufe', sitio: '', textoOk: 'Agregar' }, async v => {
             const r = await llamar('domotica_agregar', e.did, '', v.nombre, v.tipo, v.sitio);
             if (r.ok) {
-              aviso(`«${r.dispositivo.nombre}» agregado. Ya puedes pedírselo a JARVIS por voz.`, 'ok');
+              aviso(`«${r.dispositivo.nombre}» agregado. Ya puedes pedírselo a VIERNES por voz.`, 'ok');
               e.guardado = true; e.nombre = r.dispositivo.nombre;
               pintarEncontrados(lista); cargar(false);
             } else aviso(r.error || 'No pude agregarlo.', 'error');
@@ -286,7 +286,7 @@
     $('domBuscar').addEventListener('click', buscar);
     $('domRefrescar').addEventListener('click', () => { _editando = null; cargar(false); });
     $('domFormIp').addEventListener('submit', agregarIp);
-    // JARVIS cambió algo por voz (motor/nucleo.py → _domotica_cambio): repintar si el panel está abierto.
+    // VIERNES cambió algo por voz (motor/nucleo.py → _domotica_cambio): repintar si el panel está abierto.
     let t = null;
     window.domoticaRefrescar = () => {
       if (ov.classList.contains('hidden')) return;

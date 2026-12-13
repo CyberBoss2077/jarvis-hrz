@@ -1,7 +1,7 @@
 """motor/glue_v3.py — el «pegamento» de las herramientas de V3 que no se llamaban simplemente `fn(parameters, player)`.
 
 Problema que resuelve: 20 herramientas de V3 hacían cosas extra dentro de `main.py` (resolver sobre qué ventana actuar, no mandar
-Alt+F4 a la ventana de JARVIS, encadenar una lectura de pantalla tras abrir un mapa, redirigir `reminder` al sistema persistente…).
+Alt+F4 a la ventana de VIERNES, encadenar una lectura de pantalla tras abrir un mapa, redirigir `reminder` al sistema persistente…).
 Cada manejador de aquí es el equivalente fiel de esa rama, SIN tocar la interfaz de V3: lo que antes era una tarjeta de archivo
 o un mensaje de chat de la UI hoy se resuelve con el texto del resultado (la interfaz vuelve en la etapa 5).
 
@@ -37,12 +37,12 @@ def app_control(a: dict, ctx, P) -> str:
 def computer_control(a: dict, ctx, P) -> str:
     teclas = str(a.get("keys") or a.get("key") or a.get("hotkey") or "")
     if "alt+f4" in teclas.lower().replace(" ", "") and ctx.ventanas.jarvis_en_primer_plano():
-        # Salvaguarda (spec §6): jamás Alt+F4 con la ventana de JARVIS delante; se cerraría él mismo.
+        # Salvaguarda (spec §6): jamás Alt+F4 con la ventana de VIERNES delante; se cerraría él mismo.
         if getattr(ctx.vision, "modo", None):
             ap = ctx.vision.apagar()
-            return (f"{ap} No mandé Alt+F4 porque la ventana activa es la de JARVIS. "
+            return (f"{ap} No mandé Alt+F4 porque la ventana activa es la de VIERNES. "
                     "Confírmale al usuario en una frase corta que dejaste de mirar.")
-        return ("No mandé Alt+F4: la ventana activa es la propia de JARVIS y se cerraría él mismo. "
+        return ("No mandé Alt+F4: la ventana activa es la propia de VIERNES y se cerraría él mismo. "
                 "Pregúntale al usuario qué ventana quiere cerrar.")
     r = P.fn("actions.computer_control", "computer_control")(parameters=a, player=ctx.jugador, hint_hwnd=ctx.ventanas.objetivo())
     return r or "Hecho."
@@ -151,10 +151,10 @@ def sleep_mode(a: dict, ctx, P) -> str:
 
 
 def shutdown_jarvis(a: dict, ctx, P) -> str:
-    ctx.jugador.write_log("SYS: Apagando JARVIS...")
+    ctx.jugador.write_log("SYS: Apagando VIERNES...")
     if ctx.ui is not None and hasattr(ctx.ui, "apagar"):
         ctx.ui.apagar()
-    return "Apagando JARVIS. ¡Hasta luego!"
+    return "Apagando VIERNES. ¡Hasta luego!"
 
 
 def ask_user(a: dict, ctx, P) -> str:

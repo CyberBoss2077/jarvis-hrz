@@ -1,13 +1,13 @@
 """prompt_widget.py — Ventana emergente para pedirle un dato al usuario.
 
-Para qué: en modo segundo plano JARVIS no tiene ventana de chat a la vista. Si
+Para qué: en modo segundo plano VIERNES no tiene ventana de chat a la vista. Si
 para completar una acción le falta un dato —una URL, un texto largo, una clave—
 la única vía era dictarlo por voz, que para una dirección web es un suplicio:
 "hache te te pe dos puntos barra barra...". Y abrir la interfaz grande rompe la
 idea del modo discreto.
 
 Con esto aparece un cuadro pequeño, del mismo estilo que el widget flotante, con
-la pregunta y un campo donde escribir. El usuario teclea, pulsa Enter y JARVIS
+la pregunta y un campo donde escribir. El usuario teclea, pulsa Enter y VIERNES
 sigue con lo que estaba haciendo.
 
 Detalles que importan:
@@ -184,7 +184,7 @@ class PromptWidget:
         x, y = _centrado(_ANCHO, alto)
         try:
             self.window = webview.create_window(
-                "JARVIS pregunta",
+                "VIERNES pregunta",
                 url=html,
                 js_api=_PromptApi(self),
                 width=_ANCHO,

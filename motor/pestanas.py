@@ -1,6 +1,6 @@
 """motor/pestanas.py — las pestañas de los navegadores (Chrome, Edge, Brave, Opera, Vivaldi, Firefox).
 
-Antes JARVIS solo conocía el TÍTULO de la ventana del navegador (= la pestaña activa) y para cambiar o cerrar
+Antes VIERNES solo conocía el TÍTULO de la ventana del navegador (= la pestaña activa) y para cambiar o cerrar
 pestañas mandaba atajos de teclado a ciegas a la primera ventana que encontraba. Aquí se leen de verdad con
 UI Automation (la misma vía que usan los lectores de pantalla): cada pestaña es un `TabItemControl` con su nombre
 y si está seleccionada. Así la visión sabe qué hay abierto y la herramienta `pestanas` cambia o cierra la pestaña

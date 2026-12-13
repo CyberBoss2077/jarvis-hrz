@@ -1,4 +1,4 @@
-"""camera_bus.py — Módulo de gestión y captura de cámaras (RTSP y Webcams) para JARVIS.
+"""camera_bus.py — Módulo de gestión y captura de cámaras (RTSP y Webcams) para VIERNES.
 
 Permite:
   1. Conectar a cámaras hogareñas por RTSP (Tapo, Ezviz, Hikvision, Dahua, Imou) o Webcams locales.
@@ -99,7 +99,7 @@ def detect_presence(frame) -> dict[str, Any]:
 
 
 def camera_bus(parameters: dict, player=None) -> str:
-    """Punto de entrada de la herramienta para JARVIS."""
+    """Punto de entrada de la herramienta para VIERNES."""
     action = (parameters.get("action") or "status").lower().strip()
     source = parameters.get("source") or parameters.get("url") or parameters.get("camera")
 
@@ -108,7 +108,7 @@ def camera_bus(parameters: dict, player=None) -> str:
         if not ok:
             return f"Error de cámara: {res}"
         
-        # Proyectar en la interfaz de JARVIS si está disponible
+        # Proyectar en la interfaz de VIERNES si está disponible
         if player is not None:
             try:
                 if hasattr(player, "widget_mostrar_imagen"):

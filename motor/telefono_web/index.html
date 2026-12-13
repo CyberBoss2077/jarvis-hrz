@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="JARVIS" />
+  <meta name="apple-mobile-web-app-title" content="VIERNES" />
   <meta name="referrer" content="no-referrer" />
   <title>JARVIS-HRZ</title>
   <link rel="manifest" id="manifiesto" href="/manifest.webmanifest" />
@@ -21,7 +21,7 @@
   <section id="vEmparejar" class="vista centro" hidden>
     <span class="logo grande"><img src="/logo-IA-original.jpg" alt="" /></span>
     <h1 class="marca">JARVIS-HRZ</h1>
-    <p id="empTexto">Este teléfono aún no está conectado.<br />En el PC abra JARVIS, pulse el botón <b>Teléfono</b> del panel lateral y escanee el código QR con el botón de abajo.</p>
+    <p id="empTexto">Este teléfono aún no está conectado.<br />En el PC abra VIERNES, pulse el botón <b>Teléfono</b> del panel lateral y escanee el código QR con el botón de abajo.</p>
     <div class="emp-acc">
       <button type="button" class="boton primario" id="btnEscanear">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="13" width="4" height="4" rx=".5"/><path d="M13 7h4v2M7 15v2h2"/></svg>
@@ -70,18 +70,18 @@
 
       <div class="escena">
         <canvas id="ondas" aria-hidden="true"></canvas>
-        <button type="button" class="orbe" id="orbe" aria-label="Hablar con JARVIS">
+        <button type="button" class="orbe" id="orbe" aria-label="Hablar con VIERNES">
           <img src="/logo-IA-original.jpg" alt="" draggable="false" />
         </button>
       </div>
 
-      <p class="voz-estado" id="vozEstado" role="status" aria-live="polite">Toque el núcleo para hablar con JARVIS</p>
+      <p class="voz-estado" id="vozEstado" role="status" aria-live="polite">Toque el núcleo para hablar con VIERNES</p>
       <div class="trabajo" id="trabajo" hidden aria-live="polite"><i></i><span id="trabajoTxt"></span></div>
 
-      <!-- Transcripción: lo que usted dice y lo que responde JARVIS -->
+      <!-- Transcripción: lo que usted dice y lo que responde VIERNES -->
       <div class="transcripcion" id="transcripcion" aria-live="polite">
         <div class="tr-linea usuario" id="trUsuario" hidden><span class="tr-quien">Usted</span><p id="subUsuario"></p></div>
-        <div class="tr-linea jarvis" id="trJarvis" hidden><span class="tr-quien">JARVIS</span><p id="subJarvis"></p></div>
+        <div class="tr-linea jarvis" id="trJarvis" hidden><span class="tr-quien">VIERNES</span><p id="subJarvis"></p></div>
       </div>
 
       <!-- Última tarjeta (clima, noticias, pantalla…) -->
@@ -112,7 +112,7 @@
       <div class="atajos" id="atajosChat" role="list" aria-label="Atajos"></div>
       <footer class="redactar">
         <div class="caja-texto">
-          <textarea id="texto" rows="1" placeholder="Escriba o pregúnteme lo que sea…" aria-label="Mensaje para JARVIS" maxlength="4000"></textarea>
+          <textarea id="texto" rows="1" placeholder="Escriba o pregúnteme lo que sea…" aria-label="Mensaje para VIERNES" maxlength="4000"></textarea>
           <button type="button" class="enviar" id="btnEnviar" aria-label="Enviar" disabled>
             <svg id="icoEnviar" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
             <svg id="icoParar" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
@@ -209,13 +209,13 @@
         <div class="hoja-cuerpo">
           <h3>Sonido</h3>
           <div class="grupo">
-            <label class="fila"><span><b>Voz de JARVIS en el teléfono</b><small id="ayudaVoz">Si lo apaga, JARVIS responde por los parlantes del PC</small></span><input type="checkbox" class="sw" id="optVoz" /></label>
+            <label class="fila"><span><b>Voz de VIERNES en el teléfono</b><small id="ayudaVoz">Si lo apaga, VIERNES responde por los parlantes del PC</small></span><input type="checkbox" class="sw" id="optVoz" /></label>
             <label class="fila"><span><b>Silenciar el PC</b><small>Mientras usa el teléfono, el PC no habla</small></span><input type="checkbox" class="sw" id="optPC" /></label>
             <div class="fila col">
               <span><b>Volumen de la voz</b><small id="volTxt">100 %</small></span>
-              <input type="range" id="optVol" min="0" max="150" step="5" aria-label="Volumen de la voz de JARVIS" />
+              <input type="range" id="optVol" min="0" max="150" step="5" aria-label="Volumen de la voz de VIERNES" />
             </div>
-            <label class="fila"><span><b>Siempre por el altavoz</b><small>La voz de JARVIS sale por el altavoz con la misma calidad que en el PC, no por el auricular de llamadas</small></span><input type="checkbox" class="sw" id="optAltavoz" /></label>
+            <label class="fila"><span><b>Siempre por el altavoz</b><small>La voz de VIERNES sale por el altavoz con la misma calidad que en el PC, no por el auricular de llamadas</small></span><input type="checkbox" class="sw" id="optAltavoz" /></label>
             <label class="fila"><span><b>Sonidos del micrófono</b><small>Un tono suave al abrir y cerrar el micrófono</small></span><input type="checkbox" class="sw" id="optTonos" /></label>
           </div>
 
@@ -229,13 +229,13 @@
               </div>
             </div>
             <label class="fila" id="filaAuto"><span><b>Enviar al quedarme callado</b><small>No hace falta tocar otra vez para enviar</small></span><input type="checkbox" class="sw" id="optAuto" /></label>
-            <label class="fila"><span><b>Interrumpir hablando</b><small>Si habla encima de JARVIS, él se calla y le escucha</small></span><input type="checkbox" class="sw" id="optInterrumpir" /></label>
+            <label class="fila"><span><b>Interrumpir hablando</b><small>Si habla encima de VIERNES, él se calla y le escucha</small></span><input type="checkbox" class="sw" id="optInterrumpir" /></label>
             <label class="fila"><span><b>Vibración</b><small>Al abrir y cerrar el micrófono y al llegar una tarjeta</small></span><input type="checkbox" class="sw" id="optVibrar" /></label>
           </div>
 
           <h3>Tarjetas visuales</h3>
           <div class="grupo">
-            <label class="fila"><span><b>Mostrar tarjetas</b><small>Clima, noticias, personas y la pantalla del PC mientras JARVIS responde</small></span><input type="checkbox" class="sw" id="optTarjetas" /></label>
+            <label class="fila"><span><b>Mostrar tarjetas</b><small>Clima, noticias, personas y la pantalla del PC mientras VIERNES responde</small></span><input type="checkbox" class="sw" id="optTarjetas" /></label>
             <label class="fila"><span><b>Abrirlas a pantalla completa</b><small>Si no, aparecen como ventana emergente encima de todo (se amplían con ⤢)</small></span><input type="checkbox" class="sw" id="optTarjetasGrande" /></label>
           </div>
 
@@ -270,8 +270,8 @@
               </div>
             </div>
             <label class="fila"><span><b>Pantalla siempre encendida</b><small>Mientras está en el modo voz</small></span><input type="checkbox" class="sw" id="optPantalla" /></label>
-            <label class="fila"><span><b>Transcripción en el modo voz</b><small>Lo que usted dice y lo que responde JARVIS</small></span><input type="checkbox" class="sw" id="optSubs" /></label>
-            <label class="fila"><span><b>Respuestas en el chat</b><small>Escribir en pantalla lo que dice JARVIS</small></span><input type="checkbox" class="sw" id="optTexto" /></label>
+            <label class="fila"><span><b>Transcripción en el modo voz</b><small>Lo que usted dice y lo que responde VIERNES</small></span><input type="checkbox" class="sw" id="optSubs" /></label>
+            <label class="fila"><span><b>Respuestas en el chat</b><small>Escribir en pantalla lo que dice VIERNES</small></span><input type="checkbox" class="sw" id="optTexto" /></label>
             <div class="fila col">
               <span><b>Tamaño del texto</b></span>
               <div class="segm" role="radiogroup" aria-label="Tamaño del texto" data-opt="letra">
@@ -302,7 +302,7 @@
   <!-- Instalar la app: aviso fijo abajo (Android instala con un toque; iPhone muestra los dos pasos) -->
   <div class="instalar" id="instalar" hidden role="region" aria-label="Instalar la app">
     <img src="/icono-192.png" alt="" />
-    <div class="instalar-txt"><b>Instale JARVIS</b><span id="instalarTxt">Ábralo como una app, a pantalla completa.</span></div>
+    <div class="instalar-txt"><b>Instale VIERNES</b><span id="instalarTxt">Ábralo como una app, a pantalla completa.</span></div>
     <button type="button" class="instalar-si" id="btnInstalar">Instalar</button>
     <button type="button" class="instalar-no" id="btnNoInstalar" aria-label="Ahora no">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -323,7 +323,7 @@
   <div class="guia" id="guiaIOS" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
     <div class="guia-caja">
       <img src="/icono-192.png" alt="" class="guia-logo" />
-      <h2 id="guiaTit">Instalar JARVIS en el iPhone</h2>
+      <h2 id="guiaTit">Instalar VIERNES en el iPhone</h2>
       <ol class="guia-pasos">
         <li><span class="guia-n">1</span><span>Toque <b>Compartir</b>
           <svg class="guia-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="icono Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
@@ -331,7 +331,7 @@
         <li><span class="guia-n">2</span><span>Elija <b>«Añadir a pantalla de inicio»</b>
           <svg class="guia-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
           y luego <b>Añadir</b>.</span></li>
-        <li><span class="guia-n">3</span><span>Abra JARVIS desde el icono: <b>ya queda conectado</b>, no hace falta escanear otra vez.</span></li>
+        <li><span class="guia-n">3</span><span>Abra VIERNES desde el icono: <b>ya queda conectado</b>, no hace falta escanear otra vez.</span></li>
       </ol>
       <p class="guia-nota" id="guiaNota">Hágalo en los próximos 30 minutos.</p>
       <button type="button" class="boton primario" id="btnGuiaOk">Entendido</button>

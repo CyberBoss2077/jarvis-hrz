@@ -1,17 +1,17 @@
-/* JARVIS en el teléfono — app web instalable (PWA). Habla con motor/telefono.py por un WebSocket seguro.
+/* VIERNES en el teléfono — app web instalable (PWA). Habla con motor/telefono.py por un WebSocket seguro.
    · Emparejar: el QR del PC abre esta página con #p=<código>; se cambia por una llave guardada en este teléfono.
      iPhone: la app de la pantalla de inicio no comparte datos con Safari; al instalar se pide un código de
      traspaso (?t=…) que la app instalada cambia por su propia llave, así queda conectada sin volver a escanear.
    · Tres modos:
-       - Voz. «Continua» (por defecto): un toque abre la conversación y JARVIS escucha como en el PC (Gemini decide
+       - Voz. «Continua» (por defecto): un toque abre la conversación y VIERNES escucha como en el PC (Gemini decide
          cuándo terminó cada frase); «Finalizar» la cierra. «Tocar y enviar»: toque para hablar y otra vez para
-         enviar (o se envía solo al callarse). Si JARVIS piensa o habla, tocar el núcleo lo interrumpe.
+         enviar (o se envía solo al callarse). Si VIERNES piensa o habla, tocar el núcleo lo interrumpe.
        - Chat: conversación escrita con historial y tarjetas.
        - Panel: la pantalla del PC (al momento o en vivo), acciones rápidas y las tarjetas recientes.
    · Tarjetas: el clima, las noticias, los perfiles y la pantalla del PC llegan como {tipo:'tarjeta'} y se pintan con
      tarjetas.js (window.JT).
-   · Oír: la voz de JARVIS llega como PCM 24 kHz. Sale por un <audio> (no directo de Web Audio) para que el
-     cancelador de eco del navegador la reconozca y JARVIS no se escuche a sí mismo con el micrófono abierto. */
+   · Oír: la voz de VIERNES llega como PCM 24 kHz. Sale por un <audio> (no directo de Web Audio) para que el
+     cancelador de eco del navegador la reconozca y VIERNES no se escuche a sí mismo con el micrófono abierto. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -43,7 +43,7 @@
       r = await fetch('/api/emparejar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({ nombre: nombreEquipo() }, cuerpo)) });
     } catch (e) { throw new Error('red'); }
-    // Si lo que contesta no es JARVIS (página de error de Tailscale, 502…), no es «código vencido»: es que el PC no
+    // Si lo que contesta no es VIERNES (página de error de Tailscale, 502…), no es «código vencido»: es que el PC no
     // está respondiendo detrás de su dirección.
     if (!(r.headers.get('content-type') || '').includes('json')) { const x = new Error('pc'); x.codigo = r.status; throw x; }
     return r.json();
@@ -53,10 +53,10 @@
   function mensajeFallo(e) {
     if (navigator.onLine === false) return 'El teléfono no tiene internet. Conéctese a una red y vuelva a intentarlo.';
     if (e && e.message === 'pc') {
-      return 'Su PC no está contestando' + (e.codigo ? ' (código ' + e.codigo + ')' : '') + '. Compruebe que JARVIS esté ' +
+      return 'Su PC no está contestando' + (e.codigo ? ' (código ' + e.codigo + ')' : '') + '. Compruebe que VIERNES esté ' +
         'abierto en el PC; en su panel «Teléfono» verá si la dirección funciona desde internet.';
     }
-    return 'No llego a la dirección de su PC. Compruebe que JARVIS esté abierto. Si lo está: pruebe con datos móviles en ' +
+    return 'No llego a la dirección de su PC. Compruebe que VIERNES esté abierto. Si lo está: pruebe con datos móviles en ' +
       'vez de Wi-Fi (o al revés) y desactive DNS privado, VPN o bloqueadores de anuncios del teléfono. Si acaba de ' +
       'configurarlo, espere unos minutos: la dirección tarda en publicarse.';
   }
@@ -115,7 +115,7 @@
   function irADireccionNueva(url) {
     $('empError').textContent = '';
     $('empTexto').textContent = 'Su PC tiene una dirección nueva. Abriéndola…';
-    toast('Su PC cambió de dirección: abro la nueva. Después instale JARVIS otra vez desde ahí.');
+    toast('Su PC cambió de dirección: abro la nueva. Después instale VIERNES otra vez desde ahí.');
     setTimeout(() => { location.href = url; }, 900);
   }
   async function emparejarCon(codigo) {
@@ -129,7 +129,7 @@
     restaurarTextoEmp(); $('empManual').hidden = true; $('empCodigo').value = '';
     espera = 1000;
     await arrancar();
-    toast('Teléfono conectado con JARVIS.');
+    toast('Teléfono conectado con VIERNES.');
   }
   const TEXTO_EMP = $('empTexto').innerHTML;
   const restaurarTextoEmp = () => { $('empTexto').innerHTML = TEXTO_EMP; };
@@ -154,7 +154,7 @@
     } catch (e) {
       cerrarEscaner();
       $('empError').textContent = e && e.name === 'NotAllowedError'
-        ? 'JARVIS no tiene permiso para la cámara. Actívelo en los ajustes del teléfono, o pegue el enlace del QR.'
+        ? 'VIERNES no tiene permiso para la cámara. Actívelo en los ajustes del teléfono, o pegue el enlace del QR.'
         : 'No pude abrir la cámara. Pruebe a pegar el enlace del QR.';
       return;
     }
@@ -194,7 +194,7 @@
         if (nueva) irADireccionNueva(nueva); else emparejarCon(c);
         return;
       }
-      $('escTxt').textContent = 'Ese QR no es el de conectar. Use el del panel «Teléfono» de JARVIS en el PC.';
+      $('escTxt').textContent = 'Ese QR no es el de conectar. Use el del panel «Teléfono» de VIERNES en el PC.';
     }
     escTimer = setTimeout(buscarQR, 180);
   }
@@ -294,7 +294,7 @@
       if ((r.headers.get('content-type') || '').includes('json')) return;   // el PC sí contesta: es un corte pasajero
       e = new Error('pc'); e.codigo = r.status;
     } catch (x) { e = new Error('red'); }
-    aviso(mensajeFallo(e) + ' Si reinstaló JARVIS en el PC, su dirección pudo cambiar: en Ajustes pulse «Desconectar ' +
+    aviso(mensajeFallo(e) + ' Si reinstaló VIERNES en el PC, su dirección pudo cambiar: en Ajustes pulse «Desconectar ' +
       'este teléfono» y escanee el QR nuevo del panel «Teléfono».');
   }
   const enviarWS = (o) => { if (ws && ws.readyState === 1) { ws.send(typeof o === 'string' || o instanceof ArrayBuffer ? o : JSON.stringify(o)); return true; } return false; };
@@ -440,7 +440,7 @@
     $('btnEnviar').disabled = !hay && !parar;
     $('btnEnviar').classList.toggle('parar', parar);
     $('icoEnviar').hidden = parar; $('icoParar').hidden = !parar;
-    $('btnEnviar').setAttribute('aria-label', parar ? 'Que JARVIS se detenga' : 'Enviar');
+    $('btnEnviar').setAttribute('aria-label', parar ? 'Que VIERNES se detenga' : 'Enviar');
   }
   $('btnEnviar').addEventListener('click', () => { if ($('texto').value.trim()) enviarTexto(); else if (ocupado()) parar(); });
   $('texto').addEventListener('input', () => { alto(); pintarEnviar(); });
@@ -469,7 +469,7 @@
       if (!mandarTexto(a.orden)) return;
       burbuja('usuario', a.orden, 0);
       vibrar(10);
-      if (aj.modo === 'panel') { toast('Pedido a JARVIS: ' + a.txt); }
+      if (aj.modo === 'panel') { toast('Pedido a VIERNES: ' + a.txt); }
       else abajo();
     });
     return b;
@@ -477,7 +477,7 @@
   ATAJOS.forEach((a) => { $('rejilla').appendChild(botonAtajo(a, 'atajo')); });
   ATAJOS.slice(0, 6).forEach((a) => { $('atajosChat').appendChild(botonAtajo(a, 'chip-atajo')); });
 
-  // ------------------------------------------------------------ lo que JARVIS está haciendo (herramientas)
+  // ------------------------------------------------------------ lo que VIERNES está haciendo (herramientas)
   const actividades = new Map();
   function actividad(d) {
     if (d.estado === 'trabajando' && d.titulo) actividades.set(d.clave, d.titulo);
@@ -491,8 +491,8 @@
   }
 
   // ------------------------------------------------------------ cierre automático de las tarjetas
-  // La tarjeta que llegó sola (bajo el núcleo, o a pantalla completa si así se configuró) se cierra cuando JARVIS
-  // termina de hablar: 2 s después de callar, o 15 s si llegó con JARVIS ya callado; nunca antes de 8 s, y 25 s
+  // La tarjeta que llegó sola (bajo el núcleo, o a pantalla completa si así se configuró) se cierra cuando VIERNES
+  // termina de hablar: 2 s después de callar, o 15 s si llegó con VIERNES ya callado; nunca antes de 8 s, y 25 s
   // desde el último toque si el usuario la está mirando. Las que abre el usuario a mano no se cierran solas.
   // Sigue en el chat y en «Recientes» para volver a abrirla.
   const CIERRE_MS = 2000, SIN_HABLA_MS = 15000, MIN_MS = 8000, LEYENDO_MS = 25000;
@@ -566,7 +566,7 @@
     b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7"/></svg>');
     b.addEventListener('click', () => abrirVisor(m));
     fila.appendChild(b);
-    // Si JARVIS está respondiendo, la tarjeta va ANTES de su burbuja en curso (así se lee en orden).
+    // Si VIERNES está respondiendo, la tarjeta va ANTES de su burbuja en curso (así se lee en orden).
     if (vivo.jarvis && vivo.jarvis.parentNode === $('conv')) $('conv').insertBefore(fila, vivo.jarvis);
     else $('conv').appendChild(fila);
     abajo();
@@ -616,7 +616,7 @@
   let visorMsg = null, focoVisor = null;
   const visorPantalla = () => !!visorMsg && visorMsg.clase === 'pantalla' && !$('visor').hidden;
   // Por defecto es una ventana emergente encima de todo (no empuja nada de la pantalla); ⤢ la pasa a pantalla completa.
-  // opc.completo: abrir ya a pantalla completa · opc.sola: llegó sola (JARVIS), no roba el foco del teclado.
+  // opc.completo: abrir ya a pantalla completa · opc.sola: llegó sola (VIERNES), no roba el foco del teclado.
   function modoVisor(completo) {
     $('visor').classList.toggle('emergente', !completo);
     $('icoAmpliar').hidden = completo; $('icoReducir').hidden = !completo;
@@ -676,7 +676,7 @@
     $('pcInfo').textContent = new Date().toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
     pintarMonitores(d.monitores || 1, d.monitor || 1);
     if (visorPantalla()) abrirVisor(m);                    // el visor abierto se actualiza en vivo
-    if (d.origen === 'jarvis') {                           // la pidió JARVIS por voz: se enseña aunque esté en otro modo
+    if (d.origen === 'jarvis') {                           // la pidió VIERNES por voz: se enseña aunque esté en otro modo
       vibrar([8, 40, 8]);
       abrirVisor(m, { completo: aj.tarjetasGrande, sola: true }); autoCerrar(true);
     }
@@ -711,7 +711,7 @@
   $('pcVisor').addEventListener('click', () => { if (ultimaPantalla) abrirVisor(ultimaPantalla, { completo: true }); else pedirPantalla(); });
   $('btnVerPC').addEventListener('click', () => { modo('panel'); pedirPantalla(); });
 
-  // ------------------------------------------------------------ voz de JARVIS (PCM 24 kHz)
+  // ------------------------------------------------------------ voz de VIERNES (PCM 24 kHz)
   let ctxSalida = null, analizador = null, ganancia = null, siguiente = 0, fuentes = [], colchon = 0.15, sobra = null;
   // Salida. «Siempre por el altavoz» (por defecto en Android): la voz va directo al sonido normal del teléfono
   // (canal multimedia: altavoz, calidad completa, igual que en el PC). La otra ruta, por un <audio> con MediaStream,
@@ -826,10 +826,10 @@
       nivelMic = Math.min(1, Math.sqrt(s / (i16.length / 4)) / 6000);
       const ahora = performance.now();
       if (nivelMic > UMBRAL) { tVoz = ahora; huboVoz = true; }
-      // Red atascada (más de ~1,5 s de audio esperando salir): no se apila más, o JARVIS le oiría cada vez más tarde
+      // Red atascada (más de ~1,5 s de audio esperando salir): no se apila más, o VIERNES le oiría cada vez más tarde
       if (ws) diag.bufMax = Math.max(diag.bufMax, ws.bufferedAmount);
       if (ws && ws.bufferedAmount > 48000) { diag.micTirados++; return; }
-      // Sin «interrumpir hablando», mientras JARVIS suena aquí se manda silencio (no puede oírse a sí mismo)
+      // Sin «interrumpir hablando», mientras VIERNES suena aquí se manda silencio (no puede oírse a sí mismo)
       enviarWS(!aj.interrumpir && fuentes.length ? new ArrayBuffer(m.data.byteLength) : m.data);
       if (aj.forma === 'tocar') {
         if (aj.auto && huboVoz && ahora - tVoz > 1400) terminarVoz(false);          // se calló: enviar
@@ -867,7 +867,7 @@
   }
 
   // Controles del modo voz. Fuera de conversación: Ver mi PC · Hablar · Escribir.
-  // En conversación: Silenciar · Detener (solo si JARVIS responde) · Finalizar.
+  // En conversación: Silenciar · Detener (solo si VIERNES responde) · Finalizar.
   const ICO = {
     pc: SVG('<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'),
     mic: SVG('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/>'),
@@ -912,13 +912,13 @@
     document.body.classList.toggle('mic-mudo', grabando && micMudo);
     orbe.classList.toggle('activo', grabando);
     let txt, aria;
-    if (grabando && micMudo) { txt = 'Micrófono en silencio · toque «Activar mic» para seguir'; aria = 'Interrumpir a JARVIS'; }
-    else if (grabando && ocupado()) { txt = estadoPC === 'THINKING' ? 'Procesando…' : 'JARVIS responde · toque el núcleo para interrumpir'; aria = 'Interrumpir a JARVIS'; }
+    if (grabando && micMudo) { txt = 'Micrófono en silencio · toque «Activar mic» para seguir'; aria = 'Interrumpir a VIERNES'; }
+    else if (grabando && ocupado()) { txt = estadoPC === 'THINKING' ? 'Procesando…' : 'VIERNES responde · toque el núcleo para interrumpir'; aria = 'Interrumpir a VIERNES'; }
     else if (grabando) { txt = continua ? 'Le escucho · hable cuando quiera' : 'Le escucho… toque para enviar'; aria = continua ? 'Terminar la conversación' : 'Enviar lo que dije'; }
     else if (estadoPC === 'OFF' || estadoPC === 'CONECTANDO') { txt = ETIQUETA[estadoPC]; aria = txt; }
-    else if (estadoPC === 'THINKING') { txt = 'Procesando… toque para interrumpir'; aria = 'Interrumpir a JARVIS'; }
-    else if (ocupado()) { txt = 'JARVIS responde · toque para interrumpir'; aria = 'Interrumpir a JARVIS'; }
-    else { txt = continua ? 'Toque el núcleo para conversar con JARVIS' : 'Toque el núcleo para hablar con JARVIS'; aria = 'Hablar con JARVIS'; }
+    else if (estadoPC === 'THINKING') { txt = 'Procesando… toque para interrumpir'; aria = 'Interrumpir a VIERNES'; }
+    else if (ocupado()) { txt = 'VIERNES responde · toque para interrumpir'; aria = 'Interrumpir a VIERNES'; }
+    else { txt = continua ? 'Toque el núcleo para conversar con VIERNES' : 'Toque el núcleo para hablar con VIERNES'; aria = 'Hablar con VIERNES'; }
     $('vozEstado').textContent = txt;
     orbe.setAttribute('aria-label', aria);
     $('sesion').hidden = !grabando;
@@ -951,7 +951,7 @@
     if (aj.modo !== 'voz' || document.hidden) return;
     if (lienzo.width !== lienzo.height) { medirLienzo(); if (lienzo.width !== lienzo.height) return; }   // aún sin medir
     const W = lienzo.width, c = W / 2, R = W * 0.29;
-    // ¿qué suena? el usuario (micrófono) o JARVIS (salida)
+    // ¿qué suena? el usuario (micrófono) o VIERNES (salida)
     let fuente = null, objetivo = 0;
     const hablaJarvis = analizador && fuentes.length;
     if (grabando && !micMudo && analMic && !(hablaJarvis && nivelMic < UMBRAL)) { fuente = analMic; objetivo = nivelMic; }
@@ -1064,7 +1064,7 @@
       instalar.prompt();
       const r = await instalar.userChoice.catch(() => null);
       instalar = null;
-      if (r && r.outcome === 'accepted') toast('Instalando JARVIS…');
+      if (r && r.outcome === 'accepted') toast('Instalando VIERNES…');
       pintarInstalar();
       return;
     }
@@ -1087,7 +1087,7 @@
   $('btnGuiaOk').addEventListener('click', () => { $('guiaIOS').hidden = true; });
   $('guiaIOS').addEventListener('click', (e) => { if (e.target === $('guiaIOS')) $('guiaIOS').hidden = true; });
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar = e; pintarInstalar(); });
-  window.addEventListener('appinstalled', () => { instalar = null; localStorage.setItem(NO_INSTALAR, String(Date.now() + 365 * 864e5)); pintarInstalar(); toast('JARVIS quedó instalado en su teléfono.'); });
+  window.addEventListener('appinstalled', () => { instalar = null; localStorage.setItem(NO_INSTALAR, String(Date.now() + 365 * 864e5)); pintarInstalar(); toast('VIERNES quedó instalado en su teléfono.'); });
   $('btnInstalar').addEventListener('click', pedirInstalar);
   $('btnInstalar2').addEventListener('click', pedirInstalar);
   $('btnNoInstalar').addEventListener('click', () => { localStorage.setItem(NO_INSTALAR, String(Date.now() + 3 * 864e5)); pintarInstalar(); });
@@ -1169,11 +1169,11 @@
     toast('Conversación borrada de este teléfono.');
   });
   $('btnOlvidar').addEventListener('click', () => {
-    if (!confirm('¿Desconectar este teléfono de JARVIS? Tendrá que escanear el QR de nuevo.')) return;
+    if (!confirm('¿Desconectar este teléfono de VIERNES? Tendrá que escanear el QR de nuevo.')) return;
     localStorage.removeItem(LLAVE); if (ws) { ws.onclose = null; ws.close(); } mostrarEmparejar();
   });
 
-  // Atajos del icono (manifest «shortcuts») y «Compartir con JARVIS» (share_target, Android)
+  // Atajos del icono (manifest «shortcuts») y «Compartir con VIERNES» (share_target, Android)
   let compartido = [params.get('texto'), params.get('enlace')].filter(Boolean).join(' ').trim().slice(0, 3000);
   const abrir = params.get('abrir');
   if (abrir || compartido) history.replaceState(null, '', location.pathname);

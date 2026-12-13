@@ -1,7 +1,7 @@
 """archivos.py — Escritura segura de archivos de datos del usuario.
 
 [AUDITORÍA] Varios módulos guardaban JSON con `path.write_text(...)` directo.
-Si JARVIS se cerraba a mitad (apagado, corte de luz, cierre forzado) el archivo
+Si VIERNES se cerraba a mitad (apagado, corte de luz, cierre forzado) el archivo
 quedaba truncado; al leerlo fallaba el parseo, se trataba como "vacío" y el
 siguiente guardado borraba definitivamente tareas, memoria o la sesión.
 Aquí se escribe a un temporal y se sustituye de golpe (os.replace es atómico

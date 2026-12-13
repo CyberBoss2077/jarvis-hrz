@@ -30,12 +30,12 @@ def _get_api_key() -> str:
         pass
     return ""
 
-# Instrucciones de formato para el agente especialista. El chat de JARVIS ya
+# Instrucciones de formato para el agente especialista. El chat de VIERNES ya
 # renderiza markdown y fórmulas LaTeX con KaTeX, así que las respuestas se
 # piden en ese formato: antes llegaban como un párrafo corrido y una ecuación
 # escrita "a mano" (x^2 + 2x = 0) que se leía peor de lo necesario.
 _SYSTEM_ESPECIALISTA = (
-    "Eres un Agente Especialista delegado por JARVIS. Responde de forma clara y "
+    "Eres un Agente Especialista delegado por VIERNES. Responde de forma clara y "
     "directa en español.\n\n"
     "FORMATO DE LA RESPUESTA (el chat renderiza markdown y LaTeX con KaTeX):\n"
     "- Usa markdown: '## Título' para secciones, '- ' para viñetas, "
@@ -63,7 +63,7 @@ def _con_gemini(query: str) -> str:
 
     Existe porque el prompt del sistema OBLIGA a usar `openrouter_agent` para
     cualquier razonamiento pesado. Sin este respaldo, un usuario sin saldo de
-    OpenRouter (o sin clave) se queda sin ninguna de esas capacidades: JARVIS
+    OpenRouter (o sin clave) se queda sin ninguna de esas capacidades: VIERNES
     contestaba "Error de OpenruRouter (HTTP 402)" a cada pregunta compleja,
     teniendo una clave de Gemini perfectamente válida al lado.
     """
@@ -111,7 +111,7 @@ def openrouter_agent(query: str, model: str = "google/gemini-2.5-flash") -> str:
         headers = {
             "Authorization": f"Bearer {_get_api_key()}",
             "HTTP-Referer": "https://github.com/jarvis-beta",
-            "X-Title": "JARVIS AI Assistant",
+            "X-Title": "VIERNES AI Assistant",
             "Content-Type": "application/json"
         }
         try:

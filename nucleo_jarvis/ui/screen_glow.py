@@ -2,7 +2,7 @@
 
 Para qué sirve
 --------------
-Cuando JARVIS mira la pantalla o se pone a investigar, no hay forma de saberlo si
+Cuando VIERNES mira la pantalla o se pone a investigar, no hay forma de saberlo si
 la ventana principal está oculta (modo segundo plano): el widget flotante es una
 barra de 300x56 en una esquina y el aviso se pierde. Esto enciende un halo
 azulado en los cuatro bordes y las cuatro esquinas del monitor, como el efecto
@@ -161,9 +161,9 @@ def _declarar_firmas() -> None:
 
 _declarar_firmas()
 
-# ── Color: el MISMO que la esfera de JARVIS ────────────────────────────────
+# ── Color: el MISMO que la esfera de VIERNES ────────────────────────────────
 # Se calcula igual que en assets/temas_esfera.js en vez de fijar un color aquí.
-# El motivo: la aurora tiene que verse como JARVIS, y el usuario elige el tono de
+# El motivo: la aurora tiene que verse como VIERNES, y el usuario elige el tono de
 # la esfera en Configuración. Con un azul fijo (el `rgb(37,99,235)` del CSS
 # antiguo) la aurora era de un azul distinto al cian tecnológico de la esfera y
 # parecía de otra aplicación.
@@ -436,7 +436,7 @@ class AuroraPantalla:
 
     # ---- API pública ----
     def mostrar(self, tema: str = "") -> bool:
-        """Enciende el halo. Sin `tema`, usa el color de la esfera de JARVIS."""
+        """Enciende el halo. Sin `tema`, usa el color de la esfera de VIERNES."""
         if not self._disponible:
             return False
         with self._lock:
@@ -509,7 +509,7 @@ class AuroraPantalla:
             estilo_ex = (_WS_EX_LAYERED | _WS_EX_TRANSPARENT | _WS_EX_TOPMOST
                          | _WS_EX_NOACTIVATE | _WS_EX_TOOLWINDOW)
             self._hwnd = _user32.CreateWindowExW(
-                estilo_ex, _CLASE, "JARVIS Aurora", _WS_POPUP,
+                estilo_ex, _CLASE, "VIERNES Aurora", _WS_POPUP,
                 x, y, w, h, None, None,
                 _kernel32.GetModuleHandleW(None), None,
             )
@@ -766,7 +766,7 @@ def _instancia() -> AuroraPantalla:
 
 
 def mostrar(tema: str = "") -> bool:
-    """Enciende la aurora. Sin `tema`, usa el color de la esfera de JARVIS."""
+    """Enciende la aurora. Sin `tema`, usa el color de la esfera de VIERNES."""
     try:
         return _instancia().mostrar(tema)
     except Exception as e:

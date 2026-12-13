@@ -1,4 +1,4 @@
-"""motor/persona.py — arma el prompt de JARVIS por capas, con presupuesto de tokens medido.
+"""motor/persona.py — arma el prompt de VIERNES por capas, con presupuesto de tokens medido.
 
 Problema que resuelve: el prompt de V3 tenía ~3.000 tokens de reglas de herramientas mezcladas con la
 personalidad. Aquí solo va la personalidad + datos del momento (fecha, tratamiento, pantallas). Las reglas de
@@ -52,7 +52,7 @@ def bloque_hora(ahora: datetime | None = None, al_conectar: bool = False) -> str
 
     Se usa en dos sitios: en el prompt (`al_conectar=True`) y como resultado de `hora_del_sistema` (la hora de ese
     momento). El prompt se arma UNA vez por conexión y la sesión dura muchos minutos (se reanuda con el mismo handle),
-    así que una hora escrita en él envejece. Visto el 30/10/2026: JARVIS decía la hora de cuando se abrió la sesión, y en
+    así que una hora escrita en él envejece. Visto el 30/10/2026: VIERNES decía la hora de cuando se abrió la sesión, y en
     10 días de métricas no llamó NI UNA vez a `hora_del_sistema` (el prompt le decía que contestara sin herramientas).
     Por eso el prompt ya no lleva la hora exacta: la hora sale siempre del reloj, en el momento en que se pide."""
     ahora = ahora or datetime.now().astimezone()

@@ -1,8 +1,8 @@
 {
   "id": "/",
   "name": "JARVIS-HRZ",
-  "short_name": "JARVIS",
-  "description": "Tu asistente JARVIS desde el teléfono: háblale o escríbele, mira tu PC y contrólalo.",
+  "short_name": "VIERNES",
+  "description": "Tu asistente VIERNES desde el teléfono: háblale o escríbele, mira tu PC y contrólalo.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -19,8 +19,8 @@
     { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Hablar con JARVIS", "short_name": "Voz", "url": "/?abrir=voz", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
-    { "name": "Escribirle a JARVIS", "short_name": "Chat", "url": "/?abrir=chat", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Hablar con VIERNES", "short_name": "Voz", "url": "/?abrir=voz", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Escribirle a VIERNES", "short_name": "Chat", "url": "/?abrir=chat", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
     { "name": "Ver mi PC", "short_name": "Mi PC", "url": "/?abrir=panel", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] }
   ],
   "share_target": {

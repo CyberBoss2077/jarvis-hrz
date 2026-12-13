@@ -1,4 +1,4 @@
-/* [MEJORA] Ventanita flotante "JARVIS está viendo": muestra en vivo la pantalla
+/* [MEJORA] Ventanita flotante "VIERNES está viendo": muestra en vivo la pantalla
    o la cámara mientras la vista en vivo está activa. Se puede arrastrar,
    agrandar con doble clic y cerrar con la X (apaga la vista en vivo). */
 (function () {

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""terminal_agent.py — Consola de operaciones de JARVIS.
+"""terminal_agent.py — Consola de operaciones de VIERNES.
 
 Antes cada comando se ejecutaba a ciegas: `subprocess.run` con
 CREATE_NO_WINDOW, salida capturada y nada que ver. Funcionaba, pero el usuario
@@ -8,7 +8,7 @@ programas que piden datos por teclado abrían una ventana distinta y desechable
 cada vez.
 
 Ahora hay UNA consola de PowerShell real, visible y persistente: la "Consola de
-operaciones". JARVIS le pasa trabajos y la consola los ejecuta mostrando
+operaciones". VIERNES le pasa trabajos y la consola los ejecuta mostrando
 cabecera, comando, salida en vivo, código de salida y duración. Se ve todo, en
 el orden en que ocurre, y el historial queda a la vista.
 
@@ -19,13 +19,13 @@ cola en %TEMP%. Python deja ahí un `.cmd` con JSON (comando, directorio,
 etiqueta); el supervisor lo ejecuta EN SU PROPIA consola —por eso los `input()`
 y `Read-Host` funcionan sin inventar ventanas nuevas—, va escribiendo la salida
 en un `.out` con AutoFlush y al terminar deja un `.done` con el código.
-Python espera ese `.done` y devuelve la salida a JARVIS.
+Python espera ese `.done` y devuelve la salida a VIERNES.
 
 El escritor de la cola es atómico (se escribe `.tmp` y se renombra) para que el
 supervisor nunca lea un trabajo a medias.
 
 Si la consola no se puede abrir por lo que sea, se cae con elegancia al modo
-headless de siempre: JARVIS sigue funcionando, solo que sin espectáculo.
+headless de siempre: VIERNES sigue funcionando, solo que sin espectáculo.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ TIMEOUT_MAX = 600
 # No se cierra al instante a propósito: la ventana existe para que el usuario VEA
 # lo que pasó en su máquina, y cerrarla en el mismo momento en que aparece el
 # resultado la haría inútil. Tampoco se queda para siempre, que era la queja:
-# antes solo se cerraba al apagar JARVIS y se iban acumulando en pantalla.
+# antes solo se cerraba al apagar VIERNES y se iban acumulando en pantalla.
 #
 # El plazo se reinicia con cada trabajo nuevo, así que una tanda de comandos
 # seguidos reutiliza la misma ventana y solo se cierra cuando de verdad se acabó
@@ -201,7 +201,7 @@ Marco-Fila "Shell     PowerShell $($PSVersionTable.PSVersion)" 'DarkGray' $ancho
 Marco-Fila ("Inicio    " + (Get-Date -Format 'dd/MM/yyyy  HH:mm:ss')) 'DarkGray' $anchoMarco
 Escribir ("  " + $esqBL + ($borde * $anchoMarco) + $esqBR) 'DarkCyan'
 Escribir '' 'Gray'
-Escribir "  $punto listo $borde$borde a la espera de instrucciones de JARVIS" 'DarkGray'
+Escribir "  $punto listo $borde$borde a la espera de instrucciones de VIERNES" 'DarkGray'
 Escribir '' 'Gray'
 
 $n = 0
@@ -224,7 +224,7 @@ while ($true) {
 
         # Bloque de trabajo: viñeta + título, ruta atenuada y el comando con un
         # prompt marcado. La idea es que se distinga de un golpe de vista qué pidió
-        # JARVIS y qué respondió el sistema.
+        # VIERNES y qué respondió el sistema.
         Escribir '' 'Gray'
         Escribir ("  $punto $etiqueta") 'Cyan'
         Escribir ("  $vert  {0}   {1}" -f (Get-Date -Format 'HH:mm:ss'), $destino) 'DarkGray'
@@ -248,7 +248,7 @@ while ($true) {
             # cuando la tabla es más ancha que la ventana.
             # 6>&1 redirige el flujo de INFORMACIÓN (Write-Host) al pipeline.
             # Sin él, todo lo que un script escriba con Write-Host se ve en la
-            # ventana pero NO se captura, y JARVIS recibía "sin salida" aunque la
+            # ventana pero NO se captura, y VIERNES recibía "sin salida" aunque la
             # pantalla estuviera llena de resultados.
             Invoke-Expression $spec.command 6>&1 2>&1 | Out-String -Stream | ForEach-Object {
                 Write-Host $_
@@ -260,7 +260,7 @@ while ($true) {
                 # Errores NO TERMINANTES: el cmdlet falla pero no lanza, así que
                 # no entra en el catch y su mensaje tampoco sale por el pipeline.
                 # Sin esto, un 'Get-Item ruta-inexistente' se reportaba como
-                # éxito silencioso y JARVIS le decía al usuario que todo fue bien.
+                # éxito silencioso y VIERNES le decía al usuario que todo fue bien.
                 $codigo = 1
                 for ($i = $Error.Count - $erroresAntes - 1; $i -ge 0; $i--) {
                     $msg = $Error[$i].ToString()
@@ -415,7 +415,7 @@ class _Consola:
     def programar_cierre(self, segundos: float | None = None):
         """Cierra la ventana sola dentro de 'segundos', si no llega más trabajo.
 
-        Cada llamada reemplaza la anterior: mientras JARVIS siga mandando
+        Cada llamada reemplaza la anterior: mientras VIERNES siga mandando
         comandos, la cuenta se reinicia y la ventana no se va.
 
         El plazo se lee del módulo en cada llamada (no como valor por defecto del
@@ -468,7 +468,7 @@ class _Consola:
         Los trabajos interactivos y los que no terminan solos (servidores,
         watchers) NO pueden ir a la cola: el supervisor es de un solo hilo y se
         quedaría esperando a que el usuario teclee, dejando en espera todo lo
-        que JARVIS mande después. Con ventana propia, la consola de operaciones
+        que VIERNES mande después. Con ventana propia, la consola de operaciones
         sigue atendiendo trabajos con normalidad.
 
         'limpio' quita la cabecera, el eco del comando y el -NoExit. Se usa en la
@@ -497,7 +497,7 @@ class _Consola:
                 "try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}; "
                 f"$Host.UI.RawUI.WindowTitle = '{TITULO_CONSOLA} — {_ps_literal(etiqueta)}'; "
                 "Write-Host ''; "
-                f"Write-Host '  JARVIS  //  {_ps_literal(etiqueta)}' -ForegroundColor Cyan; "
+                f"Write-Host '  VIERNES  //  {_ps_literal(etiqueta)}' -ForegroundColor Cyan; "
                 "Write-Host ('  ' + ('-' * 60)) -ForegroundColor DarkCyan; "
                 "Write-Host '  PS> ' -NoNewline -ForegroundColor Green; "
                 f"Write-Host '{_ps_literal(command)}' -ForegroundColor White; "
@@ -518,7 +518,7 @@ class _Consola:
                 "try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}; "
                 f"$Host.UI.RawUI.WindowTitle = '{TITULO_CONSOLA} — {_ps_literal(etiqueta)}'; "
                 "Write-Host ''; "
-                f"Write-Host '  JARVIS  //  {_ps_literal(etiqueta)}' -ForegroundColor Cyan; "
+                f"Write-Host '  VIERNES  //  {_ps_literal(etiqueta)}' -ForegroundColor Cyan; "
                 "Write-Host ('  ' + ('-' * 60)) -ForegroundColor DarkCyan; "
                 "Write-Host '  PS> ' -NoNewline -ForegroundColor Green; "
                 f"Write-Host '{_ps_literal(command)}' -ForegroundColor White; "
@@ -697,7 +697,7 @@ _consola = _Consola()
 
 
 def cerrar_consola():
-    """Cierra la consola de operaciones. La llama main.py al apagar JARVIS."""
+    """Cierra la consola de operaciones. La llama main.py al apagar VIERNES."""
     _consola.cerrar()
 
 
@@ -869,7 +869,7 @@ def _comando_peligroso(comando: str) -> str:
 
 
 def terminal_agent(parameters: dict, player=None) -> str:
-    """Ejecuta un comando o una operación de sistema en la terminal de JARVIS.
+    """Ejecuta un comando o una operación de sistema en la terminal de VIERNES.
 
     Hay dos formas de usarlo:
 
@@ -892,7 +892,7 @@ def terminal_agent(parameters: dict, player=None) -> str:
     objetivo = (parameters.get("target") or "").strip()
     valor = parameters.get("value") or ""
 
-    # Cerrar la terminal se resuelve aquí: es la ventana de JARVIS, no hay que
+    # Cerrar la terminal se resuelve aquí: es la ventana de VIERNES, no hay que
     # pedirle nada al sistema. Va ANTES del catálogo de PowerShell para que no
     # pueda confundirse nunca con 'cerrar_sesion'.
     op_norm = (operacion or "").strip().lower()
@@ -920,7 +920,7 @@ def terminal_agent(parameters: dict, player=None) -> str:
                 "reinicia nada."
             )
 
-    # Las operaciones con nombre tienen prioridad: si JARVIS pide "bluetooth_on"
+    # Las operaciones con nombre tienen prioridad: si VIERNES pide "bluetooth_on"
     # se usa la ruta fiable en vez de un comando improvisado que quizá no funcione.
     if operacion:
         try:

@@ -2,19 +2,19 @@
 core/eco.py — Cancelación de eco acústico (AEC) y detección de "me hablan encima".
 
 El problema que resuelve: con los parlantes del portátil, el micrófono oye a
-JARVIS casi tan fuerte como al usuario. Antes, para saber si el usuario le
+VIERNES casi tan fuerte como al usuario. Antes, para saber si el usuario le
 hablaba encima, se comparaba el VOLUMEN crudo del micrófono con el eco
 aprendido al principio: había que gritar ~3 veces más fuerte que el parlante,
 sostenido ~0,3 s. En la práctica: "no se deja interrumpir".
 
-Aquí JARVIS usa lo que sabe de sobra —lo que él mismo está reproduciendo— como
+Aquí VIERNES usa lo que sabe de sobra —lo que él mismo está reproduciendo— como
 señal de referencia, y un filtro adaptativo en frecuencia (FDAF por bloques
 particionado, overlap-save, normalizado) aprende cómo suena esa voz al volver
 por el micrófono y la RESTA. Lo que queda (el residuo) es, sobre todo, la voz
 del usuario. Sobre ese residuo se decide si hay voz encima.
 
 Coste: dos FFT por lote de particiones cada 16 ms (numpy vectorizado), ~0,2 ms
-por bloque. Solo trabaja mientras hay referencia reciente (JARVIS hablando o
+por bloque. Solo trabaja mientras hay referencia reciente (VIERNES hablando o
 recién callado); el resto del tiempo no hace nada.
 
 Uso (desde main.py):
@@ -31,13 +31,13 @@ from typing import Optional
 import numpy as np
 
 FS = 16000             # frecuencia del micrófono (SEND_SAMPLE_RATE)
-FS_REF = 24000         # frecuencia de la voz de JARVIS (RECEIVE_SAMPLE_RATE)
+FS_REF = 24000         # frecuencia de la voz de VIERNES (RECEIVE_SAMPLE_RATE)
 N = 256                # tamaño de bloque = CHUNK_SIZE del micrófono (16 ms)
 PARTICIONES = 32       # 32 x 16 ms = 512 ms de camino de eco cubiertos
 ADELANTO = 0.08        # s: margen por si la marca de tiempo de la referencia va tarde
 MU = 0.8               # paso de adaptación normalizado (medido: ~18-20 dB de cancelación)
 BUFFER_S = 4.0         # segundos de referencia guardados
-ACTIVO_TRAS = 1.2      # s: se sigue cancelando el eco residual tras callar JARVIS
+ACTIVO_TRAS = 1.2      # s: se sigue cancelando el eco residual tras callar VIERNES
 
 
 class _Referencia:
@@ -154,7 +154,7 @@ class _FDAF:
 
 
 class DetectorVozEncima:
-    """Decide si el usuario habla por encima de JARVIS, mirando el RESIDUO del AEC.
+    """Decide si el usuario habla por encima de VIERNES, mirando el RESIDUO del AEC.
 
     Dos pruebas a la vez, para no confundir eco con voz:
       1) el residuo supera claramente su propio piso (el eco que no se pudo
@@ -183,13 +183,13 @@ class DetectorVozEncima:
         convergido = self.erle >= 4.0 and self._aprendidos >= 90   # >= 6 dB y ~1,5 s de eco oído
         # Antes de converger el residuo todavía es casi todo eco: se exige mucho más.
         factor = self.factor if convergido else self.factor * 2.2
-        # El eco que se escapa crece con el volumen de JARVIS en ESE momento: el
+        # El eco que se escapa crece con el volumen de VIERNES en ESE momento: el
         # umbral lo sigue (eco estimado / cancelación lograda), no solo el piso medio.
         esperado = max(self.piso, rms_eco / max(1.0, self.erle) ** 0.5)
         umbral = max(self.minimo, esperado * factor)
         # La voz del usuario SUMA al micrófono: el residuo no puede superar con
         # holgura a lo que el micrófono oyó. Cuando pasa, es el filtro prediciendo
-        # un eco que aún no llegó (arranque de una frase de JARVIS), no una persona.
+        # un eco que aún no llegó (arranque de una frase de VIERNES), no una persona.
         voz = rms_res > umbral and rms_res < 1.3 * rms_mic + self.minimo
         # Con la mitad del umbral ya se congela el filtro en el bloque siguiente:
         # si siguiera adaptándose mientras el usuario empieza a hablar, aprendería
@@ -203,14 +203,14 @@ class DetectorVozEncima:
         decide = sum(self._hist) >= self.NECESARIOS
         if rms_ref > 1e-3:
             self._aprendidos += 1
-            # El piso (eco que no se pudo restar) se aprende mientras suena JARVIS y
+            # El piso (eco que no se pudo restar) se aprende mientras suena VIERNES y
             # no parece que hablen encima; antes de converger, siempre.
             if not convergido or not voz:
                 self.piso += (rms_res - self.piso) * (0.03 if rms_res > self.piso else 0.08)
             if rms_res > 0 and not decide:
                 inst = (rms_mic / rms_res) ** 2
                 self.erle += (min(inst, 1000.0) - self.erle) * 0.03
-        # Mientras el filtro no aprendió el eco de la sala (~1 s de voz de JARVIS,
+        # Mientras el filtro no aprendió el eco de la sala (~1 s de voz de VIERNES,
         # solo la primera vez en la sesión: después queda aprendido) no se decide.
         if not convergido:
             return False

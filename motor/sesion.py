@@ -9,7 +9,7 @@ Requisitos de gemini-3.8-live aprendidos en V3 (no romper):
   · NO enviar ningún turno sintético al abrir la sesión (provoca un saludo fantasma y desfasa el turno).
   · Audio por `send_realtime_input(audio=Blob(..., "audio/pcm;rate=16000"))`; imágenes por `video=`.
   · Imágenes solo entre turnos (durante una herramienta o mientras el modelo habla lo dejan mudo).
-  · Una sesión con conversación muere a los ~8 min sin recibir nada (JARVIS en espera) y NO se puede reanudar:
+  · Una sesión con conversación muere a los ~8 min sin recibir nada (VIERNES en espera) y NO se puede reanudar:
     hay que abrir una nueva (ver _SESION_PERDIDA).
 """
 from __future__ import annotations
@@ -24,10 +24,10 @@ from google.genai import errors, types
 from . import metricas
 
 # El servidor ya no tiene la sesión: reanudarla con ese handle falla SIEMPRE. Medido en la app instalada
-# (registro.log y metricas.jsonl, 21-28 oct): unos 8 min (458-480 s) después de que JARVIS dejara de enviar audio
+# (registro.log y metricas.jsonl, 21-28 oct): unos 8 min (458-480 s) después de que VIERNES dejara de enviar audio
 # (en espera), el servidor cortó con «1008 Requested entity was not found» y rechazó cada reanudación con «1008
 # BidiGenerateContent session not found or expired». Como el handle no se soltaba: 1.845 reintentos fallidos en 14
-# rachas, y JARVIS sin conexión de 5 a 140 min (hasta que un 1011 soltaba el handle) o hasta cerrar la app (5 veces).
+# rachas, y VIERNES sin conexión de 5 a 140 min (hasta que un 1011 soltaba el handle) o hasta cerrar la app (5 veces).
 # Sin handle, la sesión nueva conectó a la primera las 13 veces.
 _SESION_PERDIDA = ("not found", "expired", "already exists", "invalid session handle")
 # Cuota agotada o llave inválida/sin permiso: lo único que se arregla cambiando de llave. El código 1008 por sí
@@ -98,7 +98,7 @@ class Sesion:
             except Exception:
                 pass
         # 4-nov-2026: el servidor empezó a cerrar con «1007 Thinking budget is not supported for this model» en
-        # cada conexión (JARVIS oía «Jarvis» pero nunca conectaba). Si lo rechaza una vez, no se vuelve a enviar.
+        # cada conexión (VIERNES oía «Viernes» pero nunca conectaba). Si lo rechaza una vez, no se vuelve a enviar.
         if self._con_thinking:
             try:
                 kw["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
@@ -246,7 +246,7 @@ class Sesion:
                     # Con ese handle no se vuelve a conectar si el servidor dice que la sesión ya no existe, o si
                     # rechazó reanudarla al abrir (cualquier error suyo antes de abrir). Un corte de red (1006: se
                     # cerró sin respuesta del servidor) o un fallo al conectar conservan el handle: ahí la
-                    # reanudación sí funciona y JARVIS no pierde el hilo de la conversación.
+                    # reanudación sí funciona y VIERNES no pierde el hilo de la conversación.
                     rechazada = reanudando and not abierta and any(
                         isinstance(e, errors.APIError) and getattr(e, "code", None) != 1006 for e in eg.exceptions)
                     if any(k in bajo for k in _SESION_PERDIDA) or rechazada or "1007" in msg:

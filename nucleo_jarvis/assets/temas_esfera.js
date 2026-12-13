@@ -1,5 +1,5 @@
 // ============================================================
-//  Temas de color de la esfera de JARVIS
+//  Temas de color de la esfera de VIERNES
 //  Fuente única para la interfaz de voz y el widget flotante.
 //
 //  Cada tema se define por su TONO (hue) en el círculo cromático,
@@ -12,7 +12,7 @@
 //  Solo se tiñen los estados "identitarios". Los que comunican algo
 //  concreto mantienen su color universal:
 //    · naranja = procesando
-//    · rojo    = escribiendo (JARVIS tiene el teclado tomado)
+//    · rojo    = escribiendo (VIERNES tiene el teclado tomado)
 //  Cambiarlos haría perder información de un vistazo.
 // ============================================================
 (function (global) {
@@ -23,7 +23,7 @@
     escribiendo: [255, 45, 45],
     pensando: [255, 196, 0],
     // Arranque: gris azulado apagado. NO usa el color del tema a propósito, y
-    // tampoco el amarillo de "pensando": mientras carga, JARVIS todavía no
+    // tampoco el amarillo de "pensando": mientras carga, VIERNES todavía no
     // puede oír, y eso tiene que leerse distinto de cualquier estado en el que
     // sí está operativo. Un color neutro y sin brillo dice "todavía no".
     arranque: [140, 160, 185]
@@ -58,7 +58,7 @@
   // Tonos separados ~28° o más, que es el umbral a partir del cual el ojo los
   // lee como colores distintos y no como variantes del mismo.
   var DEF = {
-    cyan:      { nombre: 'Cian',      descripcion: 'El clásico de JARVIS',    h: 180, s: 100, l: 50 },
+    cyan:      { nombre: 'Cian',      descripcion: 'El clásico de VIERNES',    h: 180, s: 100, l: 50 },
     azul:      { nombre: 'Azul',      descripcion: 'Sobrio y frío',           h: 210, s: 90,  l: 56 },
     indigo:    { nombre: 'Índigo',    descripcion: 'Azul nocturno',           h: 245, s: 85,  l: 62 },
     violeta:   { nombre: 'Violeta',   descripcion: 'Profundo, con carácter',  h: 278, s: 85,  l: 66 },
@@ -165,7 +165,7 @@
       escribiendo: o(FIJOS.escribiendo),
       // Procesando: el mismo amarillo que ya usaba el widget flotante
       // (coloresWidget.THINKING). Faltaba aquí, y por eso la esfera grande no
-      // tenía forma de mostrar que JARVIS estaba pensando.
+      // tenía forma de mostrar que VIERNES estaba pensando.
       pensando: o(FIJOS.pensando),
       arranque: o(FIJOS.arranque)
     };

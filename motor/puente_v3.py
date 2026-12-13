@@ -113,13 +113,13 @@ AJUSTES_DECL: dict[str, dict] = {
         "parameters": {"type": "OBJECT", "properties": {
             "city": {"type": "STRING", "description": "SOLO si el usuario nombra OTRA ciudad. Si no, omítelo."}}},
     },
-    # En V3 «silencio» solo hacía callar; el dueño quiere que «silencio» ponga a JARVIS en reposo (14/10/2026).
+    # En V3 «silencio» solo hacía callar; el dueño quiere que «silencio» ponga a VIERNES en reposo (14/10/2026).
     "sleep_mode": {
         "name": "sleep_mode",
         "description": "Entra en REPOSO. Úsala cuando el usuario diga «silencio», «modo reposo», «entra en reposo», "
                        "«duérmete», «no me escuches» o «no me molestes por un rato». NO la uses para «para», «detente», "
                        "«basta», «cállate» o «espera»: eso solo significa dejar de hablar. Corta la transmisión a la nube "
-                       "y silencia lo proactivo; diciendo «JARVIS» vuelve. ENTRAR EN REPOSO ES MUDO: después de llamarla "
+                       "y silencia lo proactivo; diciendo «VIERNES» vuelve. ENTRAR EN REPOSO ES MUDO: después de llamarla "
                        "no digas absolutamente nada. Un pitido lo confirma.",
         "parameters": {"type": "OBJECT", "properties": {}},
     },

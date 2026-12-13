@@ -39,12 +39,12 @@ DEFECTOS: dict = {
         "dispositivo_salida": None,
         "eco_activo": True,                 # cancelación de eco WebRTC (necesaria con altavoz)
         "retardo_ms": None,                 # None = latencia de entrada + salida medida
-        "mic_mientras_habla": False,        # False (altavoz): mientras JARVIS habla el servidor NO recibe el micrófono, para que
+        "mic_mientras_habla": False,        # False (altavoz): mientras VIERNES habla el servidor NO recibe el micrófono, para que
                                             # su propio eco no dispare `interrupted` (visto: media frase y mudo). True = audífonos.
         "preroll_ms": 400,                  # audio recordado para no perder el inicio de lo que dice el usuario al interrumpir
         "jitter_ms": 80,                    # pre-buffer de 80 ms para absorber ráfagas de red y erradicar audio entrecortado
         "ganancia_max": 1.0,                # 1 = SIN ganancia. Con 12 (medido 30/09 13:00) subía el ruido entre palabras x12:
-                                            # el servidor oía "voz" continua, no cerraba el turno y JARVIS no contestaba.
+                                            # el servidor oía "voz" continua, no cerraba el turno y VIERNES no contestaba.
                                             # Solo subir (máx. 3) si el micrófono de otro equipo es muy bajo.
         "ganancia_objetivo": 0.045,
         "fade_corte_ms": 50,                # desvanecido cosenoidal suave al cortar (evita clics y cortes secos)
@@ -83,9 +83,9 @@ DEFECTOS: dict = {
         "programador": True,                # locales
         "reglas": True,                     # locales
     },
-    "atencion": {                           # reposo y palabra de despertar «Jarvis» (motor/atencion.py; gestor heredado de V3)
+    "atencion": {                           # reposo y palabra de despertar «Viernes» (motor/atencion.py; gestor heredado de V3)
         "activa": True,
-        "escucha_continua": True,           # True: en espera local de «Jarvis»; False: micrófono abierto como en el modo clásico
+        "escucha_continua": True,           # True: en espera local de «Viernes»; False: micrófono abierto como en el modo clásico
         "ventana_s": 10.0,                  # cuánto dura la atención tras la última interacción
         "gracia_voz_s": 2.5,                # prórroga mientras se detecta voz
         "techo_voz_s": 45.0,                # máximo que la voz sola puede sostener la ventana
@@ -111,13 +111,13 @@ DEFECTOS: dict = {
         "activa": True,
         "ruta_db": None,                    # None = datos/memoria.db
         "ficha_tokens": 900,               # tope de lo que se le inyecta al prompt sobre el usuario (parte de M7)
-        # Qué se guarda: por defecto SOLO los datos importantes que JARVIS anota (guardar_dato).
+        # Qué se guarda: por defecto SOLO los datos importantes que VIERNES anota (guardar_dato).
         "guardar_conversaciones": False,    # True = además guarda cada conversación palabra por palabra
         "guardar_acciones": False,          # True = además registra cada herramienta que usó
         "importar_v3": True,                # trae UNA vez las conversaciones de V3 (solo si guardar_conversaciones)
         "v3_conversaciones": None,          # carpeta `conversations` de una instalación de V3 a importar (opcional)
     },
-    "whatsapp": {                           # WhatsApp Web dentro de JARVIS (docs/whatsapp.md)
+    "whatsapp": {                           # WhatsApp Web dentro de VIERNES (docs/whatsapp.md)
         "activa": True,
         "autoconectar": True,               # si ya vinculaste el teléfono, se conecta solo al arrancar
         "anunciar_mensajes": True,          # (antiguo) false = no avisar; lo reemplaza «avisos»
@@ -125,23 +125,23 @@ DEFECTOS: dict = {
         "chats_anunciados": [],             # ids de chats elegidos con la campanita del panel (siempre se anuncian)
         "chats_silenciados": [],            # nombres de chats que nunca se anuncian (p. ej. grupos ruidosos)
         "anunciar_grupos": False,           # los grupos no se anuncian por voz (sí salen en «no leídos»); silenciados nunca
-        "confirmar_envio": True,            # JARVIS lee destinatario y texto y pide tu «sí» antes de enviar
-        "confirmar_audio": True,            # igual, para las notas de voz con la voz de JARVIS
+        "confirmar_envio": True,            # VIERNES lee destinatario y texto y pide tu «sí» antes de enviar
+        "confirmar_audio": True,            # igual, para las notas de voz con la voz de VIERNES
         "leer_contenido": True,             # en el aviso por voz dice de qué trata el mensaje (False = solo quién escribió)
         "prefijo_pais": "57",               # se antepone a números de 10 dígitos sin indicativo
         "intervalo_s": 1.5,                 # cada cuánto revisa si hay mensajes nuevos (antes 4 s)
         "marcar_leido_al_abrir": True,      # abrir un chat en el panel lo marca como leído (como WhatsApp); por voz no
         "marcar_estados_vistos": True,      # al ver un estado en el panel, tu contacto lo ve en «Vistas» (como en el teléfono)
         "tono_aviso": True,                 # dos notas cortas al llegar un mensaje que se anuncia
-        "avisar_en_reposo": True,           # el aviso despierta a JARVIS aunque esté en reposo
+        "avisar_en_reposo": True,           # el aviso despierta a VIERNES aunque esté en reposo
     },
     "domotica": {                           # enchufes CozyLife por la red local (motor/domotica.py, config/dispositivos.json)
         "activa": True,
     },
-    "telefono": {                           # JARVIS en el teléfono (docs/telefono.md)
+    "telefono": {                           # VIERNES en el teléfono (docs/telefono.md)
         "activo": True,
         "puerto": 8765,                     # servidor local que publica Tailscale Funnel (no se reparte tal cual)
-        "silenciar_pc": True,               # mientras usas el teléfono, JARVIS habla allí y no por los parlantes del PC
+        "silenciar_pc": True,               # mientras usas el teléfono, VIERNES habla allí y no por los parlantes del PC
         "ventana_s": 120,                   # cuánto dura el «modo teléfono» tras tu último mensaje desde allí
     },
     "metricas": True,

@@ -1,13 +1,13 @@
 {
  "jarvis_ui_control": {
   "name": "jarvis_ui_control",
-  "description": "Control ONLY for JARVIS's own interface window and dashboard widgets. Use ONLY when user explicitly says 'minimize JARVIS', 'hide JARVIS', or wants to control JARVIS widgets.\nDO NOT use this when user says 'minimize' or 'maximize' without mentioning JARVIS — use computer_settings or app_control instead.\nWidgets disponibles: weather (clima), spotify (música), system (sistema), notes (notas), todo (tareas), maps (mapas), image (imágenes), camera (cámara).",
+  "description": "Control ONLY for VIERNES's own interface window and dashboard widgets. Use ONLY when user explicitly says 'minimize VIERNES', 'hide VIERNES', or wants to control VIERNES widgets.\nDO NOT use this when user says 'minimize' or 'maximize' without mentioning VIERNES — use computer_settings or app_control instead.\nWidgets disponibles: weather (clima), spotify (música), system (sistema), notes (notas), todo (tareas), maps (mapas), image (imágenes), camera (cámara).",
   "parameters": {
    "type": "OBJECT",
    "properties": {
     "action": {
      "type": "STRING",
-     "description": "minimize (minimizar ventana de JARVIS) | restore (restaurar ventana de JARVIS) | show (mostrar widget) | hide (ocultar widget) | hide_all (ocultar todos los widgets) | toggle (alternar widget)"
+     "description": "minimize (minimizar ventana de VIERNES) | restore (restaurar ventana de VIERNES) | show (mostrar widget) | hide (ocultar widget) | hide_all (ocultar todos los widgets) | toggle (alternar widget)"
     },
     "widget": {
      "type": "STRING",
@@ -384,7 +384,7 @@
  },
  "sleep_mode": {
   "name": "sleep_mode",
-  "description": "Entra en REPOSO. Usar SOLO cuando el usuario pida EXPLÍCITAMENTE reposo o dejar de escuchar ('entrá en reposo', 'modo reposo', 'duérmete', 'no me escuches', 'no me molestes por un rato'). NUNCA para 'para', 'detente', 'basta', 'silencio', 'cállate' o 'espera': eso solo significa que dejes de hablar AHORA y escuches lo siguiente; ahí no llames ninguna herramienta, calla y espera. Corta la transmisión a la nube y silencia todo lo proactivo. El micrófono SIGUE oyendo en local: con que diga 'JARVIS' volvés, sin tocar el teclado; también lo rompen sus alarmas y recordatorios. Es la ÚNICA forma correcta de 'apagarte' por voz: nunca uses comandos que desactiven el micrófono del sistema.\nENTRAR EN REPOSO ES MUDO: después de llamarla NO digas absolutamente nada, ni despedida ni confirmación, ni por voz ni por texto. Un pitido lo confirma. Callate.",
+  "description": "Entra en REPOSO. Usar SOLO cuando el usuario pida EXPLÍCITAMENTE reposo o dejar de escuchar ('entrá en reposo', 'modo reposo', 'duérmete', 'no me escuches', 'no me molestes por un rato'). NUNCA para 'para', 'detente', 'basta', 'silencio', 'cállate' o 'espera': eso solo significa que dejes de hablar AHORA y escuches lo siguiente; ahí no llames ninguna herramienta, calla y espera. Corta la transmisión a la nube y silencia todo lo proactivo. El micrófono SIGUE oyendo en local: con que diga 'VIERNES' volvés, sin tocar el teclado; también lo rompen sus alarmas y recordatorios. Es la ÚNICA forma correcta de 'apagarte' por voz: nunca uses comandos que desactiven el micrófono del sistema.\nENTRAR EN REPOSO ES MUDO: después de llamarla NO digas absolutamente nada, ni despedida ni confirmación, ni por voz ni por texto. Un pitido lo confirma. Callate.",
   "parameters": {
    "type": "OBJECT",
    "properties": {}
@@ -584,7 +584,7 @@
  },
  "computer_control": {
   "name": "computer_control",
-  "description": "Control directo del ordenador: escribir, clic, atajos de teclado, SCROLL, mover el ratón, capturas y buscar elementos en pantalla. USAR SIEMPRE para scroll cuando el usuario diga: 'baja', 'sube', 'desliza', 'scrollea', 'bajá un poco', 'sube arriba', 'baja hasta el final', 've al principio', 'sigue bajando', 'muéstrame más abajo'. Para eso: action='scroll' con direction=down|up|end|home y amount (1 poco, 5 normal, 15 mucho). El scroll se aplica a la ventana que el usuario tenía delante, no a la de JARVIS. BLOQUEOS DEL TECLADO: action='caps_lock' o 'num_lock' con state='on'|'off'|'status' (sin state, conmuta). Úsalo cuando el usuario pida activar o apagar el Bloq Mayús, o cuando necesites escribir en MAYÚSCULAS sostenidas. No hace falta usarlo antes de escribir texto normal ni código: action='type' y code_agent ya apagan el Bloq Mayús por su cuenta mientras teclean y lo dejan como estaba al terminar.",
+  "description": "Control directo del ordenador: escribir, clic, atajos de teclado, SCROLL, mover el ratón, capturas y buscar elementos en pantalla. USAR SIEMPRE para scroll cuando el usuario diga: 'baja', 'sube', 'desliza', 'scrollea', 'bajá un poco', 'sube arriba', 'baja hasta el final', 've al principio', 'sigue bajando', 'muéstrame más abajo'. Para eso: action='scroll' con direction=down|up|end|home y amount (1 poco, 5 normal, 15 mucho). El scroll se aplica a la ventana que el usuario tenía delante, no a la de VIERNES. BLOQUEOS DEL TECLADO: action='caps_lock' o 'num_lock' con state='on'|'off'|'status' (sin state, conmuta). Úsalo cuando el usuario pida activar o apagar el Bloq Mayús, o cuando necesites escribir en MAYÚSCULAS sostenidas. No hace falta usarlo antes de escribir texto normal ni código: action='type' y code_agent ya apagan el Bloq Mayús por su cuenta mientras teclean y lo dejan como estaba al terminar.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -740,7 +740,7 @@
  },
  "shutdown_jarvis": {
   "name": "shutdown_jarvis",
-  "description": "Shuts down the assistant completely. Call this when the user expresses intent to end the conversation, close the assistant, say goodbye, or stop Jarvis. The user can say this in ANY language.",
+  "description": "Shuts down the assistant completely. Call this when the user expresses intent to end the conversation, close the assistant, say goodbye, or stop Viernes. The user can say this in ANY language.",
   "parameters": {
    "type": "OBJECT",
    "properties": {}
@@ -1218,7 +1218,7 @@
  },
  "user_profile": {
   "name": "user_profile",
-  "description": "Perfil dinámico del usuario  hábitos, preferencias, historial de uso. Ver perfil, configurar preferencias, ver hábitos aprendidos, guardar notas personales. JARVIS aprende automáticamente los patrones del usuario.",
+  "description": "Perfil dinámico del usuario  hábitos, preferencias, historial de uso. Ver perfil, configurar preferencias, ver hábitos aprendidos, guardar notas personales. VIERNES aprende automáticamente los patrones del usuario.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -1337,7 +1337,7 @@
  },
  "recordatorios": {
   "name": "recordatorios",
-  "description": "Recordatorios y alarmas que JARVIS dispara solo en el momento indicado. Usar para 'recuérdame...', 'avísame mañana a las 10', 'pon una alarma', 'qué recordatorios tengo', 'cancela el de X'.\nkind=reminder: al sonar avisa el mensaje. kind=alarm ('alarma'): tono más largo. En ambos, 'action_prompt' es OPCIONAL e indica qué hacer al dispararse (decir la hora, leer noticias, abrir apps, poner YouTube); vacío si solo quiere el aviso. Ej: 'alarma a las 7 y decime la hora y las noticias de deportes' → kind=alarm, action_prompt='decime la hora y leeme las noticias de deportes'.\nDIFERENCIA con 'tareas': esto se DISPARA a una hora exacta; las tareas son un to-do.\nNO calcules la fecha/hora: pasá 'when' TAL CUAL lo dijo el usuario ('en 5 minutos', 'mañana a las 10', 'el lunes a las 8'). El sistema lo convierte.",
+  "description": "Recordatorios y alarmas que VIERNES dispara solo en el momento indicado. Usar para 'recuérdame...', 'avísame mañana a las 10', 'pon una alarma', 'qué recordatorios tengo', 'cancela el de X'.\nkind=reminder: al sonar avisa el mensaje. kind=alarm ('alarma'): tono más largo. En ambos, 'action_prompt' es OPCIONAL e indica qué hacer al dispararse (decir la hora, leer noticias, abrir apps, poner YouTube); vacío si solo quiere el aviso. Ej: 'alarma a las 7 y decime la hora y las noticias de deportes' → kind=alarm, action_prompt='decime la hora y leeme las noticias de deportes'.\nDIFERENCIA con 'tareas': esto se DISPARA a una hora exacta; las tareas son un to-do.\nNO calcules la fecha/hora: pasá 'when' TAL CUAL lo dijo el usuario ('en 5 minutos', 'mañana a las 10', 'el lunes a las 8'). El sistema lo convierte.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -1367,7 +1367,7 @@
     },
     "action_prompt": {
      "type": "STRING",
-     "description": "OPCIONAL (alarmas y recordatorios): instrucción de qué debe hacer JARVIS al dispararse (decir la hora, leer noticias de un tema, abrir apps, reproducir YouTube, etc.). Redáctala como una orden clara. Vacío si el usuario solo quiere el aviso."
+     "description": "OPCIONAL (alarmas y recordatorios): instrucción de qué debe hacer VIERNES al dispararse (decir la hora, leer noticias de un tema, abrir apps, reproducir YouTube, etc.). Redáctala como una orden clara. Vacío si el usuario solo quiere el aviso."
     },
     "recurrence": {
      "type": "STRING",
@@ -1389,7 +1389,7 @@
  },
  "sismos": {
   "name": "sismos",
-  "description": "Sismos y terremotos en tiempo real (USGS) según la ubicación del usuario. Usar para '¿tembló?', '¿qué sismos hubo cerca?', 'terremotos en el mundo', 'avisame si tiembla de magnitud 5 en adelante', 'desactivá las alertas', 'probá la alerta de sismos'.\nEl panel registra todos los sismos, pero JARVIS solo AVISA en voz alta los que pasan el umbral configurado. Acciones: check (cerca, por defecto) | world | config (umbrales) | test (con 'level') | on | off | status.\nSi el usuario dice 'avisame cuando haya un sismo de magnitud 5 o más' → action=config con min_magnitude=5 y enabled=true. Al detectar uno sobre el umbral, JARVIS avisa solo.",
+  "description": "Sismos y terremotos en tiempo real (USGS) según la ubicación del usuario. Usar para '¿tembló?', '¿qué sismos hubo cerca?', 'terremotos en el mundo', 'avisame si tiembla de magnitud 5 en adelante', 'desactivá las alertas', 'probá la alerta de sismos'.\nEl panel registra todos los sismos, pero VIERNES solo AVISA en voz alta los que pasan el umbral configurado. Acciones: check (cerca, por defecto) | world | config (umbrales) | test (con 'level') | on | off | status.\nSi el usuario dice 'avisame cuando haya un sismo de magnitud 5 o más' → action=config con min_magnitude=5 y enabled=true. Al detectar uno sobre el umbral, VIERNES avisa solo.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -1399,7 +1399,7 @@
     },
     "min_magnitude": {
      "type": "NUMBER",
-     "description": "Magnitud mínima (para config: umbral desde el que JARVIS avisa en voz alta; para check/world: filtro de la consulta)."
+     "description": "Magnitud mínima (para config: umbral desde el que VIERNES avisa en voz alta; para check/world: filtro de la consulta)."
     },
     "radius_km": {
      "type": "INTEGER",
@@ -1748,7 +1748,7 @@
  },
  "image_generation": {
   "name": "image_generation",
-  "description": "Genera imágenes con inteligencia artificial a partir de una descripción en texto. Usa Pollinations.ai (gratis, open-source, sin API key) o Gemini. SIEMPRE llamar cuando el usuario pide 'generame una imagen', 'crea una foto de', 'dibujame', 'haceme una imagen', 'quiero una foto de', o 'mostrame', etc. Después de generar, la imagen se muestra automáticamente en el widget de JARVIS.",
+  "description": "Genera imágenes con inteligencia artificial a partir de una descripción en texto. Usa Pollinations.ai (gratis, open-source, sin API key) o Gemini. SIEMPRE llamar cuando el usuario pide 'generame una imagen', 'crea una foto de', 'dibujame', 'haceme una imagen', 'quiero una foto de', o 'mostrame', etc. Después de generar, la imagen se muestra automáticamente en el widget de VIERNES.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -2015,7 +2015,7 @@
  },
  "screen_vision": {
   "name": "screen_vision",
-  "description": "JARVIS puede VER la pantalla del usuario (ahora EN VIVO: al usarla se activa la vista continua y ves los cambios mientras el usuario trabaja). Captura lo que está en el monitor y usa IA (Gemini Vision) para describirlo, responder preguntas, leer texto, o dar ayuda contextual basada en lo que se está mostrando.\nSIEMPRE usar cuando el usuario diga: '¿qué estoy viendo?', '¿qué hay en mi pantalla?', '¿qué dice ahí?', 'ayúdame con esto' (señalando la pantalla), 'leé lo que hay en pantalla', '¿podés ver mi pantalla?', 'describí lo que tengo abierto', etc.",
+  "description": "VIERNES puede VER la pantalla del usuario (ahora EN VIVO: al usarla se activa la vista continua y ves los cambios mientras el usuario trabaja). Captura lo que está en el monitor y usa IA (Gemini Vision) para describirlo, responder preguntas, leer texto, o dar ayuda contextual basada en lo que se está mostrando.\nSIEMPRE usar cuando el usuario diga: '¿qué estoy viendo?', '¿qué hay en mi pantalla?', '¿qué dice ahí?', 'ayúdame con esto' (señalando la pantalla), 'leé lo que hay en pantalla', '¿podés ver mi pantalla?', 'describí lo que tengo abierto', etc.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -2039,7 +2039,7 @@
  },
  "morning_brief": {
   "name": "morning_brief",
-  "description": "Genera el informe del día de JARVIS con datos REALES del sistema: saludo según la hora, hora y fecha exactas, ubicación, la agenda de hoy (recordatorios, alarmas, tareas pendientes y atrasadas) y los titulares del país. Usar cuando el usuario pida: 'informe del día', 'informe matutino', 'brief matutino', 'qué hay hoy', 'qué tengo hoy', 'resumen del día', 'buenos días JARVIS'.",
+  "description": "Genera el informe del día de VIERNES con datos REALES del sistema: saludo según la hora, hora y fecha exactas, ubicación, la agenda de hoy (recordatorios, alarmas, tareas pendientes y atrasadas) y los titulares del país. Usar cuando el usuario pida: 'informe del día', 'informe matutino', 'brief matutino', 'qué hay hoy', 'qué tengo hoy', 'resumen del día', 'buenos días VIERNES'.",
   "parameters": {
    "type": "object",
    "properties": {
@@ -2085,7 +2085,7 @@
  },
  "vision_guardian": {
   "name": "vision_guardian",
-  "description": "Controla el Guardian de Visión Ambiental de JARVIS  monitoreo proactivo de pantalla. Analiza la pantalla periódicamente con IA y ofrece ayuda contextual cuando detecta algo relevante. Usar cuando el usuario diga: 'activa el guardian', 'desactiva el guardian', 'vigila mi pantalla', 'deja de vigilar', 'analiza mi pantalla ahora', 'estado del guardian', 'cambia el intervalo'.",
+  "description": "Controla el Guardian de Visión Ambiental de VIERNES  monitoreo proactivo de pantalla. Analiza la pantalla periódicamente con IA y ofrece ayuda contextual cuando detecta algo relevante. Usar cuando el usuario diga: 'activa el guardian', 'desactiva el guardian', 'vigila mi pantalla', 'deja de vigilar', 'analiza mi pantalla ahora', 'estado del guardian', 'cambia el intervalo'.",
   "parameters": {
    "type": "object",
    "properties": {
@@ -2112,7 +2112,7 @@
  },
  "accessibility_overlay": {
   "name": "accessibility_overlay",
-  "description": "Muestra, oculta o alterna la barra flotante de accesibilidad JARVIS sobre el escritorio. USAR cuando el usuario diga: 'mostrar barra de accesibilidad', 'abrir panel de accesibilidad', 'activar barra para ciegos', 'cerrar barra', 'ocultar barra de accesibilidad', 'alternar barra', 'barra de accesibilidad'.",
+  "description": "Muestra, oculta o alterna la barra flotante de accesibilidad VIERNES sobre el escritorio. USAR cuando el usuario diga: 'mostrar barra de accesibilidad', 'abrir panel de accesibilidad', 'activar barra para ciegos', 'cerrar barra', 'ocultar barra de accesibilidad', 'alternar barra', 'barra de accesibilidad'.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -2234,7 +2234,7 @@
  },
  "tool_creator": {
   "name": "tool_creator",
-  "description": "Permite a JARVIS programar e instalar sus propias herramientas. ÃšSALO SIEMPRE que el usuario te pida que aprendas a hacer algo nuevo, o si necesitas una funcionalidad que no tienes preinstalada. Escribirás el código Python y se instalará automáticamente.",
+  "description": "Permite a VIERNES programar e instalar sus propias herramientas. ÃšSALO SIEMPRE que el usuario te pida que aprendas a hacer algo nuevo, o si necesitas una funcionalidad que no tienes preinstalada. Escribirás el código Python y se instalará automáticamente.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
@@ -2388,7 +2388,7 @@
  },
  "auto_programmer": {
   "name": "auto_programmer",
-  "description": "Suite de desarrollo y auto-programación autónoma avanzada. Permite a JARVIS escribir código Python para nuevas herramientas, validar sintaxis con py_compile, correr tests sintácticos en un sandbox con traceback detallado, corregir errores e inyectar plugins en caliente.",
+  "description": "Suite de desarrollo y auto-programación autónoma avanzada. Permite a VIERNES escribir código Python para nuevas herramientas, validar sintaxis con py_compile, correr tests sintácticos en un sandbox con traceback detallado, corregir errores e inyectar plugins en caliente.",
   "parameters": {
    "type": "OBJECT",
    "properties": {

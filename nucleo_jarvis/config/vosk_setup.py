@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """vosk_setup.py — Consigue el modelo de reconocimiento LOCAL de la palabra clave.
 
-La escucha continua de JARVIS depende de poder reconocer "JARVIS" sin salir del
+La escucha continua de VIERNES depende de poder reconocer "VIERNES" sin salir del
 equipo: si cada palabra que se oye en la habitación tuviera que viajar a la nube,
 sería un despropósito de cuota y de privacidad. Ese trabajo lo hace Vosk con un
 modelo pequeño de español (~39 MB).
@@ -9,7 +9,7 @@ modelo pequeño de español (~39 MB).
 El modelo NO se versiona en el repositorio (está en .gitignore, y con razón: son
 decenas de megas de binarios). Este módulo lo descarga la primera vez y lo deja
 en la carpeta de datos escribibles. Se ejecuta en segundo plano al arrancar, así
-que JARVIS abre igual de rápido; la escucha continua se activa sola en cuanto el
+que VIERNES abre igual de rápido; la escucha continua se activa sola en cuanto el
 modelo está listo.
 
 Fuente: https://alphacephei.com/vosk/models (modelos oficiales de Vosk, Apache 2.0).

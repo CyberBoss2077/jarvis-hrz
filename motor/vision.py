@@ -1,5 +1,5 @@
 """
-core/vision_vivo.py — JARVIS ve la pantalla o la cámara EN VIVO (modo profesor).
+core/vision_vivo.py — VIERNES ve la pantalla o la cámara EN VIVO (modo profesor).
 
 Antes: "¿qué hay en mi pantalla?" tomaba UNA captura, la mandaba a otro modelo, esperaba
 y contaba el resultado (lento, y ciego entre pregunta y pregunta). La cámara no existía.
@@ -19,7 +19,7 @@ from typing import Callable, Optional
 
 # [AUDITORÍA] Valores recalibrados por latencia. Cada imagen que llega al modelo
 # son cientos de tokens que debe procesar ANTES de contestar; a 1 imagen/s (y con
-# la esfera animada de JARVIS "cambiando" la pantalla sin parar) el contexto
+# la esfera animada de VIERNES "cambiando" la pantalla sin parar) el contexto
 # crecía ~15.000 tokens por minuto y las respuestas pasaban de 2 s a 13 s.
 # 1280 px: una pantalla 16:9 queda en 1280×720, que Gemini parte en los MISMOS 2 mosaicos de 768 px que 1024×576
 # (mismo coste en tokens) pero con un 25 % más de resolución: la letra de pestañas y menús se lee mucho mejor.
@@ -52,7 +52,7 @@ _WDA_EXCLUDEFROMCAPTURE = 0x11     # Windows 10 2004+: el usuario la ve, la capt
 
 
 def _ventanas_propias() -> list[int]:
-    """Ventanas visibles de nivel superior de ESTE proceso (JARVIS: ventana principal, widget…)."""
+    """Ventanas visibles de nivel superior de ESTE proceso (VIERNES: ventana principal, widget…)."""
     try:
         import ctypes
         import os
@@ -83,7 +83,7 @@ def _afinidad(hwnds, valor: int) -> None:
 
 
 # ---------------------------------------------------------------------------------------------- ventanas
-# Ventanas de aplicaciones abiertas, para que el usuario (o JARVIS) elija UNA concreta en vez de la pantalla entera.
+# Ventanas de aplicaciones abiertas, para que el usuario (o VIERNES) elija UNA concreta en vez de la pantalla entera.
 _IGNORAR_TITULOS = {"program manager", "configuración", "settings", "microsoft text input application",
                     "windows input experience", "nvidia geforce overlay", "experiencia de entrada de windows"}
 
@@ -286,7 +286,7 @@ def monitor_ventana_activa(mons: list[dict]) -> int | None:
 
 
 def ventana_activa_ajena() -> dict | None:
-    """La ventana en primer plano si NO es de JARVIS: {hwnd, titulo, app}. None si es la de JARVIS o no hay."""
+    """La ventana en primer plano si NO es de VIERNES: {hwnd, titulo, app}. None si es la de VIERNES o no hay."""
     try:
         import ctypes
         import os
@@ -365,8 +365,8 @@ class VisionEnVivo:
                  ignorar: Optional[Callable[[], bool]] = None,
                  camara_indice: int = 0, libre: Optional[Callable[[], bool]] = None):
         """enviar(jpeg_bytes, mime, nota=None) debe ser seguro de llamar desde otro hilo. Devuelve False si NO la
-        mandó (JARVIS estaba ocupado): entonces la imagen se vuelve a intentar en cuanto quede libre, en vez de
-        perderse (antes, el cambio que pasaba mientras JARVIS hablaba no llegaba hasta 20 s después).
+        mandó (VIERNES estaba ocupado): entonces la imagen se vuelve a intentar en cuanto quede libre, en vez de
+        perderse (antes, el cambio que pasaba mientras VIERNES hablaba no llegaba hasta 20 s después).
         `nota`: texto de contexto que va junto a la imagen (ventana activa y pestañas).
         al_cambio_grande(): se llama (desde el hilo de captura) cuando la imagen cambia claramente;
         lo usa el modo profesor para comentar el paso sin esperar a que le pregunten.
@@ -384,7 +384,7 @@ class VisionEnVivo:
         # Alimenta la ventanita flotante de la interfaz; no afecta lo que ve el modelo.
         self._previa = previa
         # ignorar(): True cuando los cambios de pantalla no significan nada (la
-        # ventana activa es la del propio JARVIS, con su esfera animada).
+        # ventana activa es la del propio VIERNES, con su esfera animada).
         self._ignorar = ignorar
         self.guiando = False        # modo profesor: comenta los cambios por su cuenta
         self._pedir_detalle = threading.Event()
@@ -399,7 +399,7 @@ class VisionEnVivo:
         self.al_cambiar_objetivo: Optional[Callable[[str], None]] = None   # avisar al modelo cuando lo cambia el usuario
         self._monitor_recordado: Optional[int] = None   # la pantalla que el usuario eligió en esta sesión
         self._reiniciar_previa = False
-        self._ventanas_ocultas: set = set()     # ventanas de JARVIS excluidas de la captura
+        self._ventanas_ocultas: set = set()     # ventanas de VIERNES excluidas de la captura
         self._hilo: Optional[threading.Thread] = None
         self._parar = threading.Event()
         self._inicio = 0.0
@@ -725,11 +725,11 @@ class VisionEnVivo:
                     self._avisar("[VISION] Vista en vivo apagada automáticamente (20 min).")
                     self.modo = None
                     return
-                # [ESPEJO] Al mirar la pantalla, las ventanas de JARVIS (con la ventanita "JARVIS
+                # [ESPEJO] Al mirar la pantalla, las ventanas de VIERNES (con la ventanita "VIERNES
                 # está viendo") se marcan como NO capturables: el usuario las sigue viendo, pero la
                 # captura no las incluye. Sin esto, si la ventanita cae en la pantalla que se mira,
                 # la imagen contiene la ventanita, que contiene la imagen, que…: túnel infinito.
-                # Se repite cada 3 s por si se abre otra ventana de JARVIS (widget, avisos).
+                # Se repite cada 3 s por si se abre otra ventana de VIERNES (widget, avisos).
                 if sct is not None and time.time() - getattr(self, "_t_afinidad", 0.0) > 3.0:
                     self._t_afinidad = time.time()
                     _nuevas = set(_ventanas_propias()) - self._ventanas_ocultas
@@ -754,7 +754,7 @@ class VisionEnVivo:
                     previa = None                  # cambió de ventana o de pestaña: imagen nueva junto con la nota
                 if self._pedir_fresca.is_set():
                     if self._mandar(img):
-                        self._pedir_fresca.clear()     # si JARVIS estaba ocupado, se reintenta en la próxima vuelta
+                        self._pedir_fresca.clear()     # si VIERNES estaba ocupado, se reintenta en la próxima vuelta
                         ultimo_envio, previa = ahora, mini
                     self._parar.wait(self._espera())
                     continue
@@ -777,7 +777,7 @@ class VisionEnVivo:
                         pass
                 if ((cambio >= UMBRAL_CAMBIO and ahora - ultimo_envio >= MIN_INTERVALO) or
                         ahora - ultimo_envio >= CONTROL_CADA) and self._mandar(img):
-                    # Solo cuenta como enviada si llegó: si JARVIS estaba hablando, el cambio sigue pendiente y
+                    # Solo cuenta como enviada si llegó: si VIERNES estaba hablando, el cambio sigue pendiente y
                     # se manda en cuanto quede libre (antes se daba por visto y el modelo miraba una imagen vieja).
                     ultimo_envio = ahora
                     previa = mini
@@ -791,7 +791,7 @@ class VisionEnVivo:
             self._avisar(f"[VISION] Se detuvo la vista en vivo: {e}")
             self.modo = None
         finally:
-            # [ESPEJO] Al dejar de mirar, las ventanas de JARVIS vuelven a poder capturarse
+            # [ESPEJO] Al dejar de mirar, las ventanas de VIERNES vuelven a poder capturarse
             # (grabadores de pantalla, capturas del propio usuario).
             try:
                 _afinidad(self._ventanas_ocultas, _WDA_NONE)
@@ -815,7 +815,7 @@ class VisionEnVivo:
                 pass
 
     def _mandar(self, img, calidad: int = CALIDAD_JPEG) -> bool:
-        """Manda la imagen (con la nota de contexto pendiente, si la hay). False si JARVIS estaba ocupado."""
+        """Manda la imagen (con la nota de contexto pendiente, si la hay). False si VIERNES estaba ocupado."""
         if self._libre is not None:
             try:
                 if not self._libre():
@@ -855,7 +855,7 @@ class VisionEnVivo:
         else:
             v = ventana_activa_ajena()
         if v is None:
-            return False                                   # está en JARVIS: no cambia nada
+            return False                                   # está en VIERNES: no cambia nada
         if self.seguir_activa and (self._seguida is None or self._seguida["hwnd"] != v["hwnd"]):
             self._reiniciar_previa = True
         if self.seguir_activa:

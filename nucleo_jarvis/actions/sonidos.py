@@ -1,4 +1,4 @@
-"""sonidos.py — Tonos de aviso configurables de JARVIS.
+"""sonidos.py — Tonos de aviso configurables de VIERNES.
 
 El usuario elige en Configuración cómo quiere que suene cada tipo de aviso
 (recordatorio, alarma, tarea, notificación) o si prefiere silencio.
@@ -146,7 +146,7 @@ _LARGOS = ("arpegio", "sirena", "pulso", "ascenso", "digital",
            "alerta_sismica", "alerta_sismica_fuerte")
 
 # Qué tono usa cada evento si el usuario no eligió nada. Se mantienen los que
-# ya tenía JARVIS para que nada cambie de golpe al actualizar.
+# ya tenía VIERNES para que nada cambie de golpe al actualizar.
 DEFECTOS = {
     "reminder": "repique",
     "alarm": "arpegio",
@@ -154,7 +154,7 @@ DEFECTOS = {
     "quake": "alerta_sismica",
     "quake_strong": "alerta_sismica_fuerte",
     # Entrar y salir del reposo. Son la ÚNICA confirmación de esos dos momentos:
-    # JARVIS no habla al suspenderse ni al despertar, así que el tono importa.
+    # VIERNES no habla al suspenderse ni al despertar, así que el tono importa.
     "sleep": "descenso",
     "wake": "doble",
 }
@@ -188,8 +188,8 @@ CUANDO_SUENA = {
     "task": "Al crear una tarea o marcarla como completada",
     "quake": "Cuando se detecta un sismo que supera tu umbral",
     "quake_strong": "Cuando el sismo es de magnitud 6 o mayor",
-    "sleep": "Cuando le pedís silencio. JARVIS no dice nada: este tono lo confirma",
-    "wake": "Cuando decís «JARVIS» y vuelve del reposo",
+    "sleep": "Cuando le pedís silencio. VIERNES no dice nada: este tono lo confirma",
+    "wake": "Cuando decís «VIERNES» y vuelve del reposo",
 }
 
 

@@ -23,7 +23,7 @@ import unicodedata
 import urllib.parse
 import urllib.request
 
-_UA = "JARVIS/1.0 (asistente personal)"
+_UA = "VIERNES/1.0 (asistente personal)"
 _TIMEOUT = 7
 
 # Caché {consulta_normalizada: resultado|None}
@@ -32,7 +32,7 @@ _lock = threading.Lock()
 
 # Muletillas que estorban a la búsqueda. Se quitan por delante.
 _PREFIJOS = (
-    "oye jarvis", "jarvis", "hey jarvis",
+    "oye viernes", "viernes", "hey viernes",
     "me puedes decir", "puedes decirme", "podrias decirme",
     "dime quien es", "dime quién es", "dime que es", "dime qué es",
     "dime quienes son", "dime quiénes son",
@@ -60,7 +60,7 @@ def _normalizar(texto: str) -> str:
     """Deja solo el nombre de la entidad: quita muletillas, signos y artículos."""
     q = (texto or "").strip()
     # Quitar signos de apertura/cierre EN CUALQUIER POSICIÓN, no solo en los
-    # extremos: en "Oye Jarvis, ¿quién es X?" el '¿' va en medio y bloqueaba el
+    # extremos: en "Oye Viernes, ¿quién es X?" el '¿' va en medio y bloqueaba el
     # recorte de la muletilla, así que se buscaba "quién es X" tal cual en
     # Wikipedia y salía el artículo equivocado.
     q = q.replace("¿", " ").replace("¡", " ").replace("?", " ").replace("!", " ")

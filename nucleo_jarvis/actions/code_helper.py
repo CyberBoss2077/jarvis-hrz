@@ -3,7 +3,7 @@
 Cuando el usuario pide código:
   - action="explain"  -> devuelve explicación (solo texto en el chat)
   - action="write"/"build"/"auto" -> genera el código, lo devuelve para el chat
-    y lo guarda en Descargas/Archivos Jarvis/<lenguaje>/archivo.ext
+    y lo guarda en Descargas/Archivos Viernes/<lenguaje>/archivo.ext
 """
 import os
 import re
@@ -116,11 +116,11 @@ def _downloads_dir() -> Path:
 
 
 def _jarvis_folder(language: str) -> Path:
-    """Descargas/Archivos Jarvis/<lenguaje>/  (la crea si no existe)."""
+    """Descargas/Archivos Viernes/<lenguaje>/  (la crea si no existe)."""
     # Se normaliza para no acabar con carpetas duplicadas ("py" y "python",
     # "node" y "javascript") según cómo el modelo nombrara el lenguaje.
     lang = _normalizar_lenguaje(language) or "otros"
-    folder = _downloads_dir() / "Archivos Jarvis" / lang
+    folder = _downloads_dir() / "Archivos Viernes" / lang
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
@@ -402,7 +402,7 @@ def code_helper(parameters: dict, player=None, speak=None) -> str:
     else:
         ts = datetime.datetime.now().strftime("%H%M%S")
         if output_path:
-            # Solo un nombre de archivo: va a la carpeta por defecto de JARVIS.
+            # Solo un nombre de archivo: va a la carpeta por defecto de VIERNES.
             base = Path(str(output_path).replace("\\", "/")).name
             fname = base if "." in base else f"{base}.{ext}"
         else:

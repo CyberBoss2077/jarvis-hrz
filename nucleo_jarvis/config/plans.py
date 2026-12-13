@@ -1,4 +1,4 @@
-"""plans.py — Definición de los planes de JARVIS y qué desbloquea cada uno.
+"""plans.py — Definición de los planes de VIERNES y qué desbloquea cada uno.
 
 Esta build es de código abierto: NO hay planes de pago ni verificación contra
 ningún servidor. `normalize_plan()` devuelve siempre el plan completo, así que
@@ -15,7 +15,7 @@ from __future__ import annotations
 # saber qué botones y secciones existen (aquí no se oculta ninguno).
 # ---------------------------------------------------------------------------
 ALL_FEATURES = {
-    "chat",            # chat con JARVIS (base, siempre disponible)
+    "chat",            # chat con VIERNES (base, siempre disponible)
     "open_app",        # abrir aplicaciones
     "tasks",           # SOLO tareas (pendientes / listo)
     "reminders",       # recordatorios y alarmas (NO incluido en Free)
@@ -26,7 +26,7 @@ ALL_FEATURES = {
     "google",          # herramientas de Google (Gmail / Drive / Calendar)
     "telegram",        # bot de Telegram
     "github",          # integración con GitHub
-    "vision",          # modo VER PANTALLA (JARVIS mira la pantalla o una ventana)
+    "vision",          # modo VER PANTALLA (VIERNES mira la pantalla o una ventana)
     "vision_live",     # VISIÓN EN TIEMPO REAL con la cámara
     "smart_home",      # DOMÓTICA inteligente (enchufes CozyLife, motor/domotica.py)
     "whatsapp",        # CONEXIÓN CON WHATSAPP (motor/whatsapp.py)
@@ -90,7 +90,7 @@ FEATURE_TO_SIDEBAR: dict[str, list[str]] = {
 # Las secciones "ia", "voz", "escucha", "ubicacion", "control", "conexiones" y
 # "cuenta" NO se listan: son ajustes básicos incluidos en todos los planes.
 # De pago: "apariencia" (color de la esfera y diseño del widget) y "trato"
-# (cómo te llama JARVIS), que antes iban juntas en «Apariencia y trato».
+# (cómo te llama VIERNES), que antes iban juntas en «Apariencia y trato».
 FEATURE_TO_CONFIG: dict[str, list[str]] = {
     "customization": ["apariencia", "trato"],
 }
@@ -105,7 +105,7 @@ FEATURE_TO_ELEMENT: dict[str, list[str]] = {
 
 
 # ---------------------------------------------------------------------------
-# Mapa de HERRAMIENTA (tool que ejecuta JARVIS) -> feature requerida.
+# Mapa de HERRAMIENTA (tool que ejecuta VIERNES) -> feature requerida.
 # Se usa para bloquear en el BACKEND la ejecución de acciones que el plan del
 # usuario no incluye, sin importar si las pide por voz o por chat.
 #
@@ -302,7 +302,7 @@ FEATURE_DISPLAY = {
 
 
 def upgrade_message(tool_name: str | None, plan: str | None = None, args: dict | None = None) -> str:
-    """Mensaje que dice JARVIS cuando el plan no permite ejecutar una tool: su plan y desde qué plan está."""
+    """Mensaje que dice VIERNES cuando el plan no permite ejecutar una tool: su plan y desde qué plan está."""
     feature = feature_for_call(tool_name, args)
     nombre = FEATURE_DISPLAY.get(feature, "esta función") if feature else "esta función"
     actual = plan_display_name(plan)

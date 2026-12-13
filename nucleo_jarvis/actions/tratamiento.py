@@ -1,7 +1,7 @@
-"""tratamiento.py — Cómo JARVIS se dirige al usuario.
+"""tratamiento.py — Cómo VIERNES se dirige al usuario.
 
 El tratamiento ("señor", "jefe", "señora", lo que el usuario elija) se
-configura en Configuración → "Cómo te llama JARVIS" y se guarda en
+configura en Configuración → "Cómo te llama VIERNES" y se guarda en
 `user_honorifics`. Este módulo lo expone para que ningún texto lo deje fijo:
 no todos los usuarios quieren que les digan "señor".
 

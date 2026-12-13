@@ -239,7 +239,7 @@
           <span class="wa-fila">
             <span class="wa-chat-vista">${vistaHtml(c)}</span>
             ${c.archivado && _busca ? `<span class="wa-ico-aviso" style="color:var(--wa-sub)" title="Archivado">${ICO.archivo}</span>` : ''}
-            ${c.elegido ? `<span class="wa-ico-aviso" title="JARVIS te avisa de este chat">${ICO.campana}</span>` : ''}
+            ${c.elegido ? `<span class="wa-ico-aviso" title="VIERNES te avisa de este chat">${ICO.campana}</span>` : ''}
             ${c.no_leidos ? `<span class="wa-chat-n" aria-label="${c.no_leidos} sin leer">${c.no_leidos > 999 ? '999+' : c.no_leidos}</span>` : ''}
           </span>
         </span>
@@ -520,7 +520,7 @@
       $('waConvSub').textContent = 'Canal' + (c.seguidores ? ` · ${c.seguidores.toLocaleString('es-CO')} seguidores` : '');
       return;
     }
-    $('waConvSub').textContent = c.grupo ? 'Grupo' : (c.avisa ? 'JARVIS te avisa de sus mensajes' : 'Pulsa «Avisarme» para que JARVIS te avise');
+    $('waConvSub').textContent = c.grupo ? 'Grupo' : (c.avisa ? 'VIERNES te avisa de sus mensajes' : 'Pulsa «Avisarme» para que VIERNES te avise');
     b.setAttribute('aria-pressed', c.elegido ? 'true' : 'false');
     b.querySelector('span').textContent = c.elegido ? 'Avisando' : 'Avisarme';
   }
@@ -860,17 +860,17 @@
     actualizarBoton();
   }
 
-  // ---- Lo escrito, como nota de voz con la voz de JARVIS
+  // ---- Lo escrito, como nota de voz con la voz de VIERNES
   async function enviarVozJarvis() {
     const inp = $('waTexto'), texto = inp.value.trim();
     if (!_chat) return;
-    if (!texto) { msg('Escribe lo que JARVIS dirá en el audio.', 'error'); inp.focus(); return; }
+    if (!texto) { msg('Escribe lo que VIERNES dirá en el audio.', 'error'); inp.focus(); return; }
     const b = $('waJVoz');
     b.disabled = true; b.classList.add('trabajando');
-    msg('JARVIS está grabando el audio con su voz…', 'cargando');
+    msg('VIERNES está grabando el audio con su voz…', 'cargando');
     const r = await api().whatsapp_enviar_voz(_chat, texto);
     b.disabled = false; b.classList.remove('trabajando');
-    if (r && r.ok) { inp.value = ''; ajustarAlto(); actualizarBoton(); msg('Nota de voz de JARVIS enviada.', 'ok'); abrirChat(_chat, 'abajo'); }
+    if (r && r.ok) { inp.value = ''; ajustarAlto(); actualizarBoton(); msg('Nota de voz de VIERNES enviada.', 'ok'); abrirChat(_chat, 'abajo'); }
     else msg((r && r.error) || 'No se pudo enviar', 'error');
   }
 
@@ -992,7 +992,7 @@
       const v = b.dataset.v;
       pintarAvisos(v);                                    // respuesta inmediata; se confirma con Python
       const r = await api().whatsapp_avisos(v);
-      const t = { todos: 'JARVIS te avisará de todos tus contactos.', seleccionados: 'Solo de los chats que elegiste.', nadie: 'Avisos por voz apagados.' };
+      const t = { todos: 'VIERNES te avisará de todos tus contactos.', seleccionados: 'Solo de los chats que elegiste.', nadie: 'Avisos por voz apagados.' };
       msg(r && r.ok ? t[v] : ((r && r.error) || 'No se pudo guardar'), r && r.ok ? 'ok' : 'error');
       cargar();
     });
@@ -1011,10 +1011,10 @@
       leer_contenido: ['Los avisos dirán de qué trata el mensaje.', 'Los avisos solo dirán quién te escribió.'],
       anunciar_grupos: ['También te avisará de los grupos.', 'Los grupos ya no se anuncian (salvo los elegidos).'],
       tono_aviso: ['Tono de aviso activado.', 'Tono de aviso apagado.'],
-      avisar_en_reposo: ['Los avisos despiertan a JARVIS.', 'En reposo no te avisará.'],
+      avisar_en_reposo: ['Los avisos despiertan a VIERNES.', 'En reposo no te avisará.'],
       marcar_leido_al_abrir: ['Abrir un chat lo marca como leído.', 'Abrir un chat ya no lo marca como leído.'],
       marcar_estados_vistos: ['Tus contactos verán que viste su estado.', 'Ves los estados sin marcarlos como vistos.'],
-      autoconectar: ['WhatsApp se conectará al arrancar JARVIS.', 'WhatsApp no se conectará solo al arrancar.'],
+      autoconectar: ['WhatsApp se conectará al arrancar VIERNES.', 'WhatsApp no se conectará solo al arrancar.'],
     };
     const ajPanel = $('waAjustes'), ajBtn = $('waAjustesBtn');
     const ajChecks = () => [...ajPanel.querySelectorAll('input[data-k]')];
@@ -1059,13 +1059,13 @@
       if (r && r.ok) {
         c.elegido = !c.elegido;
         if (c.elegido && _datos.avisos === 'nadie') msg('Elegido, pero los avisos están en «nadie».', 'error');
-        else msg(c.elegido ? `JARVIS te avisará de «${c.nombre}».` : `Ya no te avisa de «${c.nombre}».`, 'ok');
+        else msg(c.elegido ? `VIERNES te avisará de «${c.nombre}».` : `Ya no te avisa de «${c.nombre}».`, 'ok');
         cargar();
       } else msg((r && r.error) || 'No se pudo guardar', 'error');
     });
     $('waDesvincular').addEventListener('click', () => {
       const fn = async () => { _chat = null; await api().whatsapp_desvincular(); msg('Sesión cerrada en este equipo.', 'ok'); cargar(); };
-      const txt = 'Se cierra la sesión de WhatsApp en JARVIS y se borra de este equipo.';
+      const txt = 'Se cierra la sesión de WhatsApp en VIERNES y se borra de este equipo.';
       if (window._mostrarConfirmacion) window._mostrarConfirmacion('¿Desvincular WhatsApp?', txt, fn, { okText: 'Desvincular', okColor: '#dc2626' });
       else if (confirm(txt)) fn();
     });

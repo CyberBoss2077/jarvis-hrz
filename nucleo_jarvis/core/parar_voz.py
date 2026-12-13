@@ -1,13 +1,13 @@
 """
 core/parar_voz.py — Reconoce EN LOCAL (Vosk) si el usuario dijo "para", "detente",
-"basta", "cállate", "silencio" o "Jarvis" mientras JARVIS habla.
+"basta", "cállate", "silencio" o "Viernes" mientras VIERNES habla.
 
-Por qué: con parlantes, el micrófono oye a JARVIS casi tan fuerte como al usuario.
+Por qué: con parlantes, el micrófono oye a VIERNES casi tan fuerte como al usuario.
 Un detector de volumen solo puede decir "hay algo más fuerte que el eco"; si el
 usuario dice un «para» corto, la palabra termina antes de que se pueda confirmar
-por volumen y JARVIS sigue leyendo la noticia. Aquí se reconoce la PALABRA en el
+por volumen y VIERNES sigue leyendo la noticia. Aquí se reconoce la PALABRA en el
 audio de ese instante, con una gramática mínima y distractores (para que el eco de
-la voz de JARVIS no se fuerce hacia una palabra de parar).
+la voz de VIERNES no se fuerce hacia una palabra de parar).
 
 Se usa solo cuando el detector de volumen ya sospecha una interrupción: no corre
 todo el tiempo.
@@ -18,16 +18,19 @@ import json
 import threading
 from typing import Callable, Optional
 
-# Palabras que cortan. "para" sola es muy frecuente en el habla normal de JARVIS
+# Palabras que cortan. "para" sola es muy frecuente en el habla normal de VIERNES
 # ("para usted", "para mañana"), pero aquí solo se evalúa el audio en el que el
 # detector ya notó voz NUEVA encima del eco, así que el riesgo es bajo.
 PARAR = ("para", "párale", "detente", "basta", "cállate", "callate", "silencio", "alto",
-         "stop", "espera", "jarvis", "yarvis", "jarbis", "charvis",
+         "stop", "espera", "viernes", "biernes",
          "pare", "espere", "cállese")
-# Palabras que JARVIS dice él mismo todo el rato ("para usted", "espera un momento…"): su eco
+# Palabras que VIERNES dice él mismo todo el rato ("para usted", "espera un momento…"): su eco
 # las activaba solas y le cortaban la respuesta. Solo cuentan si lo reconocido es CORTO (1-2
 # palabras, o sea una orden suelta), no si van dentro de una frase larga de su propia voz.
-_AMBIGUAS = {"para", "pare", "espera", "espere", "alto", "silencio"}
+# "viernes" va aquí por la misma razón que "para": es el día de la semana y
+# aparece en cualquier frase ("el viernes te aviso"). Solo corta dicho solo.
+_AMBIGUAS = {"para", "pare", "espera", "espere", "alto", "silencio",
+             "viernes", "biernes"}
 _DISTRACTORES = ("el", "la", "de", "que", "en", "y", "los", "un", "una", "es", "se", "por",
                  "con", "no", "su", "al", "lo", "como", "más", "pero", "sus", "le", "ya",
                  "o", "fue", "este", "ha", "sí", "porque", "esta", "son", "entre", "cuando",

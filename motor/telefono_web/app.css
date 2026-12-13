@@ -104,7 +104,7 @@ body[data-estado="ASLEEP"] .orbe, body[data-estado="OFF"] .orbe, body[data-estad
 .voz-estado { margin: 0; text-align: center; font-size: 13.5px; color: var(--sub); min-height: 18px; transition: color .2s; flex-shrink: 0; }
 body.escuchando .voz-estado { color: var(--cian); }
 
-/* Lo que JARVIS está haciendo («Consultando el clima…») */
+/* Lo que VIERNES está haciendo («Consultando el clima…») */
 .trabajo { display: inline-flex; align-items: center; gap: 9px; padding: 6px 13px; border-radius: 14px; flex-shrink: 0;
   border: 1px solid var(--borde-f); background: rgba(102, 112, 133, .07); font-size: 13px; color: var(--cian-f); }
 .trabajo i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(102, 112, 133, .25); border-top-color: var(--cian-f); animation: giro .8s linear infinite; }
@@ -375,7 +375,7 @@ input[type="range"] { width: 100%; accent-color: #667085; }
 .cl-recs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .cl-recs li { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--borde); background: rgba(7, 20, 31, .85); font-size: 14px; line-height: 1.45; }
 
-/* Noticias: «El Diario de JARVIS» (papel, tinta, serif) */
+/* Noticias: «El Diario de VIERNES» (papel, tinta, serif) */
 .tj-diario, .dr { --papel: #f3ede1; --tinta: #16130f; --suave: #5b5245; --regla: #2a251e; background: var(--papel); color: var(--tinta); border-color: #d6ccb8; }
 .dr-mancheta { padding: 12px 14px 0; text-align: center; }
 .dr-fila { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave);

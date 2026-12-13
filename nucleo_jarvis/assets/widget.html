@@ -2,7 +2,7 @@
 <html lang="es" data-diseno="clasico">
 <head>
 <meta charset="UTF-8" />
-<title>JARVIS</title>
+<title>VIERNES</title>
 <style>
   /* IMPORTANTE — El diseño va A SANGRE (ocupa toda la ventana).
      WebView2 pinta un fondo opaco #202020 que ignora la transparencia, así que
@@ -20,7 +20,7 @@
     user-select: none;
     cursor: default;
   }
-  :root { --jc: 102, 112, 133; }   /* color actual de JARVIS */
+  :root { --jc: 102, 112, 133; }   /* color actual de VIERNES */
 
   /* La barra va ABAJO y el panel crece hacia ARRIBA: la ventana se ancla por su
      borde inferior, así el widget no "baja" al expandirse. */
@@ -200,7 +200,7 @@
   }
   body.st-listening .orbita { animation: pulso 2s ease-out infinite; }
   /* En espera de la palabra clave: latido lento, casi imperceptible. Señala que
-     JARVIS sigue ahí sin dar la impresión de estar transmitiendo. */
+     VIERNES sigue ahí sin dar la impresión de estar transmitiendo. */
   body.st-armed .orbita { animation: pulso 3.6s ease-out infinite; opacity: .55; }
   /* En reposo: aún más lento, pero sigue latiendo. Que se note la diferencia con
      inactivo (micrófono apagado), donde no hay latido ninguno. */
@@ -253,7 +253,7 @@
     color: rgb(var(--jc));
     white-space: nowrap;
     /* Se recorta con puntos suspensivos en vez de empujar. Sin esto, un rótulo
-       largo («DI "JARVIS"», «RESPONDIENDO») con `nowrap` y sin `overflow` crecía
+       largo («DI "VIERNES"», «RESPONDIENDO») con `nowrap` y sin `overflow` crecía
        más allá del hueco y echaba fuera la onda y el botón: eso era lo que se
        veía como la barra «cortada» en pantallas estrechas. */
     overflow: hidden;
@@ -263,7 +263,7 @@
   body.st-muted .estado { color: rgba(148, 163, 184, .9); }
   body.st-muted .punto { background: rgba(148,163,184,.9); box-shadow: none; }
 
-  /* Escribiendo: rojo y con más presencia. JARVIS tiene el teclado tomado,
+  /* Escribiendo: rojo y con más presencia. VIERNES tiene el teclado tomado,
      conviene que se vea de un vistazo para no escribir encima. */
   body.st-writing .estado {
     color: rgb(255, 70, 70);
@@ -325,7 +325,7 @@
   .btn:hover { background: rgba(var(--jc), .2); border-color: rgba(var(--jc), .5); color: #fff; }
 
   /* ================= VISTA EN VIVO INTEGRADA =================
-     Cuando JARVIS mira la pantalla, el propio widget crece hacia arriba y la
+     Cuando VIERNES mira la pantalla, el propio widget crece hacia arriba y la
      muestra aquí: es el mismo widget, no una ventana aparte. */
   .vista { display: none; position: relative; flex-direction: column; flex-shrink: 0; }
   html.con-vista .vista { display: flex; animation: entrar 0.28s ease both; }
@@ -433,17 +433,17 @@
 </head>
 <body class="st-muted">
 <div id="app">
-  <!-- Vista en vivo: JARVIS mirando la pantalla, integrada en el propio widget -->
+  <!-- Vista en vivo: VIERNES mirando la pantalla, integrada en el propio widget -->
   <div class="vista" id="wVista">
     <div class="vista-cab">
       <span class="vista-rec"></span>
       <span class="vista-et">Viendo</span>
-      <select class="vista-sel" id="wVistaSel" aria-label="Qué está viendo JARVIS" title="Elige qué pantalla o aplicación ve JARVIS"></select>
+      <select class="vista-sel" id="wVistaSel" aria-label="Qué está viendo VIERNES" title="Elige qué pantalla o aplicación ve VIERNES"></select>
       <button class="btn vista-x" id="wVistaX" title="Dejar de ver" aria-label="Dejar de ver">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="vista-img"><img id="wVistaImg" alt="Lo que JARVIS está viendo"><div class="vista-esp" id="wVistaEsp">Conectando…</div></div>
+    <div class="vista-img"><img id="wVistaImg" alt="Lo que VIERNES está viendo"><div class="vista-esp" id="wVistaEsp">Conectando…</div></div>
   </div>
   <!-- Panel de respuesta: aparece ARRIBA de la barra -->
   <div class="panel" id="wPanel">
@@ -473,7 +473,7 @@
 
     <div class="onda-zona"><canvas id="onda" width="320" height="44"></canvas></div>
 
-    <button class="btn" id="btnAbrir" title="Abrir JARVIS">
+    <button class="btn" id="btnAbrir" title="Abrir VIERNES">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 3h6v6"/><path d="M10 14L21 3"/>
         <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>
@@ -486,7 +486,7 @@
 <script>
   const _ETIQUETAS = {
     MUTED: 'Inactivo', LISTENING: 'Escuchando',
-    ARMED: 'Di "JARVIS"', ASLEEP: 'En reposo',
+    ARMED: 'Di "VIERNES"', ASLEEP: 'En reposo',
     THINKING: 'Procesando', SPEAKING: 'Respondiendo',
     WRITING: 'Escribiendo',
     // Sin esta entrada el widget mostraría el literal "BOOTING": su rótulo cae
@@ -746,7 +746,7 @@
     if (!txt) return;
 
     // texto=null significa "no toques el texto, solo la imagen": lo usa Python
-    // cuando la imagen llega después de que JARVIS ya empezó a hablar.
+    // cuando la imagen llega después de que VIERNES ya empezó a hablar.
     if (texto) {
       const seguro = String(texto)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -754,7 +754,7 @@
         .replace(/\*\*([^*]+)\*\*/g, '$1');
       txt.innerHTML = seguro + '<span class="cursor"></span>';
       // El panel es bajo a propósito: se mantiene pegado al final para que
-      // siempre se vea lo último que JARVIS está diciendo.
+      // siempre se vea lo último que VIERNES está diciendo.
       txt.scrollTop = txt.scrollHeight;
     }
 

@@ -1,4 +1,4 @@
-"""google_calendar.py — Google Calendar para JARVIS, en una o varias cuentas.
+"""google_calendar.py — Google Calendar para VIERNES, en una o varias cuentas.
 
 Dos formas de conectarse (se usa la primera que esté configurada):
 

@@ -8,7 +8,7 @@ voz y con sonido cuando ocurre un sismo que supera el umbral configurado.
 REGISTRO vs VOZ (son cosas distintas, a propósito):
   - El panel REGISTRA todos los sismos que reporta el servicio, sin filtrar por
     magnitud: así queda el historial completo de la zona a la vista.
-  - La VOZ solo se dispara con los que superan `sismos_mag_voz`. Si no, JARVIS
+  - La VOZ solo se dispara con los que superan `sismos_mag_voz`. Si no, VIERNES
     hablaría todo el día: en zonas sísmicas hay decenas de micro-sismos diarios
     que nadie siente.
 
@@ -35,7 +35,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-_UA = "JARVIS/1.0"
+_UA = "VIERNES/1.0"
 _USGS = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 # El EMSC (centro sismológico euro-mediterráneo) recopila los catálogos de las
 # redes nacionales, así que detecta muchos más sismos pequeños que el USGS fuera
@@ -71,7 +71,7 @@ MAG_REGISTRO = 0.1
 _INTERVALO = 45
 
 # FRESCURA: cuánto puede haber pasado desde que ocurrió el sismo para que
-# JARVIS lo anuncie en voz alta. Es el filtro que decide si algo es NOTICIA o es
+# VIERNES lo anuncie en voz alta. Es el filtro que decide si algo es NOTICIA o es
 # HISTORIAL, y son dos cosas distintas:
 #
 #   · Noticia  -> se avisa en voz alta, interrumpiendo lo que el usuario esté
@@ -79,7 +79,7 @@ _INTERVALO = 45
 #   · Historial-> se registra en el panel y punto. Está ahí para consultarlo.
 #
 # Antes esta ventana era de 6 horas (3 para los mundiales) y de ahí venía el
-# problema: abrías JARVIS por la mañana y te anunciaba, con tono de urgencia y
+# problema: abrías VIERNES por la mañana y te anunciaba, con tono de urgencia y
 # el texto "acaba de ocurrir", un sismo de la noche anterior. Para el usuario
 # eso no es información, es ruido: ya pasó, no hay nada que hacer, y encima
 # suena como si estuviera pasando ahora.
@@ -828,7 +828,7 @@ def _frescura(s: dict, ventana_min: int) -> tuple[bool, str]:
     distinguir "no llegó al umbral de magnitud" de "llegó tarde al catálogo".
 
     Se mira SIEMPRE la hora de origen del evento (`iso`), nunca cuándo se
-    publicó ni cuándo lo vio JARVIS. Es la única medida que responde a la
+    publicó ni cuándo lo vio VIERNES. Es la única medida que responde a la
     pregunta que importa: ¿esto está pasando o ya pasó?
     """
     if not s.get("hora_fiable", True):
@@ -854,7 +854,7 @@ def _frescura(s: dict, ventana_min: int) -> tuple[bool, str]:
 
 
 def _texto_aviso(s: dict, global_: bool = False) -> str:
-    """Arma la instrucción de voz que JARVIS le dirá al usuario."""
+    """Arma la instrucción de voz que VIERNES le dirá al usuario."""
     mag = s.get("magnitud")
     lugar = s.get("lugar", "")
     dist = s.get("distancia_km")
@@ -915,7 +915,7 @@ def _reproducir_tono(fuerte: bool = False):
 def _registrar_silencioso(s: dict, player, cfg: dict):
     """Anota un sismo que NO llega al umbral de voz.
 
-    Queda en el log y refresca el panel, pero JARVIS no dice nada. Es lo que
+    Queda en el log y refresca el panel, pero VIERNES no dice nada. Es lo que
     evita que hable todo el día en zonas con actividad constante.
     """
     if not player:
@@ -940,7 +940,7 @@ def _registrar_silencioso(s: dict, player, cfg: dict):
 
 
 def _disparar(s: dict, inject_fn, player, jarvis, global_: bool = False):
-    """Avisa de un sismo: sonido, log, despertar a JARVIS y hablar."""
+    """Avisa de un sismo: sonido, log, despertar a VIERNES y hablar."""
     mag = s.get("magnitud") or 0
     _reproducir_tono(mag >= 6.0)
 
@@ -971,7 +971,7 @@ def _disparar(s: dict, inject_fn, player, jarvis, global_: bool = False):
         except Exception:
             pass
 
-    # Despertar a JARVIS si estaba en suspensión, para que pueda hablar.
+    # Despertar a VIERNES si estaba en suspensión, para que pueda hablar.
     if jarvis is not None:
         try:
             if getattr(jarvis, "is_sleeping", False):
@@ -1122,11 +1122,11 @@ def start_runner(inject_fn=None, player=None, jarvis=None) -> None:
         daemon=True,
         name="jarvis-sismos",
     ).start()
-    print("[JARVIS] Monitor de sismos iniciado.")
+    print("[VIERNES] Monitor de sismos iniciado.")
 
 
 # ══════════════════════════════════════════════════════════════════════
-#  Entrada para la herramienta de JARVIS (voz / chat)
+#  Entrada para la herramienta de VIERNES (voz / chat)
 # ══════════════════════════════════════════════════════════════════════
 
 def _describir(s: dict) -> str:
@@ -1170,7 +1170,7 @@ def sismos(parameters: dict = None, player=None) -> str:
             nivel=p.get("level") or p.get("nivel") or "moderado",
             inject_fn=None, player=player, jarvis=None,
         )
-        # El aviso por voz lo da JARVIS con el texto que devuelve esta función,
+        # El aviso por voz lo da VIERNES con el texto que devuelve esta función,
         # así que acá se devuelve la instrucción en vez de inyectarla aparte.
         s = r.get("sismo") or {}
         return (
@@ -1318,7 +1318,7 @@ def probar_alerta(nivel: str = "moderado", inject_fn=None, player=None, jarvis=N
         except Exception:
             pass
 
-    # Voz: se marca claramente como simulación para que JARVIS no alarme.
+    # Voz: se marca claramente como simulación para que VIERNES no alarme.
     if inject_fn:
         try:
             inject_fn(

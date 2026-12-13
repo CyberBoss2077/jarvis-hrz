@@ -268,7 +268,7 @@ def _espera_cierre(exe_stem: str, tope: float = 3.0) -> bool:
     return not _is_running_by_name(exe_stem)
 
 
-# Procesos que no se cierran nunca por nombre: tumbarlos cuelga Windows o a JARVIS.
+# Procesos que no se cierran nunca por nombre: tumbarlos cuelga Windows o a VIERNES.
 _PROTEGIDOS = {
     "system", "registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass",
     "svchost", "dwm", "explorer", "fontdrvhost", "sihost", "ctfmon", "audiodg",
@@ -334,7 +334,8 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
         wins = _enum_windows()
         if not wins:
             return "No visible windows found, sir."
-        titles = [t for _, t in wins if "jarvis" not in t.lower()][:20]
+        propias = ("viernes", "jarvis")   # "jarvis": instalaciones anteriores al rename
+        titles = [t for _, t in wins if not any(n in t.lower() for n in propias)][:20]
         return "Running: " + ", ".join(titles)
 
     if not action:
@@ -424,7 +425,7 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
         if not matches and not _is_running_by_name(exe_stem):
             return f"'{app_name}' is not running, sir."
         if (exe_stem or "").lower().removesuffix(".exe") in _PROTEGIDOS:
-            return f"'{app_name}' es un proceso del sistema o de JARVIS; no lo cierro, sir."
+            return f"'{app_name}' es un proceso del sistema o de VIERNES; no lo cierro, sir."
         ok = _close_app_by_name(exe_stem, force=False)
         if not ok:
             ok = _close_app_by_name(exe_stem, force=True)
@@ -438,7 +439,7 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
         if not matches and not _is_running_by_name(exe_stem):
             return f"'{app_name}' is not running, sir."
         if (exe_stem or "").lower().removesuffix(".exe") in _PROTEGIDOS:
-            return f"'{app_name}' es un proceso del sistema o de JARVIS; no lo cierro, sir."
+            return f"'{app_name}' es un proceso del sistema o de VIERNES; no lo cierro, sir."
         ok = _close_app_by_name(exe_stem, force=True)
         if not ok or not _espera_cierre(exe_stem):
             return f"I couldn't force-close {app_name}, sir."

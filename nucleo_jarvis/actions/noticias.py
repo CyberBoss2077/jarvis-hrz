@@ -167,7 +167,7 @@ def fetch_og_image(google_link: str) -> str:
 
 
 def precargar_imagenes(country_code: str = "", categorias=None, limit: int = 8) -> int:
-    """Precalienta la caché de imágenes al arrancar JARVIS.
+    """Precalienta la caché de imágenes al arrancar VIERNES.
 
     Resolver una imagen cuesta ~1.5s, así que al pedir noticias por voz las
     primeras tardaban en aparecer. Haciendo este trabajo por adelantado y en
@@ -367,9 +367,9 @@ def obtener_noticias(country_code: str, category: str = "general", limit: int = 
 
 
 # ---------------------------------------------------------------------------
-# Acción para JARVIS (voz/chat)
+# Acción para VIERNES (voz/chat)
 # ---------------------------------------------------------------------------
-# El panel del mapa ya usaba obtener_noticias(), pero JARVIS no tenía forma de
+# El panel del mapa ya usaba obtener_noticias(), pero VIERNES no tenía forma de
 # consultarlas al hablar: no existía una herramienta registrada, así que al pedir
 # "noticias" el modelo respondía de memoria. Esto lo conecta usando el PAÍS del
 # usuario, detectado por su ubicación real.
@@ -465,7 +465,7 @@ def noticias_action(parameters: dict, player=None) -> str:
     limit = max(1, min(limit, 8))
 
     try:
-        # El periódico necesita portada + 4 secundarias aunque JARVIS lea menos.
+        # El periódico necesita portada + 4 secundarias aunque VIERNES lea menos.
         items = obtener_noticias(cc, categoria, max(limit, 8))
     except Exception as e:
         return (
@@ -597,7 +597,7 @@ def pagina_noticias(notas: list, metas: dict, lugar: str, categoria: str, edicio
 def publicar_periodico(player, items: list, cc: str, lugar: str, categoria: str) -> bool:
     """Prepara la edición (fotos + entradillas, ~2 s) en segundo plano y la abre COMPLETA.
 
-    La herramienta responde al instante; JARVIS empieza a hablar y el periódico
+    La herramienta responde al instante; VIERNES empieza a hablar y el periódico
     aparece entero en cuanto está listo, siempre con la misma maquetación.
     """
     global _edicion_n

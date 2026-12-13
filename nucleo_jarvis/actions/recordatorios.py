@@ -1,11 +1,11 @@
 """recordatorios.py — Recordatorios y alarmas persistentes.
 
-Se dispara en un momento exacto (fecha + hora) y hace que JARVIS avise al usuario
+Se dispara en un momento exacto (fecha + hora) y hace que VIERNES avise al usuario
 por voz y con un sonido. Se soportan expresiones naturales como 'en 5 minutos',
 'en 2 horas', 'mañana a las 10', 'el lunes a las 9', etc.
 
-- RECORDATORIO (kind=reminder): al sonar, JARVIS solo avisa el mensaje.
-- ALARMA (kind=alarm): al sonar, suena el tono y JARVIS ejecuta una instrucción
+- RECORDATORIO (kind=reminder): al sonar, VIERNES solo avisa el mensaje.
+- ALARMA (kind=alarm): al sonar, suena el tono y VIERNES ejecuta una instrucción
   (decir la hora, noticias, abrir apps, YouTube...) guardada en 'action_prompt'.
 
 El almacenamiento está SEPARADO por tipo, dentro de la carpeta `datos/`:
@@ -430,8 +430,8 @@ def crear_recordatorio(message: str, when: str = "", time_param: str = "",
                        trigger_at_iso: str = "") -> dict | None:
     """Crea y persiste un recordatorio/alarma. Devuelve el objeto o None si la fecha es inválida.
 
-    - reminder: al sonar, JARVIS anuncia `message`.
-    - alarm: al sonar, suena el tono y JARVIS ejecuta `action_prompt` con sus
+    - reminder: al sonar, VIERNES anuncia `message`.
+    - alarm: al sonar, suena el tono y VIERNES ejecuta `action_prompt` con sus
       herramientas (decir la hora, noticias, abrir apps, YouTube, etc.).
 
     recurrence: none | daily | weekly | weekdays. Si es 'weekdays', `weekdays` es
@@ -711,7 +711,7 @@ _TODOS = frozenset({"todo", "todos", "todas"})
 _ORDINALES = {"primero": 1, "primer": 1, "primera": 1, "segundo": 2, "segunda": 2, "tercero": 3, "tercer": 3,
               "tercera": 3, "cuarta": 4, "quinto": 5, "quinta": 5, "ultimo": -1, "ultima": -1}
 _AMPM = re.compile(r"(?:de|en|por) la (?:manana|tarde|noche|madrugada)|mediodia|medio dia|\b[ap]\.?\s?m\b")
-# Franjas del día («los de la noche», «los de esta tarde»), con los mismos cortes que el saludo de JARVIS.
+# Franjas del día («los de la noche», «los de esta tarde»), con los mismos cortes que el saludo de VIERNES.
 _FRANJAS = (
     (re.compile(r"(?:de|en|por) la madrugada"), frozenset(range(0, 5))),
     (re.compile(r"(?:de|en|por) la manana"), frozenset(range(5, 12))),
@@ -760,7 +760,7 @@ def _puntaje(busca: list, r: dict) -> float:
 
 
 def _posicion(valor: str):
-    """«2», «el 2», «el segundo», «la última» → número en la lista que lee JARVIS (-1 = la última)."""
+    """«2», «el 2», «el segundo», «la última» → número en la lista que lee VIERNES (-1 = la última)."""
     m = re.fullmatch(r"(?:el |la )?(?:numero |num )?(\d{1,2}|[a-z]+)(?: (?:recordatorio|alarma))?", _norm(valor))
     if not m:
         return None
@@ -849,7 +849,7 @@ def _en_bloque(t: str) -> bool:
 
 
 def _pendientes_voz() -> list:
-    """Lo que JARVIS lee al listar, en el mismo orden: el número que diga el usuario («borra el 2») sale de aquí."""
+    """Lo que VIERNES lee al listar, en el mismo orden: el número que diga el usuario («borra el 2») sale de aquí."""
     return _ordenar(listar_pendientes() + [
         a for a in listar_pendientes_por_tipo("alarm")
         if a.get("enabled") is not False and not a.get("fired")
@@ -1176,9 +1176,9 @@ def _reproducir_tono(alarma: bool = False):
 def _disparar(item: dict, inject_fn, player, jarvis=None):
     """Dispara un recordatorio o alarma que venció.
 
-    Suena SIEMPRE (aunque JARVIS esté inactivo/dormido/silenciado) y despierta a
-    JARVIS para que hable. Para RECORDATORIOS, JARVIS anuncia el mensaje. Para
-    ALARMAS, JARVIS ejecuta la instrucción que el usuario dejó (decir la hora,
+    Suena SIEMPRE (aunque VIERNES esté inactivo/dormido/silenciado) y despierta a
+    VIERNES para que hable. Para RECORDATORIOS, VIERNES anuncia el mensaje. Para
+    ALARMAS, VIERNES ejecuta la instrucción que el usuario dejó (decir la hora,
     noticias, abrir apps, reproducir YouTube, etc.) usando sus herramientas.
     """
     msg = item.get("message", "")
@@ -1197,7 +1197,7 @@ def _disparar(item: dict, inject_fn, player, jarvis=None):
         except Exception:
             pass
 
-    # 3) Despertar a JARVIS si está en suspensión, para que pueda hablar/actuar.
+    # 3) Despertar a VIERNES si está en suspensión, para que pueda hablar/actuar.
     if jarvis is not None:
         try:
             if getattr(jarvis, "is_sleeping", False):
@@ -1236,9 +1236,9 @@ def _disparar(item: dict, inject_fn, player, jarvis=None):
                     f"reproducir YouTube, etc.): '{action_prompt}'."
                 )
             elif item.get("_tarde"):
-                # JARVIS estaba cerrado a esa hora: se avisa igual, diciendo que llega tarde.
+                # VIERNES estaba cerrado a esa hora: se avisa igual, diciendo que llega tarde.
                 inject_fn(
-                    "[RECORDATORIO PROGRAMADO, CON RETRASO] JARVIS estaba cerrado cuando tocaba avisar "
+                    "[RECORDATORIO PROGRAMADO, CON RETRASO] VIERNES estaba cerrado cuando tocaba avisar "
                     f"(era para {item['_tarde']}). Avísale al usuario de forma breve y natural, "
                     f"mencionando que llega tarde, sobre lo siguiente: '{msg}'."
                 )
@@ -1284,7 +1284,7 @@ _ALARMA_TOLERANCIA_S = 20 * 60
 
 
 def _log_rec(player, texto: str) -> None:
-    """Al registro de JARVIS (datos/registro.log), no solo a la consola: así se puede auditar si sonó."""
+    """Al registro de VIERNES (datos/registro.log), no solo a la consola: así se puede auditar si sonó."""
     try:
         if player is not None and hasattr(player, "write_log"):
             player.write_log(texto)
@@ -1302,7 +1302,7 @@ def _loop_runner(inject_fn, speaking_fn, player, jarvis):
       al final guardaba la lista VIEJA, pisando lo que el usuario hubiera
       creado/borrado mientras tanto. Ahora el estado se actualiza y se guarda
       bajo el lock ANTES de disparar, y el disparo ocurre fuera del lock.
-    - Recurrentes atrasados: una alarma diaria con 5 días sin abrir JARVIS
+    - Recurrentes atrasados: una alarma diaria con 5 días sin abrir VIERNES
       sonaba 5 veces seguidas (avanzaba un día por vuelta). Ahora suena una vez
       y se reprograma directamente a su próxima ocurrencia FUTURA.
     Guardar antes de disparar también evita que suene dos veces si la app se
@@ -1325,7 +1325,7 @@ def _loop_runner(inject_fn, speaking_fn, player, jarvis):
                     if dt > ahora:
                         continue
                     atraso = (ahora - dt).total_seconds()
-                    # Una ALARMA es para una hora concreta: si JARVIS estaba cerrado y ya
+                    # Una ALARMA es para una hora concreta: si VIERNES estaba cerrado y ya
                     # pasaron más de 20 min, sonar ahora no sirve de nada (despertaba horas
                     # tarde). Se da por perdida. Un RECORDATORIO sí se avisa, diciendo que llega tarde.
                     perdida = item.get("kind") == "alarm" and atraso > _ALARMA_TOLERANCIA_S
@@ -1336,7 +1336,7 @@ def _loop_runner(inject_fn, speaking_fn, player, jarvis):
                         vencidos.append(aviso)
                     else:
                         _log_rec(player, f"[Recordatorios] Alarma «{item.get('message')}» de "
-                                         f"{_etiqueta_cuando(dt)} no sonó (JARVIS estaba cerrado).")
+                                         f"{_etiqueta_cuando(dt)} no sonó (VIERNES estaba cerrado).")
                     cambiados = True
                     proximo = None
                     if item.get("recurrence", "none") in ("daily", "weekly", "weekdays"):
@@ -1381,4 +1381,4 @@ def start_runner(inject_fn=None, speaking_fn=None, player=None, jarvis=None) -> 
         args=(inject_fn, speaking_fn, player, jarvis),
         daemon=True,
     ).start()
-    print("[JARVIS] Runner de recordatorios iniciado.")
+    print("[VIERNES] Runner de recordatorios iniciado.")

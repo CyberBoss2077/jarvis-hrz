@@ -1,4 +1,4 @@
-"""gmail_control.py — Control completo de correo electrónico y Gmail para JARVIS.
+"""gmail_control.py — Control completo de correo electrónico y Gmail para VIERNES.
 
 Soporta:
   1. Contraseña de Aplicación de Google (IMAP/SMTP nativo) — RECOMENDADO:
@@ -585,7 +585,7 @@ def _search_imap(cfg: dict[str, Any] | list[dict[str, Any]], params: dict[str, A
 # ── Libreta de contactos de correo (se aprende sola) ─────────────────────────
 # [AUDITORÍA] Muchos contactos no tienen NOMBRE en el correo (solo la dirección,
 # p. ej. «hrz…andres…@gmail.com»), así que "Jorge Andrés" no se puede encontrar en
-# el historial por más que se busque. La primera vez JARVIS propone candidatos y
+# el historial por más que se busque. La primera vez VIERNES propone candidatos y
 # pregunta; cuando el usuario confirma y se envía, se guarda nombre -> dirección y
 # desde entonces "envíale a Jorge Andrés" funciona directo.
 _PENDIENTES_NOMBRE: dict[str, list[str]] = {}   # nombre pedido -> direcciones propuestas
@@ -964,7 +964,7 @@ def _modificar(cfg: dict[str, str], params: dict[str, Any], accion: str) -> str:
 # ── Punto de entrada principal ──────────────────────────────────────────────
 
 def gmail_control(parameters: dict[str, Any], player: Any = None) -> str:
-    """Punto de entrada principal para el control de correo en JARVIS."""
+    """Punto de entrada principal para el control de correo en VIERNES."""
     action = str(parameters.get("action") or "inbox").lower().strip()
     from actions.cuentas_google import elegir, etiqueta
     cuentas = _cuentas()
@@ -1075,11 +1075,11 @@ def gmail_control(parameters: dict[str, Any], player: Any = None) -> str:
 
     # 3. Guía amigable de 1 minuto si no está configurado
     return (
-        "No tienes configurado tu correo en JARVIS.\n\n"
+        "No tienes configurado tu correo en VIERNES.\n\n"
         "Configurarlo toma solo 1 minuto (sin Google Cloud Console):\n"
         "1. Activa la verificación en dos pasos en tu cuenta de Google si aún no la tienes.\n"
         "2. Entra a: https://myaccount.google.com/apppasswords\n"
-        "3. Escribe 'JARVIS' como nombre de app y genera una Contraseña de Aplicación (16 letras).\n"
+        "3. Escribe 'VIERNES' como nombre de app y genera una Contraseña de Aplicación (16 letras).\n"
         "4. Coloca en config/api_keys.json:\n"
         "   \"gmail_user\": \"tu_correo@gmail.com\",\n"
         "   \"gmail_app_password\": \"las 16 letras generadas\"\n\n"

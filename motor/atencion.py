@@ -1,4 +1,4 @@
-"""motor/atencion.py — reposo y palabra de despertar («Jarvis», como una Alexa): conecta el gestor de atención de V3 al motor V4.
+"""motor/atencion.py — reposo y palabra de despertar («Viernes», como una Alexa): conecta el gestor de atención de V3 al motor V4.
 
 Problema que resuelve: sin esto el micrófono estaría abierto hacia la nube todo el tiempo, que además de gastar red y cuota deja
 al asistente «escuchando» conversaciones ajenas. El gestor de V3 (`nucleo_jarvis/core/attention.py`, ya probado con micrófonos

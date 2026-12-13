@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="cerebro.css">
   <link rel="stylesheet" href="whatsapp.css">
   <link rel="stylesheet" href="telefono.css">
-  <!-- Periódico de JARVIS (noticias): cabecera gótica, titulares condensados y texto de prensa.
+  <!-- Periódico de VIERNES (noticias): cabecera gótica, titulares condensados y texto de prensa.
        Sin red, cae a Old English Text MT / Arial Narrow / Georgia, que trae Windows. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Oswald:wght@600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
   <link rel="stylesheet" href="periodico.css">
@@ -115,7 +115,7 @@
       transition: color 0.3s ease, text-shadow 0.3s ease;
     }
 
-    /* Escribiendo: rojo y palpitante. JARVIS tiene tomado el teclado del
+    /* Escribiendo: rojo y palpitante. VIERNES tiene tomado el teclado del
        usuario, así que conviene que se vea a distancia. */
     body.modo-escribiendo .jhrz-estado {
       color: #ff4646;
@@ -129,8 +129,8 @@
     }
 
     /* Procesando: amarillo y palpitante. Es la señal de que la pregunta llegó y
-       JARVIS está trabajando; sin ella, una respuesta que tarda se ve igual que
-       JARVIS quieto y parece que se colgó. Late más rápido que "escribiendo"
+       VIERNES está trabajando; sin ella, una respuesta que tarda se ve igual que
+       VIERNES quieto y parece que se colgó. Late más rápido que "escribiendo"
        para que los dos no se confundan de un vistazo. */
     body.modo-pensando .jhrz-estado {
       color: #ffc400;
@@ -145,7 +145,7 @@
 
     /* Arranque: BLANCO, con latido lento y ancho. El blanco no compite con
        ningún tema de la esfera y se lee limpio sobre cualquier color de fondo;
-       lo que marca que JARVIS todavía no oye es el latido, no el tono. */
+       lo que marca que VIERNES todavía no oye es el latido, no el tono. */
     body.modo-arranque .jhrz-estado {
       color: #ffffff;
       letter-spacing: 3px;
@@ -172,7 +172,7 @@
     }
 
     /* En espera de la palabra clave: el rótulo se retira a un segundo plano.
-       JARVIS está ahí pero nada sale del equipo, y así se lee de un vistazo. */
+       VIERNES está ahí pero nada sale del equipo, y así se lee de un vistazo. */
     body.modo-atento .jhrz-estado {
       font-size: 11px !important;
       letter-spacing: 3px;
@@ -474,7 +474,7 @@
         </button>
       </div>
 
-      <!-- CEREBRO: lo que JARVIS sabe de ti, por categorías (antes: historial de chats). -->
+      <!-- CEREBRO: lo que VIERNES sabe de ti, por categorías (antes: historial de chats). -->
       <div class="sidebar-contenido" id="sidebarContenidoCerebro">
         <div class="cb-cabecera">
           <div class="cb-cab-fila">
@@ -515,7 +515,7 @@
           </button>
 
           <div class="logo">
-            <img src="img/logo-IA.png" alt="JARVIS" class="logo-icono-img">
+            <img src="img/logo-IA.png" alt="VIERNES" class="logo-icono-img">
             <div class="logo-texto">
               <span class="logo-nombre">JARVIS-HRZ</span>
               <span class="logo-sub">Asistente IA</span>
@@ -666,7 +666,7 @@
         <div class="upd-halo" aria-hidden="true"></div>
         <img src="img/logo-IA.png" alt="" class="upd-logo" />
         <span class="upd-insignia">Actualización disponible</span>
-        <h2 id="updTitulo">JARVIS <span id="updModalNueva">—</span></h2>
+        <h2 id="updTitulo">VIERNES <span id="updModalNueva">—</span></h2>
         <p id="updDesc">Hay una versión nueva lista para instalar.</p>
       </div>
       <div class="upd-cuerpo">
@@ -691,7 +691,7 @@
     </div>
   </div>
 
-  <!-- Confirmación de restablecer JARVIS. Es propia y no el confirm genérico
+  <!-- Confirmación de restablecer VIERNES. Es propia y no el confirm genérico
        porque hay que listar todo lo que se va a borrar, y ese recorta a 4 líneas. -->
   <div id="resetOverlay" class="overlay hidden">
     <div class="panel panel-reset">
@@ -701,7 +701,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </span>
           <div class="cab-textos">
-            <h2>¿Restablecer JARVIS?</h2>
+            <h2>¿Restablecer VIERNES?</h2>
             <p>Va a quedar como recién instalado</p>
           </div>
         </div>
@@ -744,7 +744,7 @@
           </span>
           <div class="cab-textos">
             <h2>Configuración</h2>
-            <p>Voz, cuenta, integraciones y comportamiento de JARVIS</p>
+            <p>Voz, cuenta, integraciones y comportamiento de VIERNES</p>
           </div>
         </div>
         <div class="panel-acciones">
@@ -772,7 +772,7 @@
           </div>
 
           <div class="cfg-menu-lista" role="tablist" aria-orientation="vertical">
-            <div class="cfg-menu-titulo" role="presentation">JARVIS</div>
+            <div class="cfg-menu-titulo" role="presentation">VIERNES</div>
             <button type="button" class="cfg-menu-item activo" data-seccion="ia" role="tab" aria-selected="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
               <span>Modelo de IA</span>
@@ -815,14 +815,14 @@
         <section class="cfg-seccion" data-seccion="ia">
           <div class="cfg-seccion-head">
             <h3 class="cfg-seccion-titulo">Modelo de IA</h3>
-            <p class="cfg-seccion-desc">El cerebro de JARVIS: qué proveedor usa y con qué claves se conecta.</p>
+            <p class="cfg-seccion-desc">El cerebro de VIERNES: qué proveedor usa y con qué claves se conecta.</p>
           </div>
           <section class="cfg-card">
             <div class="cfg-card-head">
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
               <div class="cfg-card-titulos">
                 <h3>Proveedores activos</h3>
-                <p>Abrí cada uno para agregar, ordenar o quitar claves. Si una se agota, JARVIS pasa sola a la siguiente.</p>
+                <p>Abrí cada uno para agregar, ordenar o quitar claves. Si una se agota, VIERNES pasa sola a la siguiente.</p>
               </div>
             </div>
             <div class="cfg-card-body">
@@ -868,20 +868,20 @@
         <section class="cfg-seccion" data-seccion="voz" hidden>
           <div class="cfg-seccion-head">
             <h3 class="cfg-seccion-titulo">Voz e idioma</h3>
-            <p class="cfg-seccion-desc">Con qué voz te habla JARVIS, en qué idioma y cómo suenan los avisos.</p>
+            <p class="cfg-seccion-desc">Con qué voz te habla VIERNES, en qué idioma y cómo suenan los avisos.</p>
           </div>
           <div class="config-grid">
           <section class="cfg-card">
             <div class="cfg-card-head">
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg></span>
               <div class="cfg-card-titulos">
-                <h3>Voz de JARVIS</h3>
+                <h3>Voz de VIERNES</h3>
                 <p>La voz con la que te responde.</p>
               </div>
             </div>
             <div class="cfg-card-body">
               <div class="grupo-config">
-                <label for="cfgVoice">Voz de JARVIS</label>
+                <label for="cfgVoice">Voz de VIERNES</label>
                 <!-- Las 30 voces prediseñadas de Gemini (ai.google.dev/gemini-api/docs/speech-generation).
                      Género según la tabla oficial de Google (docs.cloud.google.com/text-to-speech/docs/chirp3-hd). -->
                 <select id="cfgVoice">
@@ -890,7 +890,7 @@
                     <option value="Algenib">Algenib · hombre · rasposa, grave</option>
                     <option value="Algieba">Algieba · hombre · fluida</option>
                     <option value="Alnilam">Alnilam · hombre · firme</option>
-                    <option value="Charon">Charon · hombre · informativa (voz original de JARVIS)</option>
+                    <option value="Charon">Charon · hombre · informativa (voz original de VIERNES)</option>
                     <option value="Enceladus">Enceladus · hombre · susurrada</option>
                     <option value="Fenrir">Fenrir · hombre · enérgica</option>
                     <option value="Iapetus">Iapetus · hombre · clara</option>
@@ -924,14 +924,14 @@
               <div class="cfg-fila">
                 <div class="cfg-fila-top">
                   <label for="cfgTtsEnabled">Lectura de voz</label>
-                  <label class="rec-switch" title="Activar o desactivar que JARVIS responda con voz">
+                  <label class="rec-switch" title="Activar o desactivar que VIERNES responda con voz">
                     <!-- Activa de fábrica: la carga de ajustes solo la apaga si
                          el usuario la desactivó a propósito. -->
                     <input type="checkbox" id="cfgTtsEnabled" checked />
                     <span class="rec-switch-slider"></span>
                   </label>
                 </div>
-                <small>Si está apagado, JARVIS responde solo por texto en el chat.</small>
+                <small>Si está apagado, VIERNES responde solo por texto en el chat.</small>
               </div>
             </div>
           </section>
@@ -951,7 +951,7 @@
                   <option value="es-ES">español</option>
                 </select>
                 <small id="cfgIdiomaNota">
-                  Se aplica al instante: JARVIS reinicia su sesión de voz para
+                  Se aplica al instante: VIERNES reinicia su sesión de voz para
                   empezar a hablar en el idioma elegido.
                 </small>
               </div>
@@ -980,7 +980,7 @@
         <section class="cfg-seccion" data-seccion="escucha" hidden>
           <div class="cfg-seccion-head">
             <h3 class="cfg-seccion-titulo">Micrófono y escucha</h3>
-            <p class="cfg-seccion-desc">Qué dispositivos usa JARVIS y cuándo te escucha.</p>
+            <p class="cfg-seccion-desc">Qué dispositivos usa VIERNES y cuándo te escucha.</p>
           </div>
           <div class="config-grid">
           <section class="cfg-card">
@@ -1018,13 +1018,13 @@
               <div class="cfg-fila">
                 <div class="cfg-fila-top">
                   <label for="cfgEscuchaContinua">Escucha continua</label>
-                  <label class="rec-switch" title="JARVIS espera a que digas su nombre, sin pulsar nada">
+                  <label class="rec-switch" title="VIERNES espera a que digas su nombre, sin pulsar nada">
                     <input type="checkbox" id="cfgEscuchaContinua" />
                     <span class="rec-switch-slider"></span>
                   </label>
                 </div>
                 <small>
-                  Decí «JARVIS» y te escucha. El nombre se reconoce en tu propio equipo:
+                  Decí «VIERNES» y te escucha. El nombre se reconoce en tu propio equipo:
                   hasta que no te dirijas a él, no sale audio de la máquina.
                 </small>
               </div>
@@ -1130,7 +1130,7 @@
         <section class="cfg-seccion" data-seccion="apariencia" hidden>
           <div class="cfg-seccion-head">
             <h3 class="cfg-seccion-titulo">Apariencia</h3>
-            <p class="cfg-seccion-desc">Cómo se ve JARVIS: el color de la esfera y la interfaz minimizada.</p>
+            <p class="cfg-seccion-desc">Cómo se ve VIERNES: el color de la esfera y la interfaz minimizada.</p>
           </div>
           <div class="config-grid">
           <section class="cfg-card">
@@ -1146,12 +1146,12 @@
                 <span class="tema-preview-orbe" id="temaPreviewOrbe"></span>
                 <div class="tema-preview-textos">
                   <span class="tema-preview-nombre" id="temaPreviewNombre">Cian</span>
-                  <span class="tema-preview-desc" id="temaPreviewDesc">El clásico de JARVIS</span>
+                  <span class="tema-preview-desc" id="temaPreviewDesc">El clásico de VIERNES</span>
                 </div>
               </div>
 
               <div class="temas-paleta" id="temasPaleta" role="radiogroup"
-                   aria-label="Color de la esfera de JARVIS"></div>
+                   aria-label="Color de la esfera de VIERNES"></div>
 
               <small>
                 Los estados con significado propio no cambian: <b>naranja</b> cuando
@@ -1164,7 +1164,7 @@
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="12" width="7" height="7" rx="1.5"/></svg></span>
               <div class="cfg-card-titulos">
                 <h3>Interfaz minimizada</h3>
-                <p>El diseño del widget flotante cuando JARVIS queda en segundo plano.</p>
+                <p>El diseño del widget flotante cuando VIERNES queda en segundo plano.</p>
               </div>
             </div>
             <div class="cfg-card-body">
@@ -1198,14 +1198,14 @@
         <section class="cfg-seccion" data-seccion="trato" hidden>
           <div class="cfg-seccion-head">
             <h3 class="cfg-seccion-titulo">Personalidad y trato</h3>
-            <p class="cfg-seccion-desc">Cómo se dirige JARVIS a vos.</p>
+            <p class="cfg-seccion-desc">Cómo se dirige VIERNES a vos.</p>
           </div>
           <div class="config-grid">
           <section class="cfg-card">
             <div class="cfg-card-head">
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
               <div class="cfg-card-titulos">
-                <h3>Cómo te llama JARVIS</h3>
+                <h3>Cómo te llama VIERNES</h3>
                 <p>El tratamiento que usa al hablarte.</p>
               </div>
             </div>
@@ -1223,7 +1223,7 @@
                   </button>
                 </div>
                 <small id="cfgHonorificoNota">
-                  JARVIS alterna entre las que agregues para no repetir siempre la misma.
+                  VIERNES alterna entre las que agregues para no repetir siempre la misma.
                   Podés poner hasta 6.
                 </small>
               </div>
@@ -1243,7 +1243,7 @@
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></span>
               <div class="cfg-card-titulos">
                 <h3>Atajos de teclado</h3>
-                <p>Controlá JARVIS sin abrir la ventana.</p>
+                <p>Controlá VIERNES sin abrir la ventana.</p>
               </div>
             </div>
             <div class="cfg-card-body">
@@ -1255,7 +1255,7 @@
                     <span class="rec-switch-slider"></span>
                   </label>
                 </div>
-                <small>Funcionan aunque JARVIS esté en segundo plano.</small>
+                <small>Funcionan aunque VIERNES esté en segundo plano.</small>
               </div>
               <div class="cfg-divisor"></div>
               <div id="cfgHotkeysCampos">
@@ -1264,7 +1264,7 @@
                   <select id="cfgHotkeyMic"></select>
                 </div>
                 <div class="grupo-config" style="margin-bottom:0;">
-                  <label for="cfgHotkeyInterrupt">Interrumpir a JARVIS</label>
+                  <label for="cfgHotkeyInterrupt">Interrumpir a VIERNES</label>
                   <select id="cfgHotkeyInterrupt"></select>
                 </div>
               </div>
@@ -1276,20 +1276,20 @@
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 15h6"/></svg></span>
               <div class="cfg-card-titulos">
                 <h3>Segundo plano</h3>
-                <p>Mantené JARVIS activo como widget flotante.</p>
+                <p>Mantené VIERNES activo como widget flotante.</p>
               </div>
             </div>
             <div class="cfg-card-body">
               <div class="cfg-fila">
                 <div class="cfg-fila-top">
                   <label for="cfgBackgroundMode">Modo segundo plano</label>
-                  <label class="rec-switch" title="Al cerrar o minimizar, JARVIS queda como widget flotante">
+                  <label class="rec-switch" title="Al cerrar o minimizar, VIERNES queda como widget flotante">
                     <input type="checkbox" id="cfgBackgroundMode" />
                     <span class="rec-switch-slider"></span>
                   </label>
                 </div>
                 <small>
-                  Al cerrar o minimizar la ventana, JARVIS no se cierra: queda como
+                  Al cerrar o minimizar la ventana, VIERNES no se cierra: queda como
                   un widget flotante sobre las demás aplicaciones. Puedes arrastrarlo
                   donde quieras.
                 </small>
@@ -1354,13 +1354,13 @@
             </div>
           </div>
 
-          <!-- Actualizaciones: una fila compacta. JARVIS además revisa solo al iniciar. -->
+          <!-- Actualizaciones: una fila compacta. VIERNES además revisa solo al iniciar. -->
           <div class="cfg-upd-fila" id="updFila">
             <span class="cfg-upd-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
             </span>
             <div class="cfg-upd-texto">
-              <span class="cfg-upd-etq">Versión de JARVIS</span>
+              <span class="cfg-upd-etq">Versión de VIERNES</span>
               <div class="cfg-upd-vers">
                 <span class="cfg-upd-chip" id="updInstalada">—</span>
                 <span class="cfg-upd-flecha" id="updFlecha" hidden aria-hidden="true">
@@ -1388,7 +1388,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             </span>
             <div class="cfg-card-titulos">
-              <h3>Restablecer JARVIS</h3>
+              <h3>Restablecer VIERNES</h3>
               <p>Dejarlo como recién instalado, sin ningún dato.</p>
             </div>
           </div>
@@ -1397,7 +1397,7 @@
               <p class="cfg-texto-info">
                 Borra <b>todas</b> las API keys, el bot de Telegram, el token de GitHub,
                 las credenciales de Google, tu ubicación, los dispositivos de audio y los
-                atajos de teclado. JARVIS queda igual que la primera vez que lo abriste.
+                atajos de teclado. VIERNES queda igual que la primera vez que lo abriste.
               </p>
               <div class="cfg-aviso-peligro">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -1410,18 +1410,18 @@
               <div class="cfg-fila">
                 <div class="cfg-fila-top">
                   <label for="cfgResetConvs">Borrar también la memoria y las cuentas vinculadas</label>
-                  <label class="rec-switch" title="Eliminar además lo que JARVIS recuerda de vos, WhatsApp, los teléfonos conectados y Tailscale">
+                  <label class="rec-switch" title="Eliminar además lo que VIERNES recuerda de vos, WhatsApp, los teléfonos conectados y Tailscale">
                     <input type="checkbox" id="cfgResetConvs" />
                     <span class="rec-switch-slider"></span>
                   </label>
                 </div>
-                <small>Borra la memoria de JARVIS (recuerdos y conversaciones), cierra la sesión de WhatsApp y
+                <small>Borra la memoria de VIERNES (recuerdos y conversaciones), cierra la sesión de WhatsApp y
                   desconecta los teléfonos y la cuenta de Tailscale. Si lo dejás apagado, todo eso se conserva.</small>
               </div>
 
               <button type="button" id="btnResetJarvis" class="btn-peligro btn-reset-jarvis">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                Restablecer JARVIS
+                Restablecer VIERNES
               </button>
             </div>
           </div>
@@ -1461,7 +1461,7 @@
         <div class="api-keys-info">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>
-            Podés agregar varias keys. JARVIS usa la primera activa y, si se agota
+            Podés agregar varias keys. VIERNES usa la primera activa y, si se agota
             o falla, pasa sola a la siguiente.
             <a id="apiKeysEnlace" href="#" class="api-keys-enlace" target="_blank" rel="noopener">Obtener una key</a>
           </div>
@@ -1485,7 +1485,7 @@
           <div id="apiKeysVacio" class="api-keys-vacio hidden">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
             <span>Todavía no hay keys</span>
-            <small>Agregá la primera para que JARVIS pueda conectarse.</small>
+            <small>Agregá la primera para que VIERNES pueda conectarse.</small>
           </div>
         </div>
       </div>
@@ -1508,7 +1508,7 @@
           </span>
           <div class="cab-textos">
             <h2>Tareas</h2>
-            <p>Pendientes que JARVIS te ayuda a recordar</p>
+            <p>Pendientes que VIERNES te ayuda a recordar</p>
           </div>
         </div>
         <div class="panel-acciones">
@@ -1575,13 +1575,13 @@
     </div>
   </div>
 
-  <!-- Teléfono: JARVIS en el teléfono (motor/telefono.py, docs/telefono.md) -->
+  <!-- Teléfono: VIERNES en el teléfono (motor/telefono.py, docs/telefono.md) -->
   <div id="telefonoOverlay" class="overlay hidden">
     <div class="panel panel-telefono" role="dialog" aria-label="Conectar el teléfono">
       <div class="tel-cab">
         <div class="tel-marca">
           <span class="tel-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-          <div><h2>JARVIS en tu teléfono</h2><span id="telSub">Háblale o escríbele desde cualquier parte</span></div>
+          <div><h2>VIERNES en tu teléfono</h2><span id="telSub">Háblale o escríbele desde cualquier parte</span></div>
         </div>
         <button type="button" class="tel-cerrar" data-close="telefonoOverlay" aria-label="Cerrar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -1602,13 +1602,13 @@
           <h3>Cómo se usa</h3>
           <ol class="tel-pasos">
             <li>Escanea el código con la cámara del teléfono y abre el enlace.</li>
-            <li>La app te ofrecerá <b>Instalar JARVIS</b> (en iPhone: Compartir → <b>Añadir a inicio</b>). Queda con su icono y funciona desde cualquier red.</li>
+            <li>La app te ofrecerá <b>Instalar VIERNES</b> (en iPhone: Compartir → <b>Añadir a inicio</b>). Queda con su icono y funciona desde cualquier red.</li>
             <li>En <b>Voz</b>, toca el núcleo y háblale como al PC. Por ejemplo: «léeme mis WhatsApp», «abre Spotify».</li>
           </ol>
           <label class="tel-opcion"><input type="checkbox" id="telSilenciar" /> <span><b>Silenciar el PC</b> mientras uso el teléfono</span></label>
           <h3>Dispositivos conectados</h3>
           <div id="telDisp" class="tel-disp"></div>
-          <p class="tel-aviso">Un teléfono conectado puede pedirle a JARVIS lo mismo que tú. Quita los que ya no uses.</p>
+          <p class="tel-aviso">Un teléfono conectado puede pedirle a VIERNES lo mismo que tú. Quita los que ya no uses.</p>
         </div>
       </div>
     </div>
@@ -1628,7 +1628,7 @@
         <div class="wa-cab-acciones">
           <span id="waMsg" class="wa-msg" role="status" aria-live="polite"></span>
           <div class="wa-seg" id="waAvisos" role="radiogroup" aria-label="Avisos por voz de mensajes nuevos"
-               title="De quién te avisa JARVIS por voz cuando llega un mensaje">
+               title="De quién te avisa VIERNES por voz cuando llega un mensaje">
             <span class="wa-seg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
             <button type="button" role="radio" data-v="todos" aria-checked="false">Todos</button>
             <button type="button" role="radio" data-v="seleccionados" aria-checked="false">Elegidos</button>
@@ -1658,9 +1658,9 @@
         </div>
         <div class="wa-aj-cuerpo" id="waAjustesLista">
           <p class="wa-aj-grupo">Envío por voz</p>
-          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Confirmar mensajes</b><small>JARVIS te lee el mensaje y espera tu «sí» antes de enviarlo.</small></span>
+          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Confirmar mensajes</b><small>VIERNES te lee el mensaje y espera tu «sí» antes de enviarlo.</small></span>
             <input type="checkbox" role="switch" data-k="confirmar_envio" /></label>
-          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Confirmar notas de voz</b><small>Igual, para los audios con la voz de JARVIS.</small></span>
+          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Confirmar notas de voz</b><small>Igual, para los audios con la voz de VIERNES.</small></span>
             <input type="checkbox" role="switch" data-k="confirmar_audio" /></label>
           <p class="wa-aj-grupo">Avisos de mensajes nuevos</p>
           <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Leer el contenido</b><small>Apagado: solo dice quién te escribió, no qué dice.</small></span>
@@ -1669,14 +1669,14 @@
             <input type="checkbox" role="switch" data-k="anunciar_grupos" /></label>
           <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Tono de aviso</b><small>Dos notas cortas al llegar un mensaje.</small></span>
             <input type="checkbox" role="switch" data-k="tono_aviso" /></label>
-          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Avisar en reposo</b><small>El aviso despierta a JARVIS aunque esté en reposo.</small></span>
+          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Avisar en reposo</b><small>El aviso despierta a VIERNES aunque esté en reposo.</small></span>
             <input type="checkbox" role="switch" data-k="avisar_en_reposo" /></label>
           <p class="wa-aj-grupo">Privacidad y conexión</p>
           <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Marcar como leído al abrir</b><small>Abrir un chat en este panel lo marca como leído.</small></span>
             <input type="checkbox" role="switch" data-k="marcar_leido_al_abrir" /></label>
           <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Marcar estados como vistos</b><small>Tus contactos te verán en «Vistas».</small></span>
             <input type="checkbox" role="switch" data-k="marcar_estados_vistos" /></label>
-          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Conectar al arrancar</b><small>Si ya está vinculado, WhatsApp se conecta solo al abrir JARVIS.</small></span>
+          <label class="wa-aj-fila"><span class="wa-aj-txt"><b>Conectar al arrancar</b><small>Si ya está vinculado, WhatsApp se conecta solo al abrir VIERNES.</small></span>
             <input type="checkbox" role="switch" data-k="autoconectar" /></label>
         </div>
       </div>
@@ -1684,8 +1684,8 @@
       <div class="wa-cuerpo">
         <!-- Apagado: explicar y conectar -->
         <section id="waInicio" class="wa-centro" hidden>
-          <h3>Conecta tu WhatsApp a JARVIS</h3>
-          <p>JARVIS abre WhatsApp Web en segundo plano. Escaneas un código QR con tu teléfono y desde ahí te avisa de los mensajes, te los lee y envía lo que le pidas.</p>
+          <h3>Conecta tu WhatsApp a VIERNES</h3>
+          <p>VIERNES abre WhatsApp Web en segundo plano. Escaneas un código QR con tu teléfono y desde ahí te avisa de los mensajes, te los lee y envía lo que le pidas.</p>
           <button type="button" class="wa-btn" id="waConectar">Conectar WhatsApp</button>
           <p class="wa-nota">La sesión se guarda solo en este equipo (datos/whatsapp).</p>
         </section>
@@ -1741,7 +1741,7 @@
               <button type="button" class="wa-filtro activo" data-f="todos" role="tab">Todos</button>
               <button type="button" class="wa-filtro" data-f="noleidos" role="tab">No leídos</button>
               <button type="button" class="wa-filtro" data-f="grupos" role="tab">Grupos</button>
-              <button type="button" class="wa-filtro" data-f="elegidos" role="tab" title="Chats de los que JARVIS te avisa">
+              <button type="button" class="wa-filtro" data-f="elegidos" role="tab" title="Chats de los que VIERNES te avisa">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Avisos</button>
             </div>
             <div class="wa-arch-cab" id="waArchCab" hidden>
@@ -1761,7 +1761,7 @@
               <div class="wa-reactor" aria-hidden="true"></div>
               <p>Canal seguro listo</p>
               <span>Elige un chat para ver la conversación.</span>
-              <span class="wa-nota">Pulsa «Avisarme» en un chat para que JARVIS te avise de sus mensajes.</span>
+              <span class="wa-nota">Pulsa «Avisarme» en un chat para que VIERNES te avise de sus mensajes.</span>
             </div>
             <header class="wa-conv-cab" id="waConvCab" hidden>
               <span class="wa-avatar" id="waConvAvatar"></span>
@@ -1806,8 +1806,8 @@
               <button type="button" class="wa-redondo peligro" id="waCancelarGrab" hidden aria-label="Cancelar grabación" title="Cancelar grabación">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
               </button>
-              <button type="button" class="wa-redondo wa-jvoz" id="waJVoz" aria-label="Enviar lo escrito como nota de voz con la voz de JARVIS"
-                      title="Enviar como nota de voz con la voz de JARVIS">
+              <button type="button" class="wa-redondo wa-jvoz" id="waJVoz" aria-label="Enviar lo escrito como nota de voz con la voz de VIERNES"
+                      title="Enviar como nota de voz con la voz de VIERNES">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></svg>
                 <span class="wa-jvoz-tag" aria-hidden="true">J</span>
               </button>
@@ -1841,9 +1841,9 @@
     <div class="wa-visor" id="waVisor" hidden role="dialog" aria-label="Foto"><img id="waVisorImg" alt="" /></div>
   </div>
 
-  <!-- Red neuronal de JARVIS (vista Cerebro) -->
+  <!-- Red neuronal de VIERNES (vista Cerebro) -->
   <div id="cerebroOverlay" class="overlay hidden">
-    <div class="panel panel-cerebro" role="dialog" aria-label="Red neuronal de la memoria de JARVIS">
+    <div class="panel panel-cerebro" role="dialog" aria-label="Red neuronal de la memoria de VIERNES">
       <div class="panel-cabecera">
         <div class="cb-titulo">
           <h2>Red neuronal</h2>
@@ -1857,7 +1857,7 @@
       </div>
       <div class="cb-cuerpo-red">
         <div class="cb-lienzo-zona">
-          <canvas id="cerebroCanvas" aria-label="Mapa de la memoria de JARVIS"></canvas>
+          <canvas id="cerebroCanvas" aria-label="Mapa de la memoria de VIERNES"></canvas>
           <span class="cb-esq cb-esq-1"></span><span class="cb-esq cb-esq-2"></span>
           <span class="cb-esq cb-esq-3"></span><span class="cb-esq cb-esq-4"></span>
           <div class="cb-cargando" id="cbCargando">Leyendo memoria…</div>
@@ -1890,7 +1890,7 @@
           </span>
           <div class="cab-textos">
             <h2 id="recPanelTitulo">Recordatorios y alarmas</h2>
-            <p>JARVIS te avisa a la hora exacta, aunque esté en reposo</p>
+            <p>VIERNES te avisa a la hora exacta, aunque esté en reposo</p>
           </div>
         </div>
         <div class="panel-acciones">
@@ -2011,9 +2011,9 @@
           </div>
           <!-- Instrucción de acción (opcional, disponible en alarmas y recordatorios) -->
           <div id="recAccionGrupo" class="grupo-config" style="margin-top:12px;margin-bottom:0;">
-            <label for="recAccion" id="recAccionLabel">¿Qué debe hacer JARVIS al sonar? <span style="font-size:11px;color:var(--text-muted);">(opcional)</span></label>
+            <label for="recAccion" id="recAccionLabel">¿Qué debe hacer VIERNES al sonar? <span style="font-size:11px;color:var(--text-muted);">(opcional)</span></label>
             <textarea id="recAccion" rows="3" placeholder="Ej: dime la hora y léeme las noticias de deportes, abre Spotify y reproduce lofi en YouTube..." style="width:100%;resize:vertical;font-family:inherit;"></textarea>
-            <span style="font-size:11px;color:var(--text-muted);margin-top:6px;display:block;">Cuando llegue el momento, JARVIS te avisa y luego ejecuta esta instrucción: decir la hora, leer noticias de un tema, abrir aplicaciones, reproducir YouTube, etc. Si lo dejas vacío, solo te avisará.</span>
+            <span style="font-size:11px;color:var(--text-muted);margin-top:6px;display:block;">Cuando llegue el momento, VIERNES te avisa y luego ejecuta esta instrucción: decir la hora, leer noticias de un tema, abrir aplicaciones, reproducir YouTube, etc. Si lo dejas vacío, solo te avisará.</span>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
             <button id="btnCancelarRec" style="display:none;width:auto;padding:10px 20px;font-size:13px;height:40px;box-sizing:border-box;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);cursor:pointer;">Cancelar</button>
@@ -2083,7 +2083,7 @@
           <h3 class="dom-tit">Mis equipos <span id="domTotal" class="dom-n"></span></h3>
           <div id="domLista" class="dom-lista"><div class="hud-cargando"><i></i>Cargando equipos…</div></div>
         </section>
-        <p class="hud-nota">Eliminar un equipo solo lo quita de JARVIS: sigue funcionando en la app CozyLife. El PC y los enchufes deben estar en la misma red WiFi.</p>
+        <p class="hud-nota">Eliminar un equipo solo lo quita de VIERNES: sigue funcionando en la app CozyLife. El PC y los enchufes deben estar en la misma red WiFi.</p>
       </div>
     </div>
   </div>
@@ -2151,7 +2151,7 @@
           </span>
           <div class="cab-textos">
             <h2>Bot de Telegram</h2>
-            <p>Hablale a JARVIS desde el celular</p>
+            <p>Hablale a VIERNES desde el celular</p>
           </div>
         </div>
         <div class="panel-acciones">
@@ -2250,14 +2250,14 @@
         <div id="gmCuentasBloque" class="seccion-integracion gm-paso" style="display:none;">
           <span class="seccion-titulo">Cuentas vinculadas</span>
           <div id="gmCuentasLista" class="gm-cuentas"></div>
-          <p class="gm-texto" style="margin:8px 0 0;">La <b>principal</b> es desde la que JARVIS envía correos y crea eventos
+          <p class="gm-texto" style="margin:8px 0 0;">La <b>principal</b> es desde la que VIERNES envía correos y crea eventos
             si no le dices otra («envíalo desde mi correo del trabajo»). Al leer correos o la agenda revisa todas.</p>
         </div>
 
         <!-- Paso 1: crear la contraseña de aplicación en Google -->
         <div class="seccion-integracion gm-paso">
           <span class="seccion-titulo">1. Crea una contraseña de aplicación</span>
-          <p class="gm-texto">En la cuenta de Google que quieres añadir, crea una contraseña llamada <b>JARVIS</b>. Google te dará un código de 16 letras.
+          <p class="gm-texto">En la cuenta de Google que quieres añadir, crea una contraseña llamada <b>VIERNES</b>. Google te dará un código de 16 letras.
             Si no te aparece la opción, primero activa la verificación en dos pasos. La misma contraseña sirve para <b>Gmail y Google Calendar</b>.</p>
           <div class="gm-botones">
             <button type="button" id="btnOpenGoogleAppPasswords" class="gm-btn gm-btn-azul">
@@ -2305,7 +2305,7 @@
             <span id="gmailTestResult" style="font-size: 12px;"></span>
           </div>
           <p class="gm-texto" style="margin-top:8px;">Si la prueba sale bien, pulsa <b>Añadir cuenta</b>. Puedes repetir los pasos
-            para añadir más cuentas. Luego dile a JARVIS «lee mis correos», «envía un correo a…» o «¿qué tengo mañana?».</p>
+            para añadir más cuentas. Luego dile a VIERNES «lee mis correos», «envía un correo a…» o «¿qué tengo mañana?».</p>
         </div>
       </div>
 
@@ -2443,9 +2443,9 @@
     //  · atento      → apagado, "está ahí" sin transmitir
     //  · reposo      → más apagado aún, sigue oyendo su nombre
     //  · inactivo    → micrófono cerrado
-    //  · escribiendo → SIEMPRE rojo, no depende del tema: avisa que JARVIS
+    //  · escribiendo → SIEMPRE rojo, no depende del tema: avisa que VIERNES
     //                  tiene el teclado tomado y conviene no escribir encima.
-    //  · pensando    → SIEMPRE amarillo, tampoco depende del tema: JARVIS está
+    //  · pensando    → SIEMPRE amarillo, tampoco depende del tema: VIERNES está
     //                  procesando la pregunta y todavía no empezó a contestar.
     let COLORES = window.TemasEsfera
       ? window.TemasEsfera.coloresInterfaz(window.TemasEsfera.DEFECTO)
@@ -2471,7 +2471,7 @@
     // un fotograma extra ni toca el camino de la respuesta.
     const anillosEl = container.querySelector('.jhrz-anillos');
     // Modos en los que el nivel tiene sentido: hay micrófono transmitiendo (o
-    // JARVIS hablando, que Python también reporta como "escuchando"). En espera,
+    // VIERNES hablando, que Python también reporta como "escuchando"). En espera,
     // reposo o inactivo la esfera debe quedarse quieta, porque justamente eso es
     // lo que distingue "te estoy oyendo" de "estoy acá sin escuchar".
     const _MODOS_CON_NIVEL = { escuchando: true };
@@ -2678,8 +2678,8 @@
 
     const _ETIQUETA_MODO = {
       escuchando:  'ESCUCHANDO',
-      atento:      'EN ESPERA  ·  DI "JARVIS"',
-      reposo:      'EN REPOSO  ·  DI "JARVIS"',
+      atento:      'EN ESPERA  ·  DI "VIERNES"',
+      reposo:      'EN REPOSO  ·  DI "VIERNES"',
       escribiendo: 'ESCRIBIENDO',
       pensando:    'PROCESANDO',
       inactivo:    'INACTIVO  ·  CTRL+ESPACIO',
@@ -2688,7 +2688,7 @@
 
     // Paso actual del arranque ("Conectando con la nube", "Preparando
     // micrófono"...). Se guarda aparte porque el rótulo de arranque no es fijo:
-    // cambia a medida que JARVIS carga, y hay que poder repintarlo cuando la
+    // cambia a medida que VIERNES carga, y hay que poder repintarlo cuando la
     // esfera vuelve a este modo sin perder el último paso recibido.
     let _textoArranque = '';
 
@@ -2702,7 +2702,7 @@
       document.body.classList.toggle('modo-escribiendo', modo === 'escribiendo');
       // Procesando: amarillo y palpitante, para que se vea que está trabajando.
       document.body.classList.toggle('modo-pensando', modo === 'pensando');
-      // Atento y reposo comparten el rótulo discreto: en ambos JARVIS sigue
+      // Atento y reposo comparten el rótulo discreto: en ambos VIERNES sigue
       // oyendo su nombre, así que no deben verse como "apagado".
       document.body.classList.toggle('modo-atento', modo === 'atento' || modo === 'reposo');
       // Arranque: rótulo apagado con latido lento, para que se lea como
@@ -2725,13 +2725,13 @@
     window.updateState = function(state) {
       const muteBtn = document.getElementById('btnMuteEsfera');
       if (state === 'BOOTING') {
-        // JARVIS está cargando: todavía no oye. El botón de micrófono no se
+        // VIERNES está cargando: todavía no oye. El botón de micrófono no se
         // toca, porque su estado real lo decide el usuario y no el arranque.
         setModo('arranque');
         return;
       }
       if (state === 'WRITING') {
-        // JARVIS está tecleando en el editor del usuario: rojo, bien visible.
+        // VIERNES está tecleando en el editor del usuario: rojo, bien visible.
         // No se toca el botón de micrófono, su estado no cambia.
         setModo('escribiendo');
         return;
@@ -2751,11 +2751,11 @@
         if (muteBtn) {
           muteBtn.classList.remove('muted');
           muteBtn.title = enReposo
-            ? 'Desactivar micrófono (en reposo: di "JARVIS" para despertarlo)'
-            : 'Desactivar micrófono (en espera: di "JARVIS")';
+            ? 'Desactivar micrófono (en reposo: di "VIERNES" para despertarlo)'
+            : 'Desactivar micrófono (en espera: di "VIERNES")';
         }
       } else if (state === 'THINKING') {
-        // JARVIS recibió la pregunta y la está procesando: amarillo, igual que
+        // VIERNES recibió la pregunta y la está procesando: amarillo, igual que
         // el widget flotante. Antes este estado caía en el `else` de abajo y se
         // pintaba como "ESCUCHANDO" cian, así que en la ventana grande no había
         // ninguna señal de que estuviera trabajando y parecía colgado.
@@ -2803,7 +2803,7 @@
       }
       captionEl.textContent = visible.replace(/\s*\n+\s*/g, ' ');
       captionEl.classList.toggle('visible', !!text);
-      // Periódico abierto: resalta la nota que JARVIS está leyendo.
+      // Periódico abierto: resalta la nota que VIERNES está leyendo.
       if (window._periodicoSeguir) { try { window._periodicoSeguir(text); } catch (e) {} }
       // También mostrar en el chat (streaming): actualiza el mensaje en curso
       try {
@@ -2813,7 +2813,7 @@
           if (window._pensandoChatFin) window._pensandoChatFin();
 
           // ¿Hay un bloque esperando su explicación? (una resolución recién
-          // pintada). Entonces lo que JARVIS está diciendo NO abre una burbuja
+          // pintada). Entonces lo que VIERNES está diciendo NO abre una burbuja
           // nueva debajo: se escribe ARRIBA, dentro del mismo bloque. Antes la
           // explicación caía como un segundo mensaje después de la solución, o
           // sea al revés de como se lee: primero el qué, después el desarrollo.
@@ -2821,7 +2821,7 @@
           if (host) {
             const intro = host.querySelector('.solucion-intro');
             if (intro) {
-              // `text` es el búfer ACUMULADO del turno, así que si JARVIS ya
+              // `text` es el búfer ACUMULADO del turno, así que si VIERNES ya
               // había dicho algo antes de resolver, esa burbuja contiene un
               // prefijo de lo que ahora se escribe en la intro. Se descarta para
               // no ver el mismo texto dos veces (antes y dentro del bloque),
@@ -2883,7 +2883,7 @@
       let stream = cc.querySelector('.mensaje.asistente.streaming');
       if (stream) return stream;
 
-      // Mismo episodio (JARVIS sigue con lo que pidió el usuario, entre una
+      // Mismo episodio (VIERNES sigue con lo que pidió el usuario, entre una
       // herramienta y otra): se reabre la MISMA burbuja y lo nuevo se añade
       // debajo de lo ya dicho, en vez de una burbuja suelta por cada turno.
       const previa = window._actBurbujaEpisodio && window._actBurbujaEpisodio();
@@ -2937,7 +2937,7 @@
       wrap.appendChild(acciones);
       stream.appendChild(wrap);
       cc.appendChild(stream);
-      // JARVIS puede seguir trabajando mientras esta respuesta ya se muestra:
+      // VIERNES puede seguir trabajando mientras esta respuesta ya se muestra:
       // la burbuja de estado se mete DENTRO de ella para que se lea como un
       // mismo mensaje en curso y no como una segunda respuesta debajo.
       if (window._recolocarPensando) window._recolocarPensando();
@@ -3034,7 +3034,7 @@
         stream.dataset.fulltext = full;
         delete stream.dataset.base;
         // Fin de un turno, no del episodio: queda disponible para que lo que
-        // JARVIS diga a continuación (tras otra herramienta) se sume aquí.
+        // VIERNES diga a continuación (tras otra herramienta) se sume aquí.
         if (!forzar && window._actEpisodioActual) {
           stream.classList.add('episodio-abierto');
           stream.dataset.episodio = window._actEpisodioActual();
@@ -3072,7 +3072,7 @@
     let configCargada = false;
 
     // ================= Gestor de API keys (una ventana por proveedor) =======
-    // Cada proveedor admite VARIAS keys. JARVIS usa la primera y rota sola a la
+    // Cada proveedor admite VARIAS keys. VIERNES usa la primera y rota sola a la
     // siguiente si se agota o falla.
     const _API_PROVEEDORES = {
       gemini: {
@@ -3209,7 +3209,7 @@
       filas.forEach((fila, i) => {
         const num = fila.querySelector('.indice-api-key');
         if (num) num.textContent = String(i + 1);
-        // La primera es la que JARVIS usa ahora (se marca en verde).
+        // La primera es la que VIERNES usa ahora (se marca en verde).
         fila.classList.toggle('es-activa', i === 0);
         const inp = fila.querySelector('input');
         if (inp) {
@@ -3414,12 +3414,12 @@
       } catch (e) { console.warn('get_settings:', e); }
     }
 
-    // Expuesta para el bloque de "Restablecer JARVIS", que vive en otro
+    // Expuesta para el bloque de "Restablecer VIERNES", que vive en otro
     // <script> y necesita repintar el panel con la config ya vacía. Sin esto el
     // panel seguía mostrando las API keys y la ubicación borradas.
     window._recargarConfiguracion = cargarConfiguracion;
 
-    // ---- Idioma de JARVIS ----
+    // ---- Idioma de VIERNES ----
     // Se guarda al instante (no espera al botón Guardar) porque implica
     // reconectar la sesión de voz, igual que el modo segundo plano.
     (function _initIdioma() {
@@ -3433,11 +3433,11 @@
       function pintarNota() {
         if (!nota) return;
         if (sel.value === 'auto') {
-          nota.textContent = 'JARVIS responde en el mismo idioma en el que le hables, '
+          nota.textContent = 'VIERNES responde en el mismo idioma en el que le hables, '
             + 'y cambia si vos cambiás a mitad de conversación.';
         } else {
           const nombre = sel.options[sel.selectedIndex].textContent;
-          nota.textContent = 'JARVIS responde siempre en ' + nombre
+          nota.textContent = 'VIERNES responde siempre en ' + nombre
             + ', aunque le hables en otro idioma.';
         }
       }
@@ -3473,8 +3473,8 @@
             if (r.changed) {
               mostrarToast(
                 code === 'auto'
-                  ? 'JARVIS te responderá en el idioma en el que le hables'
-                  : 'JARVIS ahora te habla en ' + nombre,
+                  ? 'VIERNES te responderá en el idioma en el que le hables'
+                  : 'VIERNES ahora te habla en ' + nombre,
                 'success', 'Idioma cambiado'
               );
             }
@@ -3559,7 +3559,7 @@
     }
     window._sincronizarBotonWidget = _sincronizarBotonWidget;
 
-    // Manda JARVIS al widget flotante ahora mismo. Si el modo no está activo,
+    // Manda VIERNES al widget flotante ahora mismo. Si el modo no está activo,
     // se activa al usarlo (es lo que el usuario quiere al pulsarlo).
     async function _irAlWidget() {
       if (window._planPermiteSegundoPlano === false) {
@@ -3665,7 +3665,7 @@
             _sincronizarBotonWidget(cfgBg.checked);
             mostrarToast(
               cfgBg.checked
-                ? 'Modo segundo plano activado. Al cerrar o minimizar, JARVIS queda como widget flotante.'
+                ? 'Modo segundo plano activado. Al cerrar o minimizar, VIERNES queda como widget flotante.'
                 : 'Modo segundo plano desactivado.',
               'success'
             );
@@ -4817,7 +4817,7 @@
     // ---- Mensaje de bienvenida ----------------------------------------------
     // Antes era un "JARVIS-HRZ en línea" fijo. Ahora saluda según la hora del
     // sistema y usa la forma de tratamiento configurada, que es lo mismo que
-    // hace JARVIS al hablar, así el chat arranca coherente con su voz.
+    // hace VIERNES al hablar, así el chat arranca coherente con su voz.
 
     // Tratamiento elegido en Configuración ("señor", "jefe"...). Se cachea al
     // arrancar para no pedirlo al backend cada vez que se limpia el chat.
@@ -4851,7 +4851,7 @@
 
     // Construye la burbuja de bienvenida. Se arma aparte de agregarMensaje
     // porque no lleva los botones de copiar ni de leer en voz alta: no es una
-    // respuesta de JARVIS, es el estado inicial del chat.
+    // respuesta de VIERNES, es el estado inicial del chat.
     function _mensajeBienvenida() {
       const div = document.createElement('div');
       div.className = 'mensaje asistente';
@@ -4881,7 +4881,7 @@
     window._refrescarBienvenida = _refrescarBienvenida;
 
     // ---- Aviso de APIs sin configurar --------------------------------------
-    // Sin key, JARVIS no puede responder. Antes el aviso llegaba recién al
+    // Sin key, VIERNES no puede responder. Antes el aviso llegaba recién al
     // enviar el primer mensaje y era solo texto ("abre Configuración..."), así
     // que había que buscar la opción a mano. Ahora se avisa al entrar al chat y
     // el botón abre directamente el gestor de keys del proveedor.
@@ -5029,7 +5029,7 @@
         div.appendChild(cont);
       }
       chatContainer.appendChild(div);
-      // Si JARVIS está procesando, su burbuja de estado se recoloca al final:
+      // Si VIERNES está procesando, su burbuja de estado se recoloca al final:
       // sin esto quedaba por encima del mensaje recién insertado. Se delega en
       // _colocarPensando para respetar el caso incrustado (si la respuesta en
       // curso ya tiene contenido, el estado vive DENTRO de ella).
@@ -5044,7 +5044,7 @@
     // aire, aparecía como una burbuja SUELTA DEBAJO del desarrollo: primero el
     // procedimiento entero y al final "primero quitamos los paréntesis...".
     // Acá se reserva un hueco ARRIBA, dentro del mismo bloque, y el texto que
-    // JARVIS va diciendo se escribe ahí (ver setCaption).
+    // VIERNES va diciendo se escribe ahí (ver setCaption).
     let _introTimer = null;
 
     window._agregarMensajeSolucion = function (texto) {
@@ -5077,7 +5077,7 @@
       }, 90000);
     };
 
-    // ---- Burbuja de "procesando": qué está haciendo JARVIS mientras responde --
+    // ---- Burbuja de "procesando": qué está haciendo VIERNES mientras responde --
     // El chat se quedaba en blanco entre el envío y la primera palabra, sin
     // señal de que algo estuviera pasando. Esta burbuja muestra la fase actual
     // (pensando, buscando, usando una herramienta...) y desaparece sola en
@@ -5131,7 +5131,7 @@
     // Sitúa la burbuja de estado. Si la respuesta en curso ya tiene contenido
     // (la ficha de la entidad, por ejemplo), el estado va DENTRO de esa misma
     // burbuja: como mensaje aparte quedaba una segunda fila con otro avatar
-    // debajo, y parecía que JARVIS había contestado dos veces.
+    // debajo, y parecía que VIERNES había contestado dos veces.
     function _colocarPensando(el) {
       const stream = chatContainer.querySelector('.mensaje.asistente.streaming');
       const destino = stream ? stream.querySelector('.mensaje-contenido') : null;
@@ -5151,7 +5151,7 @@
     window._pensandoChat = _mostrarPensando;
     window._pensandoChatFin = _quitarPensando;
 
-    // ---- Tarjetas de actividad: qué herramienta está usando JARVIS ----------
+    // ---- Tarjetas de actividad: qué herramienta está usando VIERNES ----------
     // Cada llamada (Gmail, WhatsApp, Telegram, búsqueda…) se ve como una tarjeta
     // con el logo de la marca, un título humano y un detalle corto. Debajo se
     // despliega una ventanita BAJA que enseña lo que está pasando de verdad:
@@ -5163,7 +5163,7 @@
     //   audio     onda de sonido
     //   terminal  líneas de consola
     // Al terminar, la ventanita se recoge y la tarjeta queda con ✓ / ✗ y su
-    // duración. Un borrador sin confirmar se queda abierto: es lo que JARVIS te
+    // duración. Un borrador sin confirmar se queda abierto: es lo que VIERNES te
     // va a leer para que digas «sí».
     const _ACT_ICONOS = {
       gmail: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4caf50" d="M45 16.2l-5 2.75-5 4.75V40h7a3 3 0 0 0 3-3z"/><path fill="#1e88e5" d="M3 16.2l3.61 1.71L13 23.7V40H6a3 3 0 0 1-3-3z"/><path fill="#e53935" d="M35 11.2L24 19.45 13 11.2 12 17l1 6.7 11 8.25 11-8.25 1-6.7z"/><path fill="#c62828" d="M3 12.3v3.9l10 7.5V11.2L9.88 8.86A4.07 4.07 0 0 0 7.42 8 4.42 4.42 0 0 0 3 12.3z"/><path fill="#fbc02d" d="M45 12.3v3.9l-10 7.5V11.2l3.12-2.34A4.07 4.07 0 0 1 40.58 8 4.42 4.42 0 0 1 45 12.3z"/></svg>',
@@ -5213,14 +5213,14 @@
     };
     const _ACT_TTL = 11 * 60 * 1000;     // whatsapp puede tardar hasta 10 min (nota de voz larga)
     const _ACT_MIN_MS = 1300;            // una acción instantánea igual se ve «trabajar» un momento, sin parpadeo
-    const _ACT_EPISODIO_MS = 60000;      // sin interacción en 1 min, lo que diga JARVIS va aparte
+    const _ACT_EPISODIO_MS = 60000;      // sin interacción en 1 min, lo que diga VIERNES va aparte
     const _actQuieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // EPISODIO = desde que el usuario pide algo hasta que pide otra cosa. Dentro
     // de un episodio hay UNA tarjeta por servicio (WhatsApp, Gmail…) que va
     // sumando pasos (revisar no leídos → leer el chat → responder) en vez de
     // tarjetas sueltas, y UNA burbuja de respuesta debajo que acumula todo lo
-    // que JARVIS dice, aunque hable en varios turnos entre herramienta y
+    // que VIERNES dice, aunque hable en varios turnos entre herramienta y
     // herramienta. Así se lee como una sola acción continua.
     const _actEpi = { n: 1, t: Date.now() };
     let _actPorMarca = new Map();        // marca -> tarjeta del episodio
@@ -5631,7 +5631,7 @@
       if (falta > 0) setTimeout(aplicar, falta); else aplicar();
     };
 
-    // Foto de la persona/lugar preguntado: se adjunta al mensaje que JARVIS
+    // Foto de la persona/lugar preguntado: se adjunta al mensaje que VIERNES
     // está escribiendo, o se pone como mensaje propio si aún no existe.
     window._mostrarImagenEntidad = function (url, titulo, resumen, fuenteUrl) {
       if (!url || !chatContainer) return;
@@ -5953,7 +5953,7 @@
       });
     }
 
-    // (El historial de chats se quitó: lo dicho vive en la memoria de JARVIS, vista «Cerebro».)
+    // (El historial de chats se quitó: lo dicho vive en la memoria de VIERNES, vista «Cerebro».)
 
     // Modal de confirmación personalizado (reemplaza confirm() nativo)
     function _mostrarConfirmacion(titulo, msg, onAceptar, opciones) {
@@ -6314,7 +6314,7 @@
         try {
           const r = await window.pywebview.api.authorize_google();
           if (r && r.ok) {
-            mostrarToast('Google Calendar está listo para usar con JARVIS.', 'success', 'Conectado con éxito');
+            mostrarToast('Google Calendar está listo para usar con VIERNES.', 'success', 'Conectado con éxito');
           } else {
             btnAuthGoogle.textContent = 'Error: ' + ((r && r.error) || '?');
           }
@@ -6431,7 +6431,7 @@
           window.pywebview.api.set_primary_gmail_account(user).then(googleRefreshStatus);
         } else if (btn.dataset.acc === 'quitar') {
           _mostrarConfirmacion('¿Quitar ' + user + '?',
-            'JARVIS dejará de leer su correo y su calendario. Puedes volver a añadirla cuando quieras.',
+            'VIERNES dejará de leer su correo y su calendario. Puedes volver a añadirla cuando quieras.',
             async () => {
               const r = await window.pywebview.api.remove_gmail_account(user);
               if (r && !r.ok) mostrarToast(r.error || 'No se pudo quitar.', 'error');
@@ -6840,9 +6840,9 @@
       reminder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
       alarm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L3 5"/><path d="M19 3l2 2"/></svg>',
       task: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 20 6"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>',
-      // Luna: entrar en suspensión. Es el único aviso de que JARVIS se calló.
+      // Luna: entrar en suspensión. Es el único aviso de que VIERNES se calló.
       sleep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg>',
-      // Onda de voz: volver del reposo al decir «JARVIS».
+      // Onda de voz: volver del reposo al decir «VIERNES».
       wake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>',
     };
     // Orden fijo: de lo más importante a lo más accesorio.
@@ -7098,7 +7098,7 @@
   });
   </script>
 
-  <!-- ============ Formas de tratamiento (cómo JARVIS te llama) ============ -->
+  <!-- ============ Formas de tratamiento (cómo VIERNES te llama) ============ -->
   <script>
   document.addEventListener('DOMContentLoaded', () => {
     const cont = document.getElementById('cfgHonorificos');
@@ -7281,7 +7281,7 @@
           modal(r);
         }
       }, 6000);
-      setInterval(() => buscar(false), 6 * 60 * 60 * 1000);   // y cada 6 h si JARVIS queda abierto
+      setInterval(() => buscar(false), 6 * 60 * 60 * 1000);   // y cada 6 h si VIERNES queda abierto
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -7290,7 +7290,7 @@
       if (b) b.addEventListener('click', async () => {
         const r = await buscar(true);
         if (r && r.ok && r.hay_actualizacion) modal(r);
-        else if (r && r.ok && window.mostrarToast) window.mostrarToast('Tienes la versión v' + r.instalada + ', la más reciente.', 'success', 'JARVIS está al día');
+        else if (r && r.ok && window.mostrarToast) window.mostrarToast('Tienes la versión v' + r.instalada + ', la más reciente.', 'success', 'VIERNES está al día');
         else if (window.mostrarToast) window.mostrarToast('No se pudo comprobar si hay versiones nuevas. Revisa tu conexión.', 'error', 'Sin conexión');
       });
       if (i) i.addEventListener('click', () => modal(ultimo));
@@ -7303,7 +7303,7 @@
   })();
   </script>
 
-  <!-- ============ Restablecer JARVIS (dejarlo como recién instalado) ============ -->
+  <!-- ============ Restablecer VIERNES (dejarlo como recién instalado) ============ -->
   <script>
   document.addEventListener('DOMContentLoaded', () => {
     const btnAbrir = document.getElementById('btnResetJarvis');
@@ -7346,7 +7346,7 @@
         items.forEach(t => lista.appendChild(_item(t)));
       } else {
         intro.textContent = 'No hay nada configurado todavía.';
-        lista.appendChild(_item('JARVIS ya está sin datos'));
+        lista.appendChild(_item('VIERNES ya está sin datos'));
       }
 
       overlay.classList.remove('hidden');
@@ -7381,7 +7381,7 @@
           if (cfgOv) cfgOv.classList.add('hidden');
           if (window.mostrarToast) {
             window.mostrarToast(
-              'JARVIS quedó como recién instalado. Reinicialo para empezar de cero.',
+              'VIERNES quedó como recién instalado. Reinicialo para empezar de cero.',
               'success', 'Restablecido'
             );
           }

@@ -97,10 +97,10 @@ def _es_consola(hwnd=None) -> bool:
 def _ventana_del_usuario(hint_hwnd=None):
     """Devuelve (hwnd, rect) de la ventana que el usuario estaba usando.
 
-    Al hablarle a JARVIS, la ventana enfocada puede ser la suya, así que un
+    Al hablarle a VIERNES, la ventana enfocada puede ser la suya, así que un
     scroll "a ciegas" no llegaba a la página del usuario. Se usa el hwnd que
-    JARVIS guarda justo antes de procesar (hint_hwnd) y, si no hay, se busca la
-    ventana visible más grande que no sea JARVIS.
+    VIERNES guarda justo antes de procesar (hint_hwnd) y, si no hay, se busca la
+    ventana visible más grande que no sea VIERNES.
     """
     try:
         import ctypes
@@ -135,7 +135,7 @@ def _ventana_del_usuario(hint_hwnd=None):
         mi_pid = ctypes.windll.kernel32.GetCurrentProcessId()
 
         def es_de_jarvis(h):
-            """¿La ventana pertenece a ESTE proceso (JARVIS)?
+            """¿La ventana pertenece a ESTE proceso (VIERNES)?
 
             Se compara el PID en vez del título: filtrar por la palabra "jarvis"
             descartaba ventanas del usuario como una pestaña de YouTube titulada
@@ -148,14 +148,14 @@ def _ventana_del_usuario(hint_hwnd=None):
             except Exception:
                 return False
 
-        # 1) El hwnd que nos pasa JARVIS (la ventana previa del usuario).
+        # 1) El hwnd que nos pasa VIERNES (la ventana previa del usuario).
         if hint_hwnd and user32.IsWindow(hint_hwnd) and not es_fantasma(hint_hwnd):
             if user32.IsIconic(hint_hwnd):
                 user32.ShowWindow(hint_hwnd, 9)   # SW_RESTORE
             return hint_hwnd, rect_de(hint_hwnd)
 
         # 2) La ventana en primer plano, si es una ventana real del usuario.
-        #    Si no lo es (JARVIS, el escritorio o una ventana fantasma), NO se
+        #    Si no lo es (VIERNES, el escritorio o una ventana fantasma), NO se
         #    devuelve nada aquí: se sigue al paso 3 en vez de fallar.
         hwnd = user32.GetForegroundWindow()
         if hwnd and not es_fantasma(hwnd) and not es_de_jarvis(hwnd):
@@ -164,7 +164,7 @@ def _ventana_del_usuario(hint_hwnd=None):
             if tl and not any(x in tl for x in malas):
                 return hwnd, rect_de(hwnd)
 
-        # 3) Última opción: la ventana visible más grande que no sea JARVIS ni
+        # 3) Última opción: la ventana visible más grande que no sea VIERNES ni
         # una ventana fantasma del sistema (existen "visibles" pero sin nada que
         # mostrar, y el scroll caía ahí sin efecto).
         candidatos = []
@@ -220,10 +220,10 @@ def _ventana_del_usuario(hint_hwnd=None):
 
 
 def _hacer_scroll(direction: str, amount=None, hint_hwnd=None) -> str:
-    """Hace scroll en la ventana del usuario, no en la de JARVIS.
+    """Hace scroll en la ventana del usuario, no en la de VIERNES.
 
     Antes se llamaba a pyautogui.scroll() directamente, y la rueda del ratón va
-    a la ventana que está BAJO EL CURSOR. Si el cursor estaba sobre JARVIS (o
+    a la ventana que está BAJO EL CURSOR. Si el cursor estaba sobre VIERNES (o
     fuera de la página), la página del usuario no se movía y parecía que el
     scroll no funcionaba. Ahora se enfoca la ventana correcta, se coloca el
     cursor en su centro y se usa la rueda; si eso no basta, se recurre a las
@@ -340,7 +340,7 @@ def computer_control(parameters: dict, response=None, player=None, hint_hwnd=Non
         return f"Typed: {text[:60]}"
 
     # ---- caps_lock / num_lock ----
-    # Control explícito de los bloqueos, para cuando JARVIS necesita mayúsculas
+    # Control explícito de los bloqueos, para cuando VIERNES necesita mayúsculas
     # sostenidas o el usuario le pide apagar el Bloq Mayús.
     elif action in ("caps_lock", "capslock", "num_lock", "numlock"):
         es_caps = action in ("caps_lock", "capslock")

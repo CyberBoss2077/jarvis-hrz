@@ -386,7 +386,7 @@ class Domotica:
             return self._publico(d)
 
     def panel_borrar(self, did: str) -> bool:
-        """Solo lo quita de JARVIS: el enchufe sigue en la app CozyLife."""
+        """Solo lo quita de VIERNES: el enchufe sigue en la app CozyLife."""
         with self._lock:
             d = self._por_did(did)
             if d is None:

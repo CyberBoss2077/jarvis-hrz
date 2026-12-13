@@ -721,7 +721,7 @@ body::after {
   .entidad-marco { width: 100%; height: 150px; }
 }
 
-/* Botón: enviar JARVIS al widget flotante de segundo plano.
+/* Botón: enviar VIERNES al widget flotante de segundo plano.
    Vive en el header junto a la versión; solo se muestra si el modo segundo
    plano está habilitado en Configuración. */
 .btn-segundo-plano {
@@ -2261,7 +2261,7 @@ body::after {
   gap: 10px;
 }
 
-/* Leyenda: punto verde = la key que JARVIS usa ahora */
+/* Leyenda: punto verde = la key que VIERNES usa ahora */
 .api-keys-leyenda {
   display: inline-flex;
   align-items: center;
@@ -7860,7 +7860,7 @@ button {
 @keyframes sismo-spin { to { transform: rotate(360deg); } }
 
 /* ============ BURBUJA "PROCESANDO" DEL CHAT ============
-   Aparece en cuanto se envía un mensaje y va contando qué está haciendo JARVIS
+   Aparece en cuanto se envía un mensaje y va contando qué está haciendo VIERNES
    (pensando, buscando, usando una herramienta). Antes el chat se quedaba en
    blanco hasta la primera palabra de la respuesta. */
 /* La burbuja de estado ocupa su propia fila. Sin esto, al ser estrecha se
@@ -8671,7 +8671,7 @@ button {
   line-height: 1.4;
 }
 
-/* ---- Bloque informativo "qué puede hacer JARVIS" ---- */
+/* ---- Bloque informativo "qué puede hacer VIERNES" ---- */
 .info-capacidades {
   padding: 12px 14px;
   border: 1px solid var(--border);
@@ -9040,7 +9040,7 @@ button {
 }
 
 /* ============================================================
-   ZONA DE RIESGO — Restablecer JARVIS
+   ZONA DE RIESGO — Restablecer VIERNES
    Tarjeta de configuración con acento rojo, para que se
    distinga de las opciones normales de un vistazo.
    ============================================================ */
@@ -9219,7 +9219,7 @@ button {
 }
 
 /* ============================================================
-   FORMAS DE TRATAMIENTO — cómo JARVIS se dirige al usuario
+   FORMAS DE TRATAMIENTO — cómo VIERNES se dirige al usuario
    Lista de chips editables (señor, jefe, señora, lo que sea).
    ============================================================ */
 
@@ -9896,7 +9896,7 @@ button {
 }
 
 /* ---- Explicación hablada, arriba del desarrollo, en el MISMO bloque ----
-   Es lo que JARVIS va diciendo mientras el usuario ya tiene el procedimiento
+   Es lo que VIERNES va diciendo mientras el usuario ya tiene el procedimiento
    delante. Va primero, separada por una línea, y con un tono ligeramente
    destacado para que se lea como la entrada al ejercicio y no como una
    conclusión perdida al final. */

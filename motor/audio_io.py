@@ -1,6 +1,6 @@
 """motor/audio_io.py — micrófono, altavoz y cancelación de eco pensados para ALTAVOZ (caso Alexa).
 
-Problema que resuelve: en V3, con el altavoz del portátil, el micrófono oía a JARVIS más fuerte que al usuario
+Problema que resuelve: en V3, con el altavoz del portátil, el micrófono oía a VIERNES más fuerte que al usuario
 (RMS 0,04–0,22 contra 0,005–0,02 de la voz normal), así que había que parchear con umbrales y reconocimiento de
 palabras. Aquí el altavoz y el micrófono son UNA pieza: lo que va a sonar se entrega también como *referencia*
 al cancelador de eco WebRTC (AEC3), que lo resta de lo que recoge el micrófono.
@@ -40,7 +40,7 @@ def _rms(x: np.ndarray) -> float:
 
 class Ganancia:
     """Ganancia automática que solo SUBE (la voz normal en este micrófono es muy baja). Se limita más mientras
-    JARVIS habla, para no amplificar el residuo de eco."""
+    VIERNES habla, para no amplificar el residuo de eco."""
 
     def __init__(self, objetivo: float, gmax: float, gmax_hablando: float = 4.0):
         self.objetivo, self.gmax, self.gmax_h = objetivo, gmax, gmax_hablando
@@ -108,7 +108,7 @@ class AudioIO:
         self.llamadas_out = 0
         # Vigilancia: última vez que cada callback de PortAudio terminó bien. Si Windows invalida el dispositivo
         # (micrófono USB en suspensión selectiva, cambio de dispositivo predeterminado, reposo del equipo), PortAudio
-        # deja de llamar a los callbacks SIN avisar: JARVIS queda sordo (no oye ni «Jarvis») hasta reiniciar.
+        # deja de llamar a los callbacks SIN avisar: VIERNES queda sordo (no oye ni «Viernes») hasta reiniciar.
         self._t_ult_in = 0.0
         self._t_ult_out = 0.0
 
@@ -146,7 +146,7 @@ class AudioIO:
         c = self.cfg
         # Orden de intentos: la API configurada (WASAPI), luego DirectSound y MME, y por último la predeterminada.
         # Cada intento ABRE y ARRANCA los dos flujos: un fallo al arrancar (visto: «WDM-KS error» con un
-        # dispositivo que Windows acababa de cambiar) pasa solo al siguiente en vez de dejar a JARVIS sin audio.
+        # dispositivo que Windows acababa de cambiar) pasa solo al siguiente en vez de dejar a VIERNES sin audio.
         preferida = str(c.get("api_audio", "WASAPI")).upper()
         orden = ([preferida] if preferida != "AUTO" else []) + ["WASAPI", "DIRECTSOUND", "MME"]
         vistas, intentos = set(), []

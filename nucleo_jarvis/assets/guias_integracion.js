@@ -78,11 +78,11 @@
     icono: ICONOS.google,
     nota: 'Sin Google Cloud, sin archivos JSON y sin pantallas de permisos. Solo tu correo y un código de 16 letras.',
     intro: {
-      html: 'JARVIS se conecta a tu Gmail y a tu Google Calendar como lo haría un programa de correo (Outlook, Thunderbird): ' +
+      html: 'VIERNES se conecta a tu Gmail y a tu Google Calendar como lo haría un programa de correo (Outlook, Thunderbird): ' +
         'entra con tu <b>correo</b> y una <b>contraseña de aplicación</b>, un código de 16 letras que Google crea ' +
-        'solo para JARVIS.<br><br>' +
+        'solo para VIERNES.<br><br>' +
         '<b>Por qué es seguro:</b> no es tu contraseña de Google. Sirve para el correo y el calendario, no para entrar al resto ' +
-        'de tu cuenta y la puedes borrar cuando quieras desde Google; en ese momento JARVIS deja de tener acceso. ' +
+        'de tu cuenta y la puedes borrar cuando quieras desde Google; en ese momento VIERNES deja de tener acceso. ' +
         'Se guarda solo en tu PC.',
       chips: ['Cuenta de Google', 'Gratis', '2 minutos', 'Se revoca cuando quieras']
     },
@@ -99,10 +99,10 @@
         id: 'apppass',
         titulo: '2. Crea la contraseña de aplicación',
         html:
-          '<p>En la ventana de Google de JARVIS pulsa <b>Crear contraseña</b> (o usa el enlace de abajo). Google te puede ' +
+          '<p>En la ventana de Google de VIERNES pulsa <b>Crear contraseña</b> (o usa el enlace de abajo). Google te puede ' +
           'pedir que vuelvas a iniciar sesión.</p>' +
           tabla([
-            ['Nombre de la app', 'req', 'Escribe <code>JARVIS</code> y pulsa <b>Crear</b>.'],
+            ['Nombre de la app', 'req', 'Escribe <code>VIERNES</code> y pulsa <b>Crear</b>.'],
             ['Código de 16 letras', 'req', 'Google lo muestra una sola vez (ej.: <code>abcd efgh ijkl mnop</code>). Cópialo antes de cerrar.']
           ]) +
           aviso('info', 'Si lo pierdes', 'No pasa nada: bórralo en esa misma página y crea otro.') +
@@ -110,19 +110,19 @@
       },
       {
         id: 'conectar',
-        titulo: '3. Pégala en JARVIS, prueba y guarda',
+        titulo: '3. Pégala en VIERNES, prueba y guarda',
         html:
           '<p>En la ventana de Google escribe tu correo de Gmail y pega el código de 16 letras ' +
-          '(los espacios se quitan solos). Pulsa <b>Probar conexión</b>: JARVIS entra a tu bandeja para comprobarlo. ' +
+          '(los espacios se quitan solos). Pulsa <b>Probar conexión</b>: VIERNES entra a tu bandeja para comprobarlo. ' +
           'Si sale bien, pulsa <b>Añadir cuenta</b>. La misma contraseña conecta también su <b>Google Calendar</b>.</p>' +
-          aviso('ok', 'Listo', 'Ya puedes decirle: <i>«Jarvis, lee mis correos»</i>, <i>«envía un correo a…»</i>, <i>«¿qué tengo mañana?»</i> o <i>«agéndame una reunión el viernes a las 3»</i>.')
+          aviso('ok', 'Listo', 'Ya puedes decirle: <i>«Viernes, lee mis correos»</i>, <i>«envía un correo a…»</i>, <i>«¿qué tengo mañana?»</i> o <i>«agéndame una reunión el viernes a las 3»</i>.')
       },
       {
         id: 'varias',
         titulo: '4. Más de una cuenta (opcional)',
         html:
           '<p>Repite los pasos 2 y 3 con cada cuenta (cada una necesita su propia contraseña de aplicación). Ponle un ' +
-          '<b>nombre corto</b> («Trabajo», «Personal») para nombrarla por voz. Al leer correos o la agenda JARVIS revisa ' +
+          '<b>nombre corto</b> («Trabajo», «Personal») para nombrarla por voz. Al leer correos o la agenda VIERNES revisa ' +
           'todas; para enviar o crear eventos usa la <b>principal</b>, salvo que digas otra: <i>«envíalo desde el correo del trabajo»</i>. ' +
           'En la lista de cuentas puedes cambiar la principal o apagar el calendario de una cuenta.</p>'
       },
@@ -131,12 +131,12 @@
         titulo: '5. Para desconectarlo',
         html:
           '<p>En la lista de cuentas pulsa <b>Quitar</b> (o <b>Quitar todas las cuentas</b> abajo). Si además quieres cortar el acceso desde Google, ' +
-          'borra la contraseña «JARVIS» en la página de contraseñas de aplicación.</p>'
+          'borra la contraseña «VIERNES» en la página de contraseñas de aplicación.</p>'
       }
     ],
     errores: [
       ['La prueba dice «credenciales inválidas»',
-        'Revisa el correo y que el código sea la contraseña de aplicación de 16 letras, no tu contraseña normal de Google. Si dudas, borra la de «JARVIS» en Google y crea otra.'],
+        'Revisa el correo y que el código sea la contraseña de aplicación de 16 letras, no tu contraseña normal de Google. Si dudas, borra la de «VIERNES» en Google y crea otra.'],
       ['No me aparece «Contraseñas de aplicaciones» en Google',
         'Falta activar la verificación en dos pasos (paso 1). Si tu cuenta es del trabajo o del colegio, puede que el administrador lo tenga bloqueado: usa una cuenta personal de Gmail.'],
       ['No se pudo conectar con el servidor de correo',
@@ -153,10 +153,10 @@
     icono: ICONOS.telegram,
     nota: 'Se hace en unos 3 minutos. No requiere cuenta de desarrollador ni tarjeta.',
     intro: {
-      html: 'Con esto podés hablarle a JARVIS desde el celular, esté donde estés, como si fuera un chat más. ' +
+      html: 'Con esto podés hablarle a VIERNES desde el celular, esté donde estés, como si fuera un chat más. ' +
         'Necesitás dos datos: el <b>token del bot</b> (lo da Telegram) y tu <b>chat ID</b> ' +
         '(para que solo vos puedas usarlo).<br><br>' +
-        'El bot corre desde tu máquina: los mensajes van de Telegram a tu JARVIS local. ' +
+        'El bot corre desde tu máquina: los mensajes van de Telegram a tu VIERNES local. ' +
         'Si apagás la app, el bot deja de responder.',
       chips: ['Cuenta de Telegram', 'Gratis', '~3 minutos', 'Funciona desde el celular']
     },
@@ -171,7 +171,7 @@
           valor('/newbot') +
           '<p>BotFather te va a hacer dos preguntas, en este orden:</p>' +
           tabla([
-            ['Nombre del bot (name)', 'req', 'El nombre visible en el chat. Puede tener espacios, mayúsculas y acentos. Ej: <code>JARVIS</code>.'],
+            ['Nombre del bot (name)', 'req', 'El nombre visible en el chat. Puede tener espacios, mayúsculas y acentos. Ej: <code>VIERNES</code>.'],
             ['Usuario del bot (username)', 'req', 'El identificador único. Tiene que terminar en <b>bot</b> y no puede repetirse con uno existente. Ej: <code>jarvis_de_juan_bot</code>. Si te dice que está tomado, probá otra variante.']
           ], ['Lo que te pregunta', 'Qué responder']) +
           links(link('https://t.me/BotFather', 'Abrir @BotFather en Telegram')) +
@@ -181,13 +181,13 @@
       },
       {
         id: 'token',
-        titulo: 'Copiar el token y pegarlo en JARVIS',
+        titulo: 'Copiar el token y pegarlo en VIERNES',
         html:
           '<p>Cuando termines, BotFather te contesta con un mensaje que incluye una línea tipo ' +
           '<i>"Use this token to access the HTTP API"</i> y abajo el token.</p>' +
           tabla([
             ['Formato del token', '', 'Números, dos puntos, y una cadena larga de letras y números. Ej: <code>8123456789:AAH_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>.'],
-            ['Dónde pegarlo', 'req', 'Panel de Telegram de JARVIS, campo <b>Token del Bot</b>.'],
+            ['Dónde pegarlo', 'req', 'Panel de Telegram de VIERNES, campo <b>Token del Bot</b>.'],
             ['Cuidado al copiar', '', 'Copiá la línea completa, sin espacios antes ni después, y sin cortar los dos puntos. En Telegram podés tocar el token para copiarlo de una.']
           ], ['Dato', 'Detalle']) +
           aviso('critico', 'El token es la llave del bot',
@@ -201,7 +201,7 @@
         html:
           '<p>El chat ID es el número que identifica tu conversación. Sirve para que el bot le responda ' +
           'solo a vos y no a cualquiera que lo encuentre buscando en Telegram.</p>' +
-          '<p>Guardá primero el token en JARVIS (así el bot arranca), después abrí el chat de tu bot ' +
+          '<p>Guardá primero el token en VIERNES (así el bot arranca), después abrí el chat de tu bot ' +
           'en Telegram y enviale:</p>' +
           valor('/id') +
           '<p>Te va a contestar con tu número. Copialo y pegalo en el campo <b>Chat IDs autorizados</b>.</p>' +
@@ -209,10 +209,10 @@
             ['Formato del ID', '', 'Un número entero, normalmente de 9 o 10 dígitos. Ej: <code>123456789</code>. Los grupos tienen ID negativo, ej: <code>-1001234567890</code>.'],
             ['Varios usuarios', 'opt', 'Separá los IDs con comas: <code>123456789, 987654321</code>. Cada persona tiene que enviarle <code>/id</code> al bot y pasarte su número.'],
             ['Usar en un grupo', 'opt', 'Agregá el bot al grupo, enviá <code>/id</code> dentro del grupo y usá ese ID negativo.'],
-            ['Dejarlo vacío', '', '<b>No recomendado.</b> Cualquiera que encuentre tu bot podría darle órdenes a tu JARVIS: leer tus correos, abrir programas, tocar archivos.']
+            ['Dejarlo vacío', '', '<b>No recomendado.</b> Cualquiera que encuentre tu bot podría darle órdenes a tu VIERNES: leer tus correos, abrir programas, tocar archivos.']
           ], ['Dato', 'Detalle']) +
           aviso('critico', 'Por qué conviene siempre poner tu ID',
-            'El bot tiene el mismo poder que vos escribiendo en JARVIS. Con la lista vacía, ' +
+            'El bot tiene el mismo poder que vos escribiendo en VIERNES. Con la lista vacía, ' +
             'cualquier persona que dé con el nombre de tu bot queda habilitada. ' +
             'Poné tu ID y quedate tranquilo.')
       },
@@ -221,15 +221,15 @@
         titulo: 'Guardar, activar y probar',
         html:
           '<p>Con el token y tu chat ID cargados, apretá <b>Guardar y activar</b>. ' +
-          'JARVIS verifica el token contra Telegram y arranca el bot.</p>' +
+          'VIERNES verifica el token contra Telegram y arranca el bot.</p>' +
           tabla([
             ['Punto verde + "Bot activo"', '', 'Todo listo, ya podés escribirle.'],
-            ['Punto amarillo', '', 'El token se guardó pero el bot no arrancó. Revisá que no haya otra instancia de JARVIS corriendo con el mismo token.'],
+            ['Punto amarillo', '', 'El token se guardó pero el bot no arrancó. Revisá que no haya otra instancia de VIERNES corriendo con el mismo token.'],
             ['Punto rojo o "Token inválido"', '', 'El token está mal copiado. Volvé a copiarlo de BotFather, completo.']
           ], ['Estado en el panel', 'Qué significa']) +
           '<p style="margin-top:12px;">Desde el celular, abrí el chat de tu bot y escribile algo como ' +
           '<i>"qué hora es"</i> o <i>"resumime mis correos"</i>. Los mensajes también aparecen en el ' +
-          'chat fijo de <b>Telegram</b> en la barra lateral de JARVIS.</p>'
+          'chat fijo de <b>Telegram</b> en la barra lateral de VIERNES.</p>'
       },
       {
         id: 'comandos',
@@ -252,17 +252,17 @@
     ],
     errores: [
       ['El bot no responde nada',
-        'Casi siempre es que JARVIS está cerrado. El bot corre desde tu máquina, no en la nube: ' +
+        'Casi siempre es que VIERNES está cerrado. El bot corre desde tu máquina, no en la nube: ' +
         'si la app no está abierta, no hay quien conteste. Verificá también que el estado del ' +
         'panel esté en verde.'],
-      ['Responde "Este es un bot privado de JARVIS"',
+      ['Responde "Este es un bot privado de VIERNES"',
         'Tu chat ID no está en la lista de autorizados. Copiá el número que te muestra ese mismo ' +
         'mensaje y pegalo en <b>Chat IDs autorizados</b>, después guardá de nuevo.'],
       ['401 Unauthorized / Token inválido',
         'El token está mal copiado o lo revocaste desde BotFather. Pedile el token de nuevo con ' +
         '<code>/mybots</code> → tu bot → <i>API Token</i>.'],
       ['409 Conflict: terminated by other getUpdates request',
-        'Hay dos procesos usando el mismo token a la vez: otra instancia de JARVIS abierta, ' +
+        'Hay dos procesos usando el mismo token a la vez: otra instancia de VIERNES abierta, ' +
         'o el bot corriendo en otra máquina. Telegram solo permite uno. Cerrá el otro y reintentá.'],
       ['Contesta cosas de otra conversación',
         'El contexto del chat quedó mezclado. Mandale <code>/reset</code> y arranca limpio.']
@@ -274,14 +274,14 @@
   // ==========================================================
   GUIAS.github = {
     titulo: 'GitHub — Token de acceso',
-    subtitulo: 'Generar un Personal Access Token con los permisos justos para que JARVIS trabaje en tus repos',
+    subtitulo: 'Generar un Personal Access Token con los permisos justos para que VIERNES trabaje en tus repos',
     icono: ICONOS.github,
     nota: 'Se hace en unos 5 minutos. Anotá la fecha de vencimiento del token.',
     intro: {
-      html: 'Con un token, JARVIS puede clonar repos, hacer commits y push, crear ramas, abrir Pull Requests, ' +
+      html: 'Con un token, VIERNES puede clonar repos, hacer commits y push, crear ramas, abrir Pull Requests, ' +
         'crear repositorios nuevos y leer o escribir archivos directamente.<br><br>' +
         'GitHub tiene dos tipos de token: los <b>fine-grained</b> (nuevos, permisos por repositorio) y los ' +
-        '<b>classic</b> (viejos, permisos amplios). Los dos funcionan con JARVIS. ' +
+        '<b>classic</b> (viejos, permisos amplios). Los dos funcionan con VIERNES. ' +
         'Los fine-grained son más seguros; los classic son más simples si tenés muchos repos.',
       chips: ['Cuenta de GitHub', 'Gratis', '~5 minutos', 'El token vence y hay que renovarlo']
     },
@@ -308,11 +308,11 @@
         html:
           '<p>Completá el formulario con estos valores:</p>' +
           tabla([
-            ['Token name', 'req', 'Un nombre para reconocerlo después. Ej: <code>JARVIS</code>.'],
+            ['Token name', 'req', 'Un nombre para reconocerlo después. Ej: <code>VIERNES</code>.'],
             ['Resource owner', 'req', 'Tu propio usuario. Si vas a trabajar con repos de una organización, elegí la organización (puede requerir aprobación de un admin).'],
-            ['Description', 'opt', 'Ej: <code>Token usado por JARVIS para commits y PRs</code>.'],
+            ['Description', 'opt', 'Ej: <code>Token usado por VIERNES para commits y PRs</code>.'],
             ['Expiration', 'req', '<b>90 días</b> es un buen equilibrio. Podés usar <i>Custom</i> o <i>No expiration</i>, pero un token sin vencimiento es un riesgo si se filtra.'],
-            ['Repository access', 'req', 'Elegí <b>Only select repositories</b> y marcá los repos donde querés que JARVIS trabaje. <b>All repositories</b> también funciona pero da acceso a todo.']
+            ['Repository access', 'req', 'Elegí <b>Only select repositories</b> y marcá los repos donde querés que VIERNES trabaje. <b>All repositories</b> también funciona pero da acceso a todo.']
           ]) +
           '<p style="margin-top:14px;">Después, en <b>Permissions</b> → <b>Repository permissions</b>, ' +
           'poné estos accesos. Los que no figuran acá dejalos en <i>No access</i>:</p>' +
@@ -320,13 +320,13 @@
             ['Contents', 'req', '<b>Read and write.</b> Es el permiso central: clonar, leer archivos, hacer commits, push, crear ramas.'],
             ['Metadata', 'req', '<b>Read-only.</b> GitHub lo marca solo y no se puede desmarcar cuando activás Contents.'],
             ['Pull requests', 'req', '<b>Read and write.</b> Para abrir, listar y comentar Pull Requests.'],
-            ['Issues', 'opt', '<b>Read and write.</b> Solo si querés que JARVIS cree y liste issues.'],
-            ['Administration', 'opt', '<b>Read and write.</b> Necesario únicamente si querés que JARVIS <b>cree o elimine repositorios</b>. Si no, dejalo en No access.'],
+            ['Issues', 'opt', '<b>Read and write.</b> Solo si querés que VIERNES cree y liste issues.'],
+            ['Administration', 'opt', '<b>Read and write.</b> Necesario únicamente si querés que VIERNES <b>cree o elimine repositorios</b>. Si no, dejalo en No access.'],
             ['Workflows', 'opt', '<b>Read and write.</b> Solo si vas a tocar archivos dentro de <code>.github/workflows</code>.']
           ], ['Permiso', 'Valor a elegir']) +
           aviso('atencion', 'Ojo con "Only select repositories" y crear repos nuevos',
             'Un token fine-grained limitado a repos específicos no puede crear repositorios nuevos, ' +
-            'porque el repo todavía no existe para seleccionarlo. Si querés que JARVIS cree repos, ' +
+            'porque el repo todavía no existe para seleccionarlo. Si querés que VIERNES cree repos, ' +
             'usá un token classic con scope <code>repo</code>, o un fine-grained sobre ' +
             '<i>All repositories</i> con permiso <b>Administration: Read and write</b>.') +
           '<p style="margin-top:12px;">Apretá <b>Generate token</b> al final del formulario.</p>'
@@ -337,11 +337,11 @@
         html:
           '<p>Más rápido de configurar. En el formulario marcá las casillas de scopes:</p>' +
           tabla([
-            ['Note', 'req', 'El nombre del token. Ej: <code>JARVIS</code>.'],
+            ['Note', 'req', 'El nombre del token. Ej: <code>VIERNES</code>.'],
             ['Expiration', 'req', '<b>90 days</b> recomendado.'],
             ['<code>repo</code>', 'req', 'Marcá la casilla <b>padre</b>: se activan todas las de abajo. Cubre clonar, commits, push, ramas, PRs, issues y crear repositorios.'],
             ['<code>workflow</code>', 'opt', 'Solo si vas a modificar GitHub Actions.'],
-            ['<code>delete_repo</code>', 'opt', 'Solo si querés habilitar el borrado de repositorios. JARVIS pide confirmación explícita antes de borrar, pero si no lo necesitás, mejor no darlo.'],
+            ['<code>delete_repo</code>', 'opt', 'Solo si querés habilitar el borrado de repositorios. VIERNES pide confirmación explícita antes de borrar, pero si no lo necesitás, mejor no darlo.'],
             ['Todo el resto', '', 'Dejalo sin marcar. <code>admin:org</code>, <code>gist</code>, <code>user</code> y compañía no hacen falta.']
           ], ['Campo / Scope', 'Qué hacer']) +
           aviso('info', 'Diferencia clave con el fine-grained',
@@ -351,7 +351,7 @@
       },
       {
         id: 'guardar',
-        titulo: 'Copiar el token y pegarlo en JARVIS',
+        titulo: 'Copiar el token y pegarlo en VIERNES',
         html:
           aviso('critico', 'GitHub te muestra el token una sola vez',
             'Cuando salís de esa página no lo podés volver a ver. Copialo apenas aparece. ' +
@@ -359,17 +359,17 @@
           tabla([
             ['Fine-grained', '', 'Empieza con <code>github_pat_</code> y es bastante largo.'],
             ['Classic', '', 'Empieza con <code>ghp_</code> seguido de unos 36 caracteres.'],
-            ['Dónde pegarlo', 'req', 'Panel de GitHub de JARVIS, campo <b>Token de GitHub</b>, y apretá <b>Guardar token</b>.']
+            ['Dónde pegarlo', 'req', 'Panel de GitHub de VIERNES, campo <b>Token de GitHub</b>, y apretá <b>Guardar token</b>.']
           ], ['Dato', 'Detalle']) +
           '<p style="margin-top:12px;">Si el token es válido, el panel muestra <b>Conectado como @tuusuario</b>. ' +
-          'JARVIS lo verifica consultando tu perfil en la API de GitHub.</p>' +
+          'VIERNES lo verifica consultando tu perfil en la API de GitHub.</p>' +
           aviso('info', 'Anotate cuándo vence',
-            'Cuando el token expire, JARVIS va a devolver errores 401. GitHub te avisa por mail unos ' +
+            'Cuando el token expire, VIERNES va a devolver errores 401. GitHub te avisa por mail unos ' +
             'días antes. Para renovarlo entrá al token en GitHub, apretá <b>Regenerate</b> y pegá el nuevo acá.')
       },
       {
         id: 'usar',
-        titulo: 'Qué le podés pedir a JARVIS',
+        titulo: 'Qué le podés pedir a VIERNES',
         html:
           '<p>Con el token cargado, alcanza con pedirlo en lenguaje natural:</p>' +
           lista([

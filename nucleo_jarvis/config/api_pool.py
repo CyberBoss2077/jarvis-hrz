@@ -1,7 +1,7 @@
 """api_pool.py — Pool de API keys con rotación automática.
 
 Permite guardar MÁS DE UNA clave de Gemini y de OpenRouter. Si una clave falla
-(cuota agotada, clave inválida, error 429/403), JARVIS pasa automáticamente a la
+(cuota agotada, clave inválida, error 429/403), VIERNES pasa automáticamente a la
 siguiente sin que el usuario tenga que hacer nada.
 
 Formato en config/api_keys.json (retrocompatible con el formato antiguo de una

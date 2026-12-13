@@ -9,7 +9,7 @@ import urllib.request
 import urllib.parse
 from datetime import datetime
 
-_UA = "JARVIS/1.0"
+_UA = "VIERNES/1.0"
 
 # Mapa de códigos WMO (Open-Meteo) a condición legible + clave de animación/ícono.
 # clave: (texto español, tipo de animación)

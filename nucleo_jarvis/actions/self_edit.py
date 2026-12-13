@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-self_edit.py — Permite a JARVIS editar sus propios archivos de código fuente.
+self_edit.py — Permite a VIERNES editar sus propios archivos de código fuente.
 Crea backups automáticos antes de cada modificación para seguridad.
 """
 import os
@@ -9,7 +9,7 @@ import difflib
 from pathlib import Path
 from datetime import datetime
 
-# Raíz del proyecto JARVIS
+# Raíz del proyecto VIERNES
 JARVIS_ROOT = Path(__file__).resolve().parent.parent
 BACKUP_DIR = JARVIS_ROOT / "backups"
 
@@ -32,7 +32,7 @@ def _make_backup(file_path: Path) -> str:
 
 def _resolve_path(file_ref: str) -> Path:
     """
-    Resuelve una referencia de archivo relativa al proyecto JARVIS.
+    Resuelve una referencia de archivo relativa al proyecto VIERNES.
     Acepta: 'main.py', 'actions/terminal_agent.py', 'core/prompt.txt', etc.
     También acepta rutas absolutas dentro del proyecto.
     """
@@ -44,7 +44,7 @@ def _resolve_path(file_ref: str) -> Path:
             return p
         except ValueError:
             raise ValueError(
-                f"Ruta fuera del proyecto JARVIS. Solo se pueden editar archivos dentro de: {JARVIS_ROOT}"
+                f"Ruta fuera del proyecto VIERNES. Solo se pueden editar archivos dentro de: {JARVIS_ROOT}"
             )
     # Relativa al root del proyecto
     resolved = (JARVIS_ROOT / p).resolve()
@@ -57,7 +57,7 @@ def _resolve_path(file_ref: str) -> Path:
 
 def self_edit(parameters: dict, player=None) -> str:
     """
-    Auto-edición de código de JARVIS.
+    Auto-edición de código de VIERNES.
     Acciones: read_file, edit_file, append_file, create_file, list_backups, restore_backup
     """
     action = parameters.get("action", "").lower()

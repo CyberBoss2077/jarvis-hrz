@@ -1,6 +1,6 @@
-"""motor/whatsapp.py — WhatsApp Web dentro de JARVIS (ver docs/whatsapp.md).
+"""motor/whatsapp.py — WhatsApp Web dentro de VIERNES (ver docs/whatsapp.md).
 
-Cómo funciona: JARVIS abre WhatsApp Web en un navegador INVISIBLE (Edge, o el Chromium de Playwright) con un perfil
+Cómo funciona: VIERNES abre WhatsApp Web en un navegador INVISIBLE (Edge, o el Chromium de Playwright) con un perfil
 propio en datos/whatsapp/perfil, y le inyecta WA-JS (motor/vendor/wppconnect-wa.js, de WPPConnect, Apache-2.0).
 WA-JS expone las funciones INTERNAS de WhatsApp Web (`window.WPP`): estado de la sesión, código QR, chats, mensajes,
 envío y el evento de mensaje nuevo. No se lee el HTML de la página: WhatsApp Web ahora es una app React que cambia
@@ -93,7 +93,7 @@ _JS_ESTADO = """async () => {
   // Lo más fiable es el modo del «stream»: QR = sin vincular; MAIN = conectado; otros = sincronizando.
   // Desde WhatsApp Web 2.3000.105x el módulo Stream no existe hasta después de iniciar sesión (o no aparece): entonces
   // se decide por la página (QR dibujado = sin vincular) y por isAuthenticated()/isMainReady(). Antes, sin Stream,
-  // JARVIS creía que seguía pidiendo QR aunque ya se hubiera escaneado.
+  // VIERNES creía que seguía pidiendo QR aunque ya se hubiera escaneado.
   let modo = '';
   try { modo = String((WPP.conn.getStreamData() || {}).mode || ''); } catch (e) { o.err = 'stream'; }
   if (!modo) {
@@ -475,8 +475,8 @@ class WhatsApp:
                  al_nuevo: Optional[Callable[[list], None]] = None):
         self.cfg = dict(cfg or {})
         self._al_nuevo = al_nuevo or (lambda ids: None)     # ids de chats con mensajes nuevos (para repintar la interfaz)
-        self.sintetizar: Optional[Callable[[str], bytes]] = None   # texto -> PCM con la voz de JARVIS (lo pone el motor)
-        self.reproducir: Optional[Callable[[bytes], None]] = None  # PCM 24 kHz -> altavoz de JARVIS, espera a que acabe
+        self.sintetizar: Optional[Callable[[str], bytes]] = None   # texto -> PCM con la voz de VIERNES (lo pone el motor)
+        self.reproducir: Optional[Callable[[bytes], None]] = None  # PCM 24 kHz -> altavoz de VIERNES, espera a que acabe
         self._canales: dict[str, str] = {}
         self._fotos_extra: list[str] = []
         self.fotos: dict[str, str] = {}                     # id de chat -> URL de la foto ('' = no tiene)
@@ -500,7 +500,7 @@ class WhatsApp:
         self._t_cargando = 0.0
 
     def _log(self, texto: str) -> None:
-        """A la consola de JARVIS y a datos/whatsapp/registro.log (para diagnosticar sin la consola)."""
+        """A la consola de VIERNES y a datos/whatsapp/registro.log (para diagnosticar sin la consola)."""
         try:
             self._log_ext(texto)
         except Exception:
@@ -549,7 +549,7 @@ class WhatsApp:
         return self.estado()
 
     def cerrar_ya(self, espera: float = 1.0) -> None:
-        """Cierre para cuando JARVIS se está apagando: rápido y sin dejar procesos vivos.
+        """Cierre para cuando VIERNES se está apagando: rápido y sin dejar procesos vivos.
 
         `desconectar()` espera hasta 15 s a que el hilo salga, y salir implica `ctx.close()`, que vacía a disco el
         perfil de Edge: son varios segundos con la ventana todavía en pantalla. Aquí se avisa al hilo, se le da un
@@ -565,10 +565,10 @@ class WhatsApp:
 
     @staticmethod
     def _matar_navegador() -> None:
-        """Mata SOLO el navegador de WhatsApp y su controlador, que cuelgan de JARVIS.
+        """Mata SOLO el navegador de WhatsApp y su controlador, que cuelgan de VIERNES.
 
         Se filtra por nombre a propósito: matar todos los procesos descendientes cerraría también los programas
-        que JARVIS abre por orden del usuario («abre Spotify»), que deben seguir abiertos."""
+        que VIERNES abre por orden del usuario («abre Spotify»), que deben seguir abiertos."""
         try:
             import psutil
             yo = psutil.Process()
@@ -1031,9 +1031,9 @@ class WhatsApp:
             return False
         return bool(self._en_hilo(lambda: self._pg.evaluate(_JS_VER_ESTADO, [contacto, msg_id]), timeout=20))
 
-    # ------------------------------------------------------------------ JARVIS reproduce una nota de voz
+    # ------------------------------------------------------------------ VIERNES reproduce una nota de voz
     def _a_pcm24(self, data_url: str) -> bytes:
-        """Audio de WhatsApp (OGG/Opus, MP3, M4A…) -> PCM s16le 24 kHz mono, el formato del altavoz de JARVIS."""
+        """Audio de WhatsApp (OGG/Opus, MP3, M4A…) -> PCM s16le 24 kHz mono, el formato del altavoz de VIERNES."""
         import subprocess
         import tempfile
         with tempfile.TemporaryDirectory() as d:
@@ -1053,7 +1053,7 @@ class WhatsApp:
             raise LookupError(f"No hay notas de voz recientes en el chat «{r['chat']}».")
         m = notas[-max(1, min(int(cual or 1), len(notas)))]
         if self.reproducir is None:
-            raise RuntimeError("El altavoz de JARVIS no está disponible.")
+            raise RuntimeError("El altavoz de VIERNES no está disponible.")
         pcm = self._a_pcm24(self.media(m["id"]))
         seg = len(pcm) / 2 / 24000
         self.reproducir(pcm)                              # bloquea hasta que termina (o la cortan)
@@ -1100,10 +1100,10 @@ class WhatsApp:
             return "data:audio/ogg;codecs=opus;base64," + base64.b64encode(sal.read_bytes()).decode("ascii")
 
     def voz(self, texto: str) -> str:
-        """Texto -> nota de voz con la voz que elegiste para JARVIS (la de Configuración), lista para enviar.
+        """Texto -> nota de voz con la voz que elegiste para VIERNES (la de Configuración), lista para enviar.
         La genera el motor (`sintetizar`, ver motor/voz_jarvis.py) con el mismo modelo en vivo y la misma voz."""
         if self.sintetizar is None:
-            raise RuntimeError("La voz de JARVIS no está disponible.")
+            raise RuntimeError("La voz de VIERNES no está disponible.")
         datos = self.sintetizar(texto)                    # PCM s16le 24 kHz mono
         return self._a_ogg(datos, ".pcm")
 
@@ -1152,7 +1152,7 @@ class WhatsApp:
         return bool(self._en_hilo(lambda: self._pg.evaluate(_JS_REACCIONAR, [msg_id, emoji or ""]), timeout=30))
 
     def marcar_leido(self, chat_id: str) -> bool:
-        """Al abrir un chat en el panel (como en WhatsApp). JARVIS leyendo por voz NO marca como leído."""
+        """Al abrir un chat en el panel (como en WhatsApp). VIERNES leyendo por voz NO marca como leído."""
         if not self.cfg.get("marcar_leido_al_abrir", True) or str(chat_id).endswith("@newsletter"):
             return False
         ok = bool(self._en_hilo(lambda: self._pg.evaluate(_JS_LEIDO, chat_id), timeout=20))
@@ -1264,7 +1264,7 @@ class WhatsApp:
     def esquema() -> dict:
         return {
             "name": "whatsapp",
-            "description": "WhatsApp del usuario (vinculado en JARVIS). no_leidos = quién escribió; leer = últimos mensajes de "
+            "description": "WhatsApp del usuario (vinculado en VIERNES). no_leidos = quién escribió; leer = últimos mensajes de "
                            "un chat; enviar = manda un mensaje SOLO si el usuario lo pidió. Llámala directo con chat y texto, "
                            "SIN preguntar antes: si el usuario quiere confirmar, la herramienta responde [CONFIRMAR] y "
                            "entonces se lo lees, esperas su «sí» y llamas de nuevo con confirmado=true; si no, ya queda "

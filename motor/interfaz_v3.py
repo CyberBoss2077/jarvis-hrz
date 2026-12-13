@@ -1,4 +1,4 @@
-"""motor/interfaz_v3.py — arranca la interfaz ORIGINAL de JARVIS V3 (esfera, chat, ajustes) sobre el motor V4.
+"""motor/interfaz_v3.py — arranca la interfaz ORIGINAL de VIERNES V3 (esfera, chat, ajustes) sobre el motor V4.
 
 Problema que resuelve: la interfaz de V3 (`nucleo_jarvis/ui/`, ventana pywebview con ~30 llamadas desde el motor) es un producto
 terminado que se conserva tal cual (constitución, regla 8: el motor se adapta a la interfaz, nunca al revés). Aquí:
@@ -56,7 +56,7 @@ class AdaptadorUI:
 
     def estado_voz(self, nombre: str) -> None:
         """Estado REAL de la conversación (LISTENING | THINKING | SPEAKING), aunque el micrófono esté silenciado.
-        El periódico y el clima en pantalla lo usan para cerrarse solos cuando JARVIS termina de hablar. Antes
+        El periódico y el clima en pantalla lo usan para cerrarse solos cuando VIERNES termina de hablar. Antes
         recibían el estado de la esfera, que con el micrófono silenciado es siempre «MUTED»: nunca veían
         «SPEAKING» y las ventanas se quedaban abiertas."""
         n = json.dumps(nombre)
@@ -64,7 +64,7 @@ class AdaptadorUI:
                                        f"window.climaEstado && window.climaEstado({n});")
 
     def cerrar_ventanas(self) -> None:
-        """El usuario interrumpió a JARVIS: se quitan al instante el periódico y el clima que se abrieron por voz
+        """El usuario interrumpió a VIERNES: se quitan al instante el periódico y el clima que se abrieron por voz
         (los abiertos a mano se quedan)."""
         self._seguro(self.ui._eval_js, "window._periodicoCerrarAuto && window._periodicoCerrarAuto();"
                                        "window.climaCerrarAuto && window.climaCerrarAuto();")
@@ -102,7 +102,7 @@ class AdaptadorUI:
         except Exception:
             pass
         # Limpia el subtítulo 3 s después… SOLO si en ese tiempo no empezó otro turno. Antes disparaba igual y, si
-        # JARVIS seguía hablando (tras una herramienta), cortaba la respuesta en burbujas sueltas a media frase.
+        # VIERNES seguía hablando (tras una herramienta), cortaba la respuesta en burbujas sueltas a media frase.
         self._n_turno += 1
         n = self._n_turno
 
@@ -126,7 +126,7 @@ class AdaptadorUI:
                                              "pendiente": estado == "pendiente", "seg": round(float(seg), 1)})
 
     def vista_recargar(self) -> None:
-        """JARVIS cambió por voz lo que mira: el selector del widget se pone al día."""
+        """VIERNES cambió por voz lo que mira: el selector del widget se pone al día."""
         if self._vf is not None:
             self._seguro(self._vf.vista_recargar)
 
@@ -140,7 +140,7 @@ class AdaptadorUI:
 
     def _asociar(self) -> None:
         """Lo que el usuario va diciendo activa recuerdos relacionados (búsqueda local de solo lectura, en otro hilo).
-        Se llama mientras llega la transcripción (no al final): así la red se ilumina ANTES de que JARVIS conteste.
+        Se llama mientras llega la transcripción (no al final): así la red se ilumina ANTES de que VIERNES conteste.
         Solo se avisan los recuerdos nuevos de este turno, para no repetir la misma animación."""
         # Corre en el hilo del temporizador (nunca en el bucle de voz): una lectura local de ~1 ms y un JS encolado.
         texto = " ".join(self._in_buf).strip()
@@ -175,11 +175,11 @@ class AdaptadorUI:
 
     def nivel(self, entrada: float, salida: float) -> None:
         m = self.motor
-        # Esperando «Jarvis» o dormido: la esfera se queda quieta (se ve de un vistazo que NO está transmitiendo).
+        # Esperando «Viernes» o dormido: la esfera se queda quieta (se ve de un vistazo que NO está transmitiendo).
         quieto = m is not None and m.estado_ui() in ("ARMED", "ASLEEP", "MUTED")
         self._seguro(self.ui.set_audio_level, float(max(0.0 if quieto else entrada, salida)))
 
-    # ---- Vista en vivo de la PANTALLA en segundo plano: JARVIS pasa al widget y sale la ventanita flotante
+    # ---- Vista en vivo de la PANTALLA en segundo plano: VIERNES pasa al widget y sale la ventanita flotante
     def _widget(self):
         """El widget del segundo plano, con el control de la vista ya enchufado."""
         try:
@@ -266,7 +266,7 @@ class AdaptadorUI:
             pass
 
     def apagar(self) -> None:
-        """«Apaga JARVIS»: cierra la memoria limpiamente (copia incluida) y sale."""
+        """«Apaga VIERNES»: cierra la memoria limpiamente (copia incluida) y sale."""
         try:
             if self.motor is not None:
                 self.motor.detener()
@@ -335,17 +335,17 @@ def _clase_ui():
             return r
 
         def logout(self):
-            self._aviso_sesion(False)           # primero se calla JARVIS; después se borra la sesión
+            self._aviso_sesion(False)           # primero se calla VIERNES; después se borra la sesión
             print("[LOGIN] Sesión cerrada.")
             return super().logout()
 
-        # ---- Restablecer JARVIS: lo de V3 (llaves, ubicación, Google…) + lo de la V4 si se pide borrar todo ----
+        # ---- Restablecer VIERNES: lo de V3 (llaves, ubicación, Google…) + lo de la V4 si se pide borrar todo ----
         def _reset_extra(self) -> list[str]:
             """Lo de la V4 que borra el interruptor «Borrar también memoria y cuentas vinculadas»."""
             items = []
             mem = self._memoria()
             if mem is not None:
-                items.append("Memoria de JARVIS (recuerdos y conversaciones)")
+                items.append("Memoria de VIERNES (recuerdos y conversaciones)")
             try:
                 from .whatsapp import WhatsApp
                 if WhatsApp.vinculado():
@@ -471,7 +471,7 @@ def _clase_ui():
             return g() if g is not None else None
 
         def sismos_probar(self, nivel="moderado"):
-            """La prueba pasa por el mismo camino que una alerta real: tono, aviso visual y voz de JARVIS."""
+            """La prueba pasa por el mismo camino que una alerta real: tono, aviso visual y voz de VIERNES."""
             try:
                 from actions.sismos_panel import probar_alerta
                 m = self._motor()
@@ -555,11 +555,11 @@ def _clase_ui():
                 return {"ok": False, "error": str(e)[:200]}
 
         def telefono_abrir_enlace(self, fuera=False):
-            """Abre el enlace de Tailscale (iniciar sesión o dar permiso) en una ventana DENTRO de JARVIS.
+            """Abre el enlace de Tailscale (iniciar sesión o dar permiso) en una ventana DENTRO de VIERNES.
 
             Solo se abre ese dominio, nunca una dirección cualquiera. Con `fuera=True` se abre en el navegador del
             sistema: es la salida de emergencia si el proveedor de identidad (p. ej. Google) se niega a iniciar
-            sesión dentro de una ventana de aplicación. Cerrar esta ventana no cierra JARVIS: pywebview solo apaga
+            sesión dentro de una ventana de aplicación. Cerrar esta ventana no cierra VIERNES: pywebview solo apaga
             el programa cuando no queda ninguna ventana, y la principal sigue abierta."""
             t = self._tel()
             url = getattr(t, "fijo_enlace", "") if t is not None else ""
@@ -568,7 +568,7 @@ def _clase_ui():
             if not fuera:
                 try:
                     import webview
-                    webview.create_window("Conectar JARVIS con Tailscale", url, width=560, height=760)
+                    webview.create_window("Conectar VIERNES con Tailscale", url, width=560, height=760)
                     return {"ok": True, "donde": "jarvis"}
                 except Exception as e:
                     self.ui.write_log(f"[TELEFONO] no pude abrir la ventana interna ({e}); uso el navegador.")
@@ -751,7 +751,7 @@ def _clase_ui():
                 return {"ok": False, "error": str(e)[:200]}
 
         def whatsapp_enviar_voz(self, chat, texto):
-            """El texto escrito en el panel se envía como nota de voz con la voz de JARVIS."""
+            """El texto escrito en el panel se envía como nota de voz con la voz de VIERNES."""
             w = self._wa()
             if w is None:
                 return {"ok": False, "error": "WhatsApp no está disponible."}
@@ -1031,14 +1031,14 @@ def ejecutar() -> None:
         global _mutex
         _mutex = ctypes.windll.kernel32.CreateMutexW(None, False, "JARVIS_V4_SINGLE_INSTANCE_MUTEX")
         if ctypes.windll.kernel32.GetLastError() == 183:
-            print("[JARVIS] Ya hay una instancia en ejecución. Cerrando.")
+            print("[VIERNES] Ya hay una instancia en ejecución. Cerrando.")
             sys.exit(0)
 
     from .nucleo import Motor
     JarvisUIV4 = _clase_ui()
     ui = JarvisUIV4("face.png")
     adaptador = AdaptadorUI(ui)
-    ui.set_arranque("Iniciando JARVIS…", 1)
+    ui.set_arranque("Iniciando VIERNES…", 1)
     motor = Motor(ui=adaptador, cfg=cfg)
     adaptador.motor = motor
     if hasattr(motor, "jugador") and hasattr(motor.jugador, "set_ui"):
@@ -1070,7 +1070,7 @@ def ejecutar() -> None:
         except Exception:
             pass
 
-    # --- login: sin sesión JARVIS no arranca (ni micrófono, ni Gemini, ni WhatsApp); al cerrar sesión se calla
+    # --- login: sin sesión VIERNES no arranca (ni micrófono, ni Gemini, ni WhatsApp); al cerrar sesión se calla
     sesion_ok = threading.Event()
     try:
         from config.session import is_logged_in
@@ -1083,7 +1083,7 @@ def ejecutar() -> None:
     def _sesion(iniciada: bool):
         if iniciada:
             sesion_ok.set()
-            if silenciado_por_logout[0]:            # volvió a entrar: JARVIS escucha como antes de cerrar sesión
+            if silenciado_por_logout[0]:            # volvió a entrar: VIERNES escucha como antes de cerrar sesión
                 silenciado_por_logout[0] = False
                 ui.muted = False
         else:
@@ -1116,10 +1116,10 @@ def ejecutar() -> None:
     # --- el motor, en su hilo; cuando conecta, la interfaz sale del «iniciando»
     def _arrancar():
         if not sesion_ok.is_set():
-            adaptador.log("[LOGIN] Sin sesión: JARVIS espera a que inicies sesión.")
+            adaptador.log("[LOGIN] Sin sesión: VIERNES espera a que inicies sesión.")
             sesion_ok.wait()
             time.sleep(1.5)                         # a que cargue interfaz.html tras el login
-            ui.set_arranque("Iniciando JARVIS…", 1)  # repinta el «iniciando» en la página nueva
+            ui.set_arranque("Iniciando VIERNES…", 1)  # repinta el «iniciando» en la página nueva
         motor.arrancar()
         listo = motor.listo.wait(timeout=60)
         ui.fin_arranque(listo=listo)

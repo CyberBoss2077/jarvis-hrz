@@ -221,7 +221,7 @@ def generar(
     # screen_vision (el tope de la herramienta son 180: faltó poco para agotarlo).
     # El motivo es que el SDK REINTENTA cada 503 por su cuenta con espera
     # creciente, y eso se multiplica por cada modelo de la cadena. Desde fuera,
-    # JARVIS se quedaba callado casi tres minutos mirando una captura.
+    # VIERNES se quedaba callado casi tres minutos mirando una captura.
     #
     # Se ponen dos frenos: uno por intento y otro para el conjunto. Rendirse a
     # los 60 s y decir "no pude" es infinitamente mejor que seguir esperando:

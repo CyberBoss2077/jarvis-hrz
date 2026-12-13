@@ -1,10 +1,10 @@
-"""screen_vision.py — JARVIS mira la pantalla del usuario.
+"""screen_vision.py — VIERNES mira la pantalla del usuario.
 
 POR QUÉ USA GEMINI Y NO OPENROUTER
 
 Antes este módulo mandaba la captura a OpenRouter pidiendo el modelo
 `google/gemini-2.5-flash`. O sea: pagaba a un intermediario por un modelo de
-Gemini al que JARVIS ya tiene acceso directo con la clave que el usuario tiene
+Gemini al que VIERNES ya tiene acceso directo con la clave que el usuario tiene
 configurada. En cuanto se agotaba el saldo de OpenRouter, mirar la pantalla
 dejaba de funcionar con un HTTP 402 ("This request requires more credits"),
 aunque la clave de Gemini estuviera perfecta y sin gastar.
@@ -57,7 +57,7 @@ def _capturar(monitor: int = 0) -> bytes:
 
     `monitor`: 0 = todas las pantallas juntas, 1 = principal, 2 = la segunda.
     Antes este parámetro se ignoraba y siempre se capturaba la principal, así
-    que en un equipo con dos pantallas JARVIS describía la que no era.
+    que en un equipo con dos pantallas VIERNES describía la que no era.
     """
     with mss() as sct:
         try:
@@ -102,7 +102,7 @@ def _con_gemini(imagen: bytes, instruccion: str) -> str:
     La cadena de modelos y la rotación de claves las gestiona core.gemini_client:
     si el modelo está saturado (503) se pasa al siguiente, y si la clave está sin
     cuota (429) se rota. Antes esto era un modelo fijo y cualquiera de las dos
-    cosas dejaba a JARVIS sin poder mirar la pantalla.
+    cosas dejaba a VIERNES sin poder mirar la pantalla.
     """
     from core.gemini_client import generar
     return generar(instruccion, imagen=imagen, mime="image/jpeg")
@@ -130,7 +130,7 @@ def _con_openrouter(imagen: bytes, instruccion: str) -> str:
         headers={
             "Authorization": f"Bearer {clave}",
             "HTTP-Referer": "https://github.com/jarvis-beta",
-            "X-Title": "JARVIS AI Assistant",
+            "X-Title": "VIERNES AI Assistant",
             "Content-Type": "application/json",
         },
         method="POST",

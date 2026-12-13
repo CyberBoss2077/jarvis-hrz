@@ -1,4 +1,4 @@
-/* JARVIS en el teléfono — tarjetas visuales.
+/* VIERNES en el teléfono — tarjetas visuales.
    El PC manda {tipo:'tarjeta', clase, datos}:
      · clima     → datos de actions/clima_panel.py obtener_clima()
      · noticias  → página de actions/noticias.py pagina_noticias() (con `notas`: todas las noticias, la portada primero)
@@ -189,7 +189,7 @@
     fila.appendChild(h('span', null, p.fecha || ''));
     fila.appendChild(h('span', null, p.edicion_txt || ''));
     m.appendChild(fila);
-    m.appendChild(h('h1', 'dr-nombre', 'El Diario de JARVIS'));
+    m.appendChild(h('h1', 'dr-nombre', 'El Diario de VIERNES'));
     if (!compacta) m.appendChild(h('div', 'dr-lema', p.lema || 'Lo más importante del día, en un vistazo'));
     const cinta = h('div', 'dr-cinta');
     cinta.appendChild(h('b', null, p.seccion || 'Portada'));
@@ -376,7 +376,7 @@
       const d = m.datos || {};
       if (m.clase === 'clima') return 'Clima · ' + (d.ciudad || '');
       if (m.clase === 'perfil') return d.titular || 'Perfil';
-      return TITULO[m.clase] || 'JARVIS';
+      return TITULO[m.clase] || 'VIERNES';
     },
     resumen(m) {
       const d = m.datos || {};

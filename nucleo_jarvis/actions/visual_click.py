@@ -214,7 +214,7 @@ def _ask_coords_normalized(api_key: str, img_b64: str, description: str, fmt: st
     headers = {
         "Authorization": f"Bearer {api_key}",
         "HTTP-Referer": "https://github.com/jarvis-beta",
-        "X-Title": "JARVIS Visual Click",
+        "X-Title": "VIERNES Visual Click",
         "Content-Type": "application/json",
     }
 

@@ -82,7 +82,7 @@ def _wttr(city: str) -> str:
 
 
 def _mostrar(player, d: dict) -> None:
-    """El clima en pantalla mientras JARVIS lo cuenta: en el teléfono si es el que se está usando; si no, la
+    """El clima en pantalla mientras VIERNES lo cuenta: en el teléfono si es el que se está usando; si no, la
     ventana del clima del PC (la misma del botón «Clima» del panel lateral)."""
     if player is None:
         return

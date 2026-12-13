@@ -125,7 +125,7 @@ def _programa_para(ext: str) -> str:
 def _traer_al_frente(path: Path, espera_s: float = 8.0) -> None:
     """Espera la ventana que abre el documento y la pone delante.
 
-    JARVIS lo crea desde un hilo de fondo, normalmente con otra app activa, y Windows
+    VIERNES lo crea desde un hilo de fondo, normalmente con otra app activa, y Windows
     no deja que la ventana nueva le robe el foco: el documento se abría DETRÁS o solo
     parpadeaba en la barra de tareas. Se busca por el nombre del archivo en el título."""
     try:
@@ -172,7 +172,7 @@ def _traer_al_frente(path: Path, espera_s: float = 8.0) -> None:
 def _open_file(path: Path) -> str:
     """Abre el archivo con la aplicación por defecto (Windows) y lo pone delante.
 
-    Devuelve qué pasó, para que JARVIS lo diga con verdad:
+    Devuelve qué pasó, para que VIERNES lo diga con verdad:
       'abierto'  → se lanzó con su programa.
       'carpeta'  → no hay programa para ese tipo: se abre la carpeta con el archivo seleccionado.
       'fallo'    → no se pudo abrir de ninguna forma."""
@@ -747,7 +747,7 @@ def _create_pdf_reportlab(title: str, content: str, file_path: Path, subtitle: s
         str(file_path), pagesize=A4,
         leftMargin=2.2 * cm, rightMargin=2.2 * cm,
         topMargin=2.1 * cm, bottomMargin=2.0 * cm,
-        title=doc_title_short, author="Jarvis",
+        title=doc_title_short, author="Viernes",
     )
     frame = Frame(
         doc.leftMargin, doc.bottomMargin,
@@ -1939,7 +1939,7 @@ def _create_presentation(title: str, content: str, file_path: Path, subtitle: st
 
     c = pdfcanvas.Canvas(str(file_path), pagesize=page)
     c.setTitle(title or "Presentación")
-    c.setAuthor("Jarvis")
+    c.setAuthor("Viernes")
 
     total_slides = len(slides) + 1  # +1 portada
 
@@ -2558,7 +2558,7 @@ def _create_pptx(title: str, content: str, file_path: Path, subtitle: str = "") 
         runs(q, f"{n} / {total}", 11, BRAND["muted"])
 
     prs.core_properties.title = title
-    prs.core_properties.author = "Jarvis"
+    prs.core_properties.author = "Viernes"
     prs.save(str(file_path))
     return str(file_path)
 

@@ -158,7 +158,7 @@ _VERB_PREFIX = re.compile(
 )
 _ARTICLE_PREFIX = re.compile(r"^(el|la|los|las|the|un|una)\s+", re.IGNORECASE)
 _TRAILING_FLUFF = re.compile(
-    r"[\s,]*(por favor|please|gracias|thanks|jarvis)[\s\.\!\?,]*$",
+    r"[\s,]*(por favor|please|gracias|thanks|viernes)[\s\.\!\?,]*$",
     re.IGNORECASE,
 )
 

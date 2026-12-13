@@ -449,8 +449,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const accionLabel = document.getElementById('recAccionLabel');
     if (accionLabel) {
       accionLabel.innerHTML = (esAlarma
-        ? '¿Qué debe hacer JARVIS al sonar?'
-        : '¿Qué debe hacer JARVIS al recordártelo?') +
+        ? '¿Qué debe hacer VIERNES al sonar?'
+        : '¿Qué debe hacer VIERNES al recordártelo?') +
         ' <span style="font-size:11px;color:var(--text-muted);">(opcional)</span>';
     }
     const accionTa = document.getElementById('recAccion');

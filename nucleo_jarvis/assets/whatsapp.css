@@ -1,4 +1,4 @@
-/* ============ WHATSAPP — panel estilo JARVIS (HUD cian sobre negro). Prefijo wa-. ============ */
+/* ============ WHATSAPP — panel estilo VIERNES (HUD cian sobre negro). Prefijo wa-. ============ */
 .panel-whatsapp {
   --wa-fondo: #03080d; --wa-panel: #050d14; --wa-cab: #07141f; --wa-borde: rgba(102,112,133, .16);
   --wa-borde-f: rgba(102,112,133, .42); --wa-hover: rgba(102,112,133, .06); --wa-sel: rgba(102,112,133, .12);
@@ -251,7 +251,7 @@
 .wa-enviar:hover { box-shadow: 0 0 24px rgba(102,112,133, .75); }
 .wa-enviar:disabled { opacity: .5; cursor: wait; }
 .wa-enviar svg { width: 19px; height: 19px; }
-/* Botones redondos del redactor (adjuntar, voz de JARVIS, cancelar): mismo tamaño y anillo que el de enviar */
+/* Botones redondos del redactor (adjuntar, voz de VIERNES, cancelar): mismo tamaño y anillo que el de enviar */
 .wa-redondo { position: relative; width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; color: var(--wa-sub);
   background: rgba(0, 0, 0, .35); border: 1px solid var(--wa-borde); transition: color .15s, border-color .15s, box-shadow .15s, background .15s; }

@@ -1,4 +1,4 @@
-"""paths.py — Rutas canónicas de los DATOS ESCRIBIBLES de JARVIS.
+"""paths.py — Rutas canónicas de los DATOS ESCRIBIBLES de VIERNES.
 
 Este módulo existe para arreglar un bug de la app empaquetada: cada módulo
 resolvía por su cuenta la ruta de `config/api_keys.json`, y en modo frozen
@@ -7,7 +7,7 @@ resolvía por su cuenta la ruta de `config/api_keys.json`, y en modo frozen
   - La interfaz (ui/ui.py) escribía en  <carpeta del .exe>/config/api_keys.json
   - Los módulos de actions/ usaban Path(__file__).parent.parent, que en modo
     frozen apunta DENTRO del bundle (_internal/), o sea a la copia semilla de
-    solo lectura. Resultado: guardabas la key y JARVIS seguía sin verla.
+    solo lectura. Resultado: guardabas la key y VIERNES seguía sin verla.
   - actions/screen_vision.py usaba la ruta relativa "config/api_keys.json",
     que depende del directorio de trabajo actual (si el .exe se lanzaba desde
     otra carpeta, no encontraba nada).
@@ -29,6 +29,10 @@ import tempfile
 import threading
 from pathlib import Path
 
+# NO se renombra con el asistente. Es la carpeta de datos
+# (%LOCALAPPDATA%\\JARVIS-HRZ): dentro viven las cuentas de Google, los tokens,
+# la memoria y la configuración. Cambiar este nombre crea una carpeta vacía al
+# lado y deja todo eso huérfano. Si algún día se cambia, hace falta migrar.
 _APP_NAME = "JARVIS-HRZ"
 _lock = threading.RLock()
 _cached_dir: Path | None = None

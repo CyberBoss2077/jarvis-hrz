@@ -244,7 +244,7 @@ def _pegar(texto: str) -> bool:
 def _estado_escribiendo(player):
     """Pone la barra en rojo con el rótulo 'Escribiendo' mientras se teclea.
 
-    El usuario necesita verlo: JARVIS tiene el teclado tomado y si escribe encima
+    El usuario necesita verlo: VIERNES tiene el teclado tomado y si escribe encima
     el texto sale mezclado. El estado se suelta siempre al salir, incluso si la
     escritura falla, para que la barra no se quede congelada en rojo.
 
@@ -283,7 +283,7 @@ def escribir(texto: str, interval: float = INTERVALO_POR_DEFECTO,
              log=None, player=None) -> bool:
     """Escribe 'texto' en el campo que tenga el foco. Devuelve True si se pudo.
 
-    Es el único punto por el que JARVIS debería teclear texto para humanos
+    Es el único punto por el que VIERNES debería teclear texto para humanos
     (mensajes, correos, documentos). Garantiza que lo que sale en pantalla es
     exactamente lo que se pidió escribir, tildes incluidas.
 

@@ -1,4 +1,4 @@
-/* Teléfono — panel para emparejar JARVIS con el móvil (motor/telefono.py). Python avisa con window.telefonoRefrescar(). */
+/* Teléfono — panel para emparejar VIERNES con el móvil (motor/telefono.py). Python avisa con window.telefonoRefrescar(). */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -58,11 +58,11 @@
     btn.hidden = listo ? !(v && v.boton) : !paso.boton;
     if (listo && v && v.boton) { btn.textContent = 'Probar de nuevo'; btn.dataset.accion = 'verificar'; }
     else if (paso.boton) { btn.textContent = paso.boton; btn.dataset.accion = paso.accion || 'publicar'; }
-    // Salida de emergencia: si el proveedor de identidad se niega a entrar dentro de una ventana de JARVIS.
+    // Salida de emergencia: si el proveedor de identidad se niega a entrar dentro de una ventana de VIERNES.
     $('telNavegador').hidden = listo || !paso.enlace || !net.enlace;
     const espera = $('telQrEspera'), txt = $('telQrEsperaTxt');
     if (!listo && paso.enlace && net.qr_enlace) {
-      // Tailscale pide aceptar algo en su web. Lo normal es el botón, que lo abre DENTRO de JARVIS; el QR está
+      // Tailscale pide aceptar algo en su web. Lo normal es el botón, que lo abre DENTRO de VIERNES; el QR está
       // aquí como segunda vía (hacerlo desde el teléfono) por si el proveedor de identidad lo bloquea.
       espera.hidden = true;
       if ($('telQr').getAttribute('src') !== net.qr_enlace) $('telQr').src = net.qr_enlace;
@@ -121,8 +121,8 @@
         cargar();
         return;
       }
-      if (e.currentTarget.dataset.accion === 'enlace') {       // se abre dentro de JARVIS, sin salir de la app
-        nota('Se abrió una ventana de Tailscale. Al terminar, ciérrala: JARVIS sigue solo.');
+      if (e.currentTarget.dataset.accion === 'enlace') {       // se abre dentro de VIERNES, sin salir de la app
+        nota('Se abrió una ventana de Tailscale. Al terminar, ciérrala: VIERNES sigue solo.');
         const r = await a.telefono_abrir_enlace();
         if (r && !r.ok) nota(r.error || 'No pude abrir la ventana.', true);
         return;
@@ -135,7 +135,7 @@
     $('telNavegador').addEventListener('click', () => api() && api().telefono_abrir_enlace(true));
     $('telNuevo').addEventListener('click', () => cargar(true));
     $('telCopiar').addEventListener('click', async () => {
-      // Copia lo que está a la vista: el enlace de JARVIS, o el de Tailscale mientras falte aceptar algo.
+      // Copia lo que está a la vista: el enlace de VIERNES, o el de Tailscale mientras falte aceptar algo.
       const url = (_datos && _datos.enlace) || ((_datos && _datos.internet || {}).enlace) || '';
       if (!url) return;
       try { await navigator.clipboard.writeText(url); nota(_datos.enlace ? 'Enlace copiado (incluye el código de un solo uso).' : 'Enlace de Tailscale copiado.'); } catch (e) { nota('No pude copiar.', true); }
@@ -144,7 +144,7 @@
       const b = e.target.closest('[data-quitar]');
       if (!b) return;
       const fn = async () => { await api().telefono_quitar(b.dataset.quitar); cargar(); };
-      if (window._mostrarConfirmacion) window._mostrarConfirmacion('¿Quitar este teléfono?', 'Dejará de poder hablar con JARVIS hasta que escanees el código otra vez.', fn, { okText: 'Quitar', okColor: '#dc2626' });
+      if (window._mostrarConfirmacion) window._mostrarConfirmacion('¿Quitar este teléfono?', 'Dejará de poder hablar con VIERNES hasta que escanees el código otra vez.', fn, { okText: 'Quitar', okColor: '#dc2626' });
       else fn();
     });
     $('telSilenciar').addEventListener('change', (e) => api().telefono_silenciar_pc(e.target.checked));

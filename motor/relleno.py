@@ -1,7 +1,7 @@
-"""motor/relleno.py — que JARVIS nunca se quede en silencio muerto mientras una herramienta trabaja («Un momento, reviso»).
+"""motor/relleno.py — que VIERNES nunca se quede en silencio muerto mientras una herramienta trabaja («Un momento, reviso»).
 
 Problema que resuelve: al buscar en internet, leer el correo o crear un documento, el modelo calla hasta tener el resultado, y
-para quien habla eso se siente como «no me oyó». V3 lo resolvió con frases grabadas con la voz de JARVIS (`core/fluidez.py`); aquí se
+para quien habla eso se siente como «no me oyó». V3 lo resolvió con frases grabadas con la voz de VIERNES (`core/fluidez.py`); aquí se
 porta al motor V4 con las mismas reglas, ya medidas allí:
   · herramienta LENTA (red, correo, documentos…): confirmación a los 0,35 s («Buscando en internet, señor.», específica por herramienta);
     el resto, a los 0,7 s y solo si todavía sigue trabajando. Las instantáneas (hora, memoria, reposo…) nunca llevan relleno.
@@ -52,7 +52,7 @@ class Relleno:
         self.volumen_tono = float(r.get("volumen_tono", 0.10))
         # Tras DEVOLVER la herramienta, cuánto se sigue rellenando a la espera de la voz del modelo (medido en V3: ~1 s).
         # Pasado eso no se dicen más «sigo en ello»: la herramienta ya terminó y seguir hablando solo tapaba un error
-        # rápido (p. ej. document_creator rechazado en 0,06 s y JARVIS diciendo «estoy en ello» durante 16 s).
+        # rápido (p. ej. document_creator rechazado en 0,06 s y VIERNES diciendo «estoy en ello» durante 16 s).
         self.gracia_fin = float(r.get("gracia_fin_s", 1.5))
         self._t_fin = 0.0                     # cuándo devolvió el motor la(s) herramienta(s) del turno en curso
         self._reproducir, self._puede_sonar, self._t_audio_modelo = reproducir, puede_sonar, t_audio_modelo

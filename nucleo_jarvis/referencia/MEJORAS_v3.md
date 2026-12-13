@@ -1,4 +1,4 @@
-# Mejoras aplicadas a JARVIS (paquetes 1 y 2)
+# Mejoras aplicadas a VIERNES (paquetes 1 y 2)
 
 Copia de trabajo. El original quedó guardado en `backups/ORIGINAL_JARVIS_*.zip`
 y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volver).
@@ -7,8 +7,8 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 - **Modelo de voz nuevo** (`models/gemini-3.8-live`). Si la cuenta no lo tiene o lo rechaza,
   vuelve **solo** al anterior (`gemini-2.5-flash-native-audio-preview-12-2025`) y sigue.
   Forzar uno: `"live_model": "models/..."` en `config/api_keys.json`.
-- **Rellenar los silencios de las herramientas** (`core/fluidez.py`), con estilo JARVIS:
-  - a los 0,7 s, si la herramienta sigue y JARVIS no ha dicho nada: confirmación con su voz
+- **Rellenar los silencios de las herramientas** (`core/fluidez.py`), con estilo VIERNES:
+  - a los 0,7 s, si la herramienta sigue y VIERNES no ha dicho nada: confirmación con su voz
     ("Enseguida, señor.", "Consultando.", "Accediendo al sistema.")
   - tono suave de "procesando" a los 2,5 s y 11 s
   - avances a los 7 s y 16 s ("Sigue en curso, señor. Unos segundos más.", humor seco si tarda)
@@ -39,7 +39,7 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 8. Rama `vista_en_vivo` en `_execute_tool_inner`.
 
 ## Cómo probar
-1. Iniciar JARVIS normal. En la consola debe salir `[FLUIDEZ] ... frases de espera`.
+1. Iniciar VIERNES normal. En la consola debe salir `[FLUIDEZ] ... frases de espera`.
 2. Pedir algo lento ("busca noticias de hoy"): debe decir "Enseguida, señor." al instante
    (o el tono, si las frases aún no están grabadas) y dar avances si tarda.
 3. "Mira mi pantalla" → abrir cualquier programa → "¿qué estoy viendo?" / "guíame para…".
@@ -48,8 +48,8 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 
 ## Ajustes tras la primera prueba (28-sep)
 - **Interrumpir con la voz** (antes solo con la tecla/botón DETENER, porque el micrófono se
-  cierra mientras JARVIS habla). Ahora se escucha localmente: si el usuario habla claramente por
-  encima del eco durante ~0,3 s, JARVIS se calla, descarta lo que venía en camino y le llega lo
+  cierra mientras VIERNES habla). Ahora se escucha localmente: si el usuario habla claramente por
+  encima del eco durante ~0,3 s, VIERNES se calla, descarta lo que venía en camino y le llega lo
   que el usuario dijo. Umbral adaptativo al eco de cada equipo.
   Config: `"interrumpir_con_voz": false` para apagarlo; `"sensibilidad_interrupcion": 3.2`
   (por defecto 2.6; subirlo si se interrumpe solo con su propio eco, bajarlo si cuesta interrumpirlo).
@@ -63,8 +63,8 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
   vuelve al modelo anterior. Se borra el handle de reanudación al cambiar (evita "Invalid session handle").
 
 ## Modelo nuevo: causa encontrada (probar_modelo_nuevo.bat)
-- El modelo nuevo acepta TODO lo de JARVIS (71 herramientas, voz, idioma, compresión…).
-  Lo único que rechazaba: los mensajes de texto que JARVIS manda con `send_client_content`
+- El modelo nuevo acepta TODO lo de VIERNES (71 herramientas, voz, idioma, compresión…).
+  Lo único que rechazaba: los mensajes de texto que VIERNES manda con `send_client_content`
   **sin `role`** (`{"parts": [...]}`). El modelo anterior lo toleraba; el nuevo cierra con 1007.
 - Arreglo en UN punto: al conectar, `_poner_rol_a_mensajes(session)` envuelve
   `send_client_content` y añade `role: "user"` a todo turno que no lo traiga (los 14 envíos
@@ -83,15 +83,15 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 
 ## Modo profesor (pantalla y cámara)
 - `vista_en_vivo` con `guiar=true` ("guíame", "enséñame", "acompáñame paso a paso"):
-  JARVIS guía UN paso a la vez diciendo dónde está cada cosa, y cuando la pantalla cambia
+  VIERNES guía UN paso a la vez diciendo dónde está cada cosa, y cuando la pantalla cambia
   claramente (hizo el paso, abrió algo, salió un error) comenta POR SU CUENTA sin esperar
   pregunta: confirma, da el siguiente paso o avisa del error. Máx. 1 comentario cada 10 s,
-  nunca mientras el usuario habla ni mientras JARVIS habla o trabaja.
+  nunca mientras el usuario habla ni mientras VIERNES habla o trabaja.
 - El puntero del mouse se dibuja en la imagen (círculo rojo): "mueva el mouse a la derecha".
 - `modo=detalle`: una imagen más nítida (1920 px) para leer letra pequeña (código, errores).
 - La cámara usa el mismo mecanismo ("prende la cámara y mira esto").
 
-## Ventanita "JARVIS está viendo" (vista en vivo en pantalla)
+## Ventanita "VIERNES está viendo" (vista en vivo en pantalla)
 - Al decir "mira mi pantalla" / "prende la cámara" aparece abajo a la derecha una ventanita
   estilo HUD con la imagen en vivo (~5 cuadros/s), punto rojo de "en vivo" y la etiqueta
   PROFESOR cuando está guiando. La cámara se ve en espejo, como en videollamada.
@@ -109,18 +109,18 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 - Todo compila; config válida; sin repositorio git en la carpeta (nada se puede subir).
 - Probado en simulación: ventanita (pantalla, cámara, X, auto-apagado), frases de espera,
   interrupción por voz (voz sí corta; eco, golpes y aplausos no), búsquedas con caché.
-- Arreglos: 1) la X de la ventanita ahora le avisa a JARVIS que ya no ve (antes podía seguir
+- Arreglos: 1) la X de la ventanita ahora le avisa a VIERNES que ya no ve (antes podía seguir
   "viendo"); 2) si usted interrumpe, las frases de espera no vuelven a sonar; 3) "comparar"
   en búsquedas ya no pasa por otro modelo (~7 s menos); 4) fuente de noticias en el texto.
 
 ## Arreglo: "¿cómo estoy vestido?" no contestaba (28/09/2026)
 - Causa: la herramienta vieja `screen_process` decía "no tienes visión sin esta herramienta… después
-  quédate CALLADO". JARVIS la usaba con la cámara ya prendida y se quedaba mudo.
-- Ahora `screen_process` (cámara o pantalla) también va a la vista en vivo y JARVIS responde él mismo.
+  quédate CALLADO". VIERNES la usaba con la cámara ya prendida y se quedaba mudo.
+- Ahora `screen_process` (cámara o pantalla) también va a la vista en vivo y VIERNES responde él mismo.
 - Cuando usted habla con la vista prendida, se manda una imagen de ESE momento.
 - Los primeros cuadros negros de la cámara ya no se mandan; se espera la primera imagen con luz
   antes de que conteste.
-- En la consola sale "[VISION] imagen #N enviada a JARVIS" para verificar que las imágenes llegan.
+- En la consola sale "[VISION] imagen #N enviada a VIERNES" para verificar que las imágenes llegan.
 
 ## Paquete 3 — Motor de Correo y Gmail Nativo (28/09/2026)
 - **Cero fricción de Google Cloud:** Se eliminó la obligación de que los usuarios creen proyectos en Google Cloud Console, configuren pantallas de consentimiento OAuth o descarguen `credentials.json`.
@@ -134,7 +134,7 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 - **Referencias naturales por voz:** Mapeo de índices para órdenes tipo *"léeme el primer correo"*, *"léeme el correo 2"* o *"respóndele al último"*.
 - **Retrocompatibilidad:** Si un usuario avanzado ya tenía su `google_credentials.json` y `google_token.json`, se conserva como vía secundaria automática.
 
-## Arreglo: JARVIS "se pegaba" al prender la cámara (28/09/2026, noche)
+## Arreglo: VIERNES "se pegaba" al prender la cámara (28/09/2026, noche)
 - En el registro: tras prender la cámara, 9 s mudo y luego 23 s en contestar. Causa: la primera
   foto le llegaba MIENTRAS ejecutaba la orden (yo había puesto una espera ahí). Eso lo bloquea.
 - Ahora: la orden responde al instante; nunca se mandan fotos mientras trabaja una herramienta
@@ -146,7 +146,7 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 
 ## Paquete 4 — Auditoría Profunda, Anti-Eco y Optimización de Herramientas (28/09/2026)
 - **Eliminación del bucle de auto-interrupción acústica (Anti-Eco):**
-  - Causa detectada en `jarvis.log`: Cuando JARVIS hablaba por altavoces de laptop sin auriculares, el micrófono con ganancia AGC capturaba su propia voz. El umbral de barge-in (`minimo: 0.028, bloques: 15`) se disparaba en 240 ms, enviando audio a la nube y forzando al VAD de Google a responder `interrupted: True` (cortando la respuesta a mitad de frase 3 veces seguidas).
+  - Causa detectada en `jarvis.log`: Cuando VIERNES hablaba por altavoces de laptop sin auriculares, el micrófono con ganancia AGC capturaba su propia voz. El umbral de barge-in (`minimo: 0.028, bloques: 15`) se disparaba en 240 ms, enviando audio a la nube y forzando al VAD de Google a responder `interrupted: True` (cortando la respuesta a mitad de frase 3 veces seguidas).
   - Solución: Calibración del piso de barge-in a `factor: 3.2, minimo: 0.045, bloques: 18`, permitiendo que el usuario interrumpa con voz clara sin que los altavoces disparen cancelaciones falsas.
 - **Generación real de imágenes con IA (`actions/image_generation.py`):**
   - Antes: Archivo stub de 2 líneas devolviendo un mensaje estático sin generar nada.
@@ -161,7 +161,7 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 
 ## Paquete 5 — Eliminación de Cuellos de Botella, Poda Masiva de Tokens y Anti-Cuelgue (28/09/2026)
 - **Watchdog Anti-Cuelgue para el Estado "Pensando" (`main.py`):**
-  - Causa del bloqueo: `_marcar_procesando()` activaba `THINKING` ("Pensando") al terminar de hablar el usuario, pero carecía de temporizador de rescate. Si Gemini tardaba, el socket titubeaba o el modelo no emitía audio, JARVIS se quedaba congelado en "Pensando" indefinidamente.
+  - Causa del bloqueo: `_marcar_procesando()` activaba `THINKING` ("Pensando") al terminar de hablar el usuario, pero carecía de temporizador de rescate. Si Gemini tardaba, el socket titubeaba o el modelo no emitía audio, VIERNES se quedaba congelado en "Pensando" indefinidamente.
   - Solución: Temporizador de rescate automático de 8.0s en `_marcar_procesando()`. Si tras 8s no hay audio ni herramientas en curso, se limpia la fase de chat y la esfera retorna al estado de escucha receptivo automáticamente.
 - **Poda Masiva de Herramientas Duplicadas y Stubs (`config/api_keys.json`):**
   - Desactivadas 17 herramientas duplicadas o stubs pesados (`windows_settings`, `code_helper`, `dev_agent`, `auto_programmer`, `self_edit`, `file_processor`, `smart_file_organizer`, `unified_communications`, `proactive_automation`, `contextual_control`, `rules_engine`, `resolver_ejercicio`, `accessibility`, `accessibility_overlay`, `scheduler`, `goals`, `tareas`).
@@ -176,17 +176,17 @@ y `backups/originales/main.py` (doble clic en `restaurar_original.bat` para volv
 
 ## Modelo de voz: vuelta a gemini-3.8-live (29/09/2026)
 - `config/api_keys.json` tenía `"live_model"` forzado al modelo 2.5 (nota de "Velocidad (28-sep)").
-- Medido con la configuración real de JARVIS (prompt + 46 herramientas), fin de la voz → primer audio:
+- Medido con la configuración real de VIERNES (prompt + 46 herramientas), fin de la voz → primer audio:
   - `gemini-3.8-live`: 0,55 s (texto), 0,73 s (voz), 0,77 s (con imagen de la cámara). El audio
     del micrófono SÍ le llega por la vía nueva (`audio=` con `rate=16000`).
   - `gemini-2.5-flash-native-audio-preview-12-2025`: 1,6–3,5 s.
-- Ahora `"live_model": "models/gemini-3.8-live"`. Si el servidor lo rechaza al conectar, JARVIS
+- Ahora `"live_model": "models/gemini-3.8-live"`. Si el servidor lo rechaza al conectar, VIERNES
   vuelve solo al 2.5 (y ya no lo hace por un error suelto a mitad de una conversación que funcionaba).
 - Volver al anterior: `"live_model": "models/gemini-2.5-flash-native-audio-preview-12-2025"`.
 
 ## Paquete 6 — Calibración de Micrófono Físico y Supresión de Saludo Fantasma al Conectar (29/09/2026)
 - **Calibración Hardware del Micrófono Realtek (`core/mic_gain.py`, `config/api_keys.json`):**
-  - Causa del problema "JARVIS sordo": Medición física en el hardware de audio del usuario reveló ruido ambiental en ~0.0015 RMS y voz humana hablada normal en apenas ~0.0048 RMS. El umbral previo `UMBRAL_SILENCIO_VOZ = 0.007` trataba la voz real como silencio estricto, forzando ganancia 1.0x. El VAD de Gemini ignoraba ~0.0048 RMS como silencio, dejando a JARVIS mudo e insensible a la voz.
+  - Causa del problema "VIERNES sordo": Medición física en el hardware de audio del usuario reveló ruido ambiental en ~0.0015 RMS y voz humana hablada normal en apenas ~0.0048 RMS. El umbral previo `UMBRAL_SILENCIO_VOZ = 0.007` trataba la voz real como silencio estricto, forzando ganancia 1.0x. El VAD de Gemini ignoraba ~0.0048 RMS como silencio, dejando a VIERNES mudo e insensible a la voz.
   - Corrección aplicada:
     - `UMBRAL_SILENCIO_VOZ` ajustado a `0.002` (voz > 0.002 se amplifica limpiamente; silencio real < 0.002 no mete soplido).
     - `GANANCIA_MAX` ampliada a `12.0x` (eleva 0.0048 RMS a ~0.055 RMS objetivo, activando el VAD de Gemini al milisegundo).

@@ -6,7 +6,7 @@ decide `config/paths.py` (junto al .exe, o %LOCALAPPDATA%\\JARVIS-HRZ si esa es
 de solo lectura), pero `actions/gmail_control.py` y `actions/google_calendar.py`
 los buscaban en `Path(__file__).parent.parent/config`, que en modo frozen apunta
 DENTRO del bundle (`_internal/`). Resultado: configurabas Google correctamente y
-JARVIS seguía respondiendo "No se encontro google_credentials.json en config/".
+VIERNES seguía respondiendo "No se encontro google_credentials.json en config/".
 En desarrollo las dos rutas coinciden, así que el fallo era invisible.
 
 Ahora las dos herramientas pasan por aquí:
@@ -208,7 +208,7 @@ def get_credentials(scopes: list[str], port: int = 8090):
     except ImportError as e:
         return None, (
             "Faltan las librerias de Google en esta instalacion "
-            f"({e}). Reinstala JARVIS o ejecuta: pip install "
+            f"({e}). Reinstala VIERNES o ejecuta: pip install "
             "google-auth-oauthlib google-api-python-client"
         )
 

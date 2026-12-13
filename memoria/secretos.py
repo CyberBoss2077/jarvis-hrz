@@ -1,6 +1,6 @@
 """memoria/secretos.py — impide que contraseñas, llaves y tarjetas lleguen a la memoria.
 
-Problema que resuelve: JARVIS escucha todo y lo guarda para siempre (principio de no-olvido). Si el usuario dicta una
+Problema que resuelve: VIERNES escucha todo y lo guarda para siempre (principio de no-olvido). Si el usuario dicta una
 contraseña o una tarjeta, quedaría en claro en la base. Aquí se detecta y se reemplaza por «[SECRETO]» ANTES de escribir
 (constitución, regla 11). Es deliberadamente conservador: prefiere tapar de más a guardar un secreto.
 """

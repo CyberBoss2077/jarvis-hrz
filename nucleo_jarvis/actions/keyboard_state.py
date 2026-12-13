@@ -1,7 +1,7 @@
 """keyboard_state.py — Estado de las teclas de bloqueo del teclado.
 
 Por qué existe: pyautogui.write() manda la tecla física, no el carácter. Con
-Bloq Mayús activo, escribir 'a' produce 'A', así que todo el código que JARVIS
+Bloq Mayús activo, escribir 'a' produce 'A', así que todo el código que VIERNES
 teclea sale en mayúsculas y el ejercicio no compila (`if` pasa a `IF`, los
 nombres de variables cambian, etc.). Y al contrario: con Bloq Mayús activo, un
 carácter que se escribe con Shift sale en minúscula.

@@ -175,7 +175,7 @@ def _clean_temp(player=None) -> str:
         return total
 
     # [AUDITORÍA] Antes se borraba TODO %TEMP%, incluida la cola de la consola
-    # de JARVIS (jarvis_console_*) y, en la versión empaquetada, su propia
+    # de VIERNES (jarvis_console_*) y, en la versión empaquetada, su propia
     # carpeta _MEI* en uso. Además se contaba como "liberado" lo que no se
     # pudo borrar. Ahora se protegen esos elementos, solo se toca lo que tiene
     # más de 24 h y se mide lo que de verdad desapareció.
@@ -185,7 +185,7 @@ def _clean_temp(player=None) -> str:
     for entry in os.listdir(temp):
         full = os.path.join(temp, entry)
         baja = entry.lower()
-        if baja.startswith(("jarvis", "_mei")) or (propio and os.path.normcase(full) == propio):
+        if baja.startswith(("viernes", "jarvis", "_mei")) or (propio and os.path.normcase(full) == propio):
             continue
         try:
             if os.path.getmtime(full) > limite:

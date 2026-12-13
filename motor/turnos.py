@@ -1,12 +1,12 @@
 """motor/turnos.py — DUEÑO ÚNICO de las decisiones de tiempo: cuándo callar, cuándo dar por muerto un turno.
 
 Problema que resuelve: en V3 había ~6 vigilantes independientes (mudez, post-herramienta, estancado, "Pensando",
-GoAway…) con temporizadores propios que se pisaban (un empujón hacía hablar de nuevo a JARVIS justo después de
+GoAway…) con temporizadores propios que se pisaban (un empujón hacía hablar de nuevo a VIERNES justo después de
 que el usuario lo callara). Constitución, regla 7: aquí vive todo, y solo aquí.
 
 Estados: ESCUCHANDO · USUARIO_HABLA · PENSANDO · HABLANDO · HERRAMIENTA   (el nombre para la esfera se traduce en `nombre_ui`).
 
-Interrupción (usuario habla encima de JARVIS):
+Interrupción (usuario habla encima de VIERNES):
   1. El micrófono YA está limpio de eco (audio_io). Si su nivel supera max(nivel_min, residuo·factor) durante
      `ms` seguidos -> se PAUSA la voz (con desvanecido, sin borrar lo pendiente).
   2. Si el servidor confirma (transcribe al usuario o manda `interrupted`) -> se CORTA de verdad y se descarta lo que
@@ -47,7 +47,7 @@ class Turnos:
         self.herramientas = 0
         self.texto_usuario = ""              # lo dicho en este turno (para reenviarlo si hay mudez)
         self._t_texto = 0.0                  # último trozo transcrito del usuario
-        self._t_voz_local = 0.0              # última vez que el micrófono oyó voz (sin JARVIS hablando)
+        self._t_voz_local = 0.0              # última vez que el micrófono oyó voz (sin VIERNES hablando)
         self._t_ult_audio = 0.0              # último audio del modelo
         self._hubo_audio = True              # ¿ya contestó a lo último que se le dijo?
         self._t_barge_ini = 0.0
@@ -56,12 +56,12 @@ class Turnos:
         self._residuo = 0.0
         self._barge_t = 0.0                  # >0: posible interrupción ARMADA (micrófono abierto al servidor, voz SIN pausar)
         self._texto_modelo = ""
-        self._t_usuario_real = 0.0           # última transcripción del usuario que NO es eco de JARVIS              # lo último que dijo JARVIS (para reconocer su propio eco transcrito)
+        self._t_usuario_real = 0.0           # última transcripción del usuario que NO es eco de VIERNES              # lo último que dijo VIERNES (para reconocer su propio eco transcrito)
         self._t_ult_interrupcion = 0.0
         self._paso_mudez = 0
         self._paso_estancado = 0
         self._t_empujon = 0.0
-        self._t_voz_encima = 0.0             # última vez que el micrófono (limpio) superó el umbral MIENTRAS JARVIS hablaba
+        self._t_voz_encima = 0.0             # última vez que el micrófono (limpio) superó el umbral MIENTRAS VIERNES hablaba
         self._t_usuario_visto = 0.0          # última transcripción del usuario (aunque se ignore para la mudez)
         self._t_inicio_modelo = 0.0          # cuándo empezó a sonar el turno actual del modelo
         self._tool_en_turno = False          # este turno usó herramientas (su latencia se mide aparte: `hueco`)
@@ -69,7 +69,7 @@ class Turnos:
         self._t_fin_herramienta = 0.0
         self._t_reproduciendo = 0.0          # última vez que sonó voz (base del detector de estancamiento)
         # Detector de «sordera» (4-nov-2026): tras una interrupción el servidor siguió conectado pero dejó de
-        # transcribir y de contestar; JARVIS quedó en USUARIO_HABLA para siempre (45 s de voz enviada, 0 respuestas)
+        # transcribir y de contestar; VIERNES quedó en USUARIO_HABLA para siempre (45 s de voz enviada, 0 respuestas)
         # y el supervisor de mudez no actuaba porque nunca llegó texto del usuario. Aquí se cuenta la voz que SÍ
         # salió hacia el servidor sin que él diera ninguna señal de vida.
         self._sordo_ini = 0.0
@@ -110,7 +110,7 @@ class Turnos:
 
     # ------------------------------------------------------------------ eventos del servidor
     def on_usuario_texto(self, texto: str) -> None:
-        # Transcripción del usuario MIENTRAS JARVIS habla y sin pausa local pendiente: es alguien hablando encima
+        # Transcripción del usuario MIENTRAS VIERNES habla y sin pausa local pendiente: es alguien hablando encima
         # (o eco): el servidor decidirá si corta (`interrupted`). No es una frase nueva ni se le debe tratar como
         # "sin respuesta": antes esto reiniciaba el contador de mudez a media respuesta y disparaba un empujón y
         # hasta una reconexión con 24 s de voz aún pendientes (visto en la prueba real).
@@ -275,7 +275,7 @@ class Turnos:
     COMANDOS_INTERACCION = frozenset({"si", "sí", "no", "para", "detente", "cancela", "espera", "ok", "vale", "dale", "hecho"})
 
     def _es_eco_propio(self, texto: str) -> bool:
-        """¿La «voz del usuario» transcrita son palabras que acaba de decir JARVIS? (su eco por el altavoz)"""
+        """¿La «voz del usuario» transcrita son palabras que acaba de decir VIERNES? (su eco por el altavoz)"""
         p = self._palabras(texto)
         if not p:
             return True

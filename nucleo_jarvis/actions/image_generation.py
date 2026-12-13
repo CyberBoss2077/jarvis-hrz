@@ -1,8 +1,8 @@
-"""image_generation.py — Generación real de imágenes con IA para JARVIS.
+"""image_generation.py — Generación real de imágenes con IA para VIERNES.
 
 Utiliza Pollinations.ai (sin API key, gratuito y de alta calidad con FLUX / SDXL).
 Guarda la imagen en ~/Pictures/JARVIS_Generadas/ y la muestra automáticamente
-en el widget y chat de JARVIS.
+en el widget y chat de VIERNES.
 """
 from __future__ import annotations
 
@@ -20,13 +20,13 @@ def _get_save_dir() -> Path:
         pictures.mkdir(parents=True, exist_ok=True)
         return pictures
     except Exception:
-        fallback = Path.home() / "Downloads" / "Archivos Jarvis" / "Imagenes"
+        fallback = Path.home() / "Downloads" / "Archivos Viernes" / "Imagenes"
         fallback.mkdir(parents=True, exist_ok=True)
         return fallback
 
 
 def image_generation(parameters: dict, player=None) -> str:
-    """Genera una imagen con IA y la proyecta en la interfaz de JARVIS."""
+    """Genera una imagen con IA y la proyecta en la interfaz de VIERNES."""
     prompt = (parameters.get("prompt") or "").strip()
     if not prompt:
         return "Por favor describe la imagen que deseas que genere."
@@ -79,7 +79,7 @@ def image_generation(parameters: dict, player=None) -> str:
         file_path = save_dir / filename
         file_path.write_bytes(image_data)
 
-        # Mostrar en la interfaz visual de JARVIS si la UI está disponible
+        # Mostrar en la interfaz visual de VIERNES si la UI está disponible
         if player is not None:
             try:
                 if hasattr(player, "widget_mostrar_imagen"):

@@ -1,4 +1,4 @@
-"""Métricas locales de la voz de JARVIS (Fase 0: solo medir, no cambia nada).
+"""Métricas locales de la voz de VIERNES (Fase 0: solo medir, no cambia nada).
 
 Guarda un evento por línea en `datos/metricas_voz.jsonl` (JSON Lines) para poder
 responder con NÚMEROS a «¿tarda?», «¿se pega?», «¿se le puede interrumpir?».
@@ -85,7 +85,7 @@ _f_colgado = None
 def latido(segundos: float = 10.0) -> None:
     """Vigilante de cuelgues: si nadie lo vuelve a llamar en `segundos`, vuelca la
     pila de TODOS los hilos a `datos/jarvis_colgado.log`. Así, la próxima vez que
-    JARVIS se congele, queda escrito dónde estaba atascado en vez de suponerlo."""
+    VIERNES se congele, queda escrito dónde estaba atascado en vez de suponerlo."""
     global _f_colgado
     try:
         import faulthandler

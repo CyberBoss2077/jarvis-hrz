@@ -1,7 +1,7 @@
-"""widget.py — Widget flotante de JARVIS para el modo segundo plano.
+"""widget.py — Widget flotante de VIERNES para el modo segundo plano.
 
 Cuando el modo segundo plano está activo, cerrar o minimizar la ventana
-principal no termina el programa: la ventana se oculta y JARVIS queda como un
+principal no termina el programa: la ventana se oculta y VIERNES queda como un
 widget pequeño, sin marco, translúcido y siempre por encima del resto de
 aplicaciones. Se puede arrastrar a cualquier parte de la pantalla y su posición
 se recuerda para el siguiente arranque.
@@ -351,12 +351,12 @@ def _pos_inicial(alto: int = _ALTO_BARRA) -> tuple:
     return _a_logico(x, y)
 
 
-def _hwnd_widget(titulo: str = "JARVIS"):
+def _hwnd_widget(titulo: str = "VIERNES"):
     """Handle nativo de la ventana del widget, o None si no está creada.
 
-    Se busca por título exacto ("JARVIS"; la ventana principal es "JARVIS AI"),
+    Se busca por título exacto ("VIERNES"; la ventana principal es "VIERNES AI"),
     pero además se exige que pertenezca a ESTE proceso. Sin ese filtro, una
-    instancia anterior de JARVIS que quedara colgada devolvería su ventana y el
+    instancia anterior de VIERNES que quedara colgada devolvería su ventana y el
     arrastre movería la del proceso equivocado.
     """
     try:
@@ -388,7 +388,7 @@ def _hwnd_widget(titulo: str = "JARVIS"):
         return None
 
 
-def _redondear_ventana(titulo: str = "JARVIS") -> bool:
+def _redondear_ventana(titulo: str = "VIERNES") -> bool:
     """Pide a Windows (DWM) que redondee las esquinas de la ventana del widget.
 
     Se hace a nivel de compositor porque el contenido de WebView2 no admite
@@ -490,7 +490,7 @@ class WidgetApi:
             return {"ok": False, "error": str(e)}
 
     def abrir_ventana(self):
-        """Vuelve a la ventana principal de JARVIS y esconde el widget."""
+        """Vuelve a la ventana principal de VIERNES y esconde el widget."""
         try:
             self._w.ui.restaurar_desde_widget()
             return {"ok": True}
@@ -573,7 +573,7 @@ class JarvisWidget:
         # manteniendo fijo el borde inferior.
         self._alto_actual = _ALTO_BARRA
         self._expandido = False          # panel de respuesta abierto
-        self._vista = False              # vista en vivo integrada (JARVIS mirando la pantalla)
+        self._vista = False              # vista en vivo integrada (VIERNES mirando la pantalla)
         # Quien sabe qué hay para mirar y cómo cambiarlo (lo pone el motor): objetivos(), elegir(), cerrar().
         self.vision_api = None
         # Fotogramas de la vista: el hilo de captura deja el último y vuelve; un hilo propio lo pinta.
@@ -708,7 +708,7 @@ class JarvisWidget:
               f"(diseño {_ancho_css()}x{_ALTO_BARRA} px CSS)")
         try:
             self.window = webview.create_window(
-                "JARVIS",
+                "VIERNES",
                 url=html_path,
                 js_api=self._api,
                 width=_ancho_fis,
@@ -781,7 +781,7 @@ class JarvisWidget:
 
     def _al_cerrar(self):
         """El widget desapareció. Si era la única interfaz visible, se recupera
-        la ventana principal para no dejar a JARVIS sin nada en pantalla."""
+        la ventana principal para no dejar a VIERNES sin nada en pantalla."""
         self.window = None
         era_la_interfaz = self._visible
         self._visible = False
@@ -827,7 +827,7 @@ class JarvisWidget:
             pass
 
     def set_state(self, estado: str):
-        """Refleja el estado de JARVIS (MUTED / LISTENING / THINKING / SPEAKING / WRITING)."""
+        """Refleja el estado de VIERNES (MUTED / LISTENING / THINKING / SPEAKING / WRITING)."""
         self._estado = estado or "MUTED"
         if not self.visible:
             return
@@ -841,7 +841,7 @@ class JarvisWidget:
         self._eval(f"if(window.wSetTema) wSetTema('{limpio}');")
 
     def set_texto(self, texto: str):
-        """Muestra en el widget lo que JARVIS está diciendo.
+        """Muestra en el widget lo que VIERNES está diciendo.
 
         El texto va al panel, que se despliega hacia arriba. Si ya hay una imagen
         puesta para esta respuesta, se conserva (no se vuelve a cargar).

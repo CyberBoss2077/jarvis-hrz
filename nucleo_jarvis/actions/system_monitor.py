@@ -1,4 +1,4 @@
-"""system_monitor.py — Métricas del equipo para JARVIS.
+"""system_monitor.py — Métricas del equipo para VIERNES.
 
 [AUDITORÍA] Antes ignoraba `action` y siempre devolvía "CPU | RAM | Battery",
 incluso para `kill` (el modelo creía haber cerrado el proceso). Además la
@@ -184,7 +184,7 @@ def _kill(nombre: str) -> str:
             rechazados.append(f"{pn} ({e})")
     if not cerrados:
         return (f"No cerré nada: {', '.join(sorted(set(rechazados)))} es un proceso del "
-                "sistema o de JARVIS y cerrarlo podría colgar el equipo.")
+                "sistema o de VIERNES y cerrarlo podría colgar el equipo.")
     gone, alive = psutil.wait_procs(
         [p for p in objetivos if (p.info.get("name") or "").lower() not in _PROTEGIDOS
          and p.info.get("pid") not in (propio, 0, 4)], timeout=3)

@@ -1,4 +1,4 @@
-"""actualizaciones.py — ¿Hay una versión de JARVIS más nueva que la instalada?
+"""actualizaciones.py — ¿Hay una versión de VIERNES más nueva que la instalada?
 
 Esta build es de código abierto: no consulta ningún servidor de versiones.
 Las versiones se publican en GitHub, así que aquí no hay nada que comprobar y

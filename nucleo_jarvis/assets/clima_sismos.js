@@ -455,7 +455,7 @@
     if (txt) txt.textContent = activa ? ('En vivo · cada ' + ((v && v.intervalo_s) || 45) + ' s') : 'Vigilancia apagada';
     chip.title = activa
       ? ('Revisando USGS y EMSC en segundo plano.' + (v.ultima_revision ? ' Última revisión: ' + v.ultima_revision + '.' : ''))
-      : 'JARVIS no está vigilando en segundo plano: no habrá avisos automáticos.';
+      : 'VIERNES no está vigilando en segundo plano: no habrá avisos automáticos.';
   }
 
   function renderSismos(d) {
@@ -541,10 +541,10 @@
               '<span>' + (vigActiva
                 ? ('Revisa cada ' + esc(v.intervalo_s) + ' s y anuncia lo ocurrido en los últimos ' + esc(v.frescura_min) + ' min.' +
                    (v.ultima_revision ? ' Última revisión ' + esc(v.ultima_revision) + '.' : ' Primera revisión en unos segundos.'))
-                : 'Encendela para que JARVIS te avise en voz alta apenas se registre un sismo.') +
+                : 'Encendela para que VIERNES te avise en voz alta apenas se registre un sismo.') +
               (v && v.error ? '<em>Último error: ' + esc(v.error) + '</em>' : '') + '</span></div>' +
             '</div>' +
-            interruptor('sismoAlertasOn', 'Avisarme en voz alta', 'Tono de emergencia + aviso hablado de JARVIS', vigActiva || (!v && cfg.alertas)) +
+            interruptor('sismoAlertasOn', 'Avisarme en voz alta', 'Tono de emergencia + aviso hablado de VIERNES', vigActiva || (!v && cfg.alertas)) +
             interruptor('sismoSonidoTodos', 'Tono suave en los menores', 'Un clic discreto en los que no llegan al umbral', cfg.sonido_todos) +
             campoSlider('sismoMagVoz', 'Avisar desde magnitud', cfg.mag_voz != null ? cfg.mag_voz : 4, 2, 8, 0.5,
               'M ' + (cfg.mag_voz != null ? cfg.mag_voz : 4), pistaMag(cfg.mag_voz != null ? cfg.mag_voz : 4), 'M 2', 'M 8') +
@@ -775,10 +775,10 @@
 
   // ---- Clima pedido por voz ----
   // Python (actions/weather_report.py) manda los mismos datos de obtener_clima() y se abre el panel del clima
-  // mientras JARVIS lo cuenta. Se cierra solo unos segundos después de que JARVIS termina de hablar, salvo que
+  // mientras VIERNES lo cuenta. Se cierra solo unos segundos después de que VIERNES termina de hablar, salvo que
   // el usuario lo toque (entonces se queda hasta que lo cierre él).
-  // Cierre: abierta mientras JARVIS habla o piensa; cuando calla, se cierra a los CLIMA_CIERRE_MS. Si se abrió con
-  // JARVIS ya callado, a los CLIMA_SIN_HABLA_MS. Siempre se ve al menos CLIMA_MIN_MS; tocarla da CLIMA_LEYENDO_MS más.
+  // Cierre: abierta mientras VIERNES habla o piensa; cuando calla, se cierra a los CLIMA_CIERRE_MS. Si se abrió con
+  // VIERNES ya callado, a los CLIMA_SIN_HABLA_MS. Siempre se ve al menos CLIMA_MIN_MS; tocarla da CLIMA_LEYENDO_MS más.
   let climaVoz = null;          // {t0, hablo, toque, t, tope}
   let estadoEsfera = '';
   const CLIMA_CIERRE_MS = 2000, CLIMA_SIN_HABLA_MS = 15000, CLIMA_MIN_MS = 8000, CLIMA_LEYENDO_MS = 25000, CLIMA_MAX_MS = 120000;
@@ -807,7 +807,7 @@
     if (o && climaVoz) o.classList.add('hidden');
     climaVoz = null;
   }
-  // El usuario interrumpió a JARVIS: el clima abierto por voz se cierra ya (el abierto a mano, climaVoz = null, no).
+  // El usuario interrumpió a VIERNES: el clima abierto por voz se cierra ya (el abierto a mano, climaVoz = null, no).
   window.climaCerrarAuto = function () { if (climaVoz) cerrarClimaVoz(); };
   window.climaEstado = function (nombre) {
     estadoEsfera = String(nombre || '');

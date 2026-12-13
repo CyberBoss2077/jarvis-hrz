@@ -1,4 +1,4 @@
-"""mic_gain.py — Control automático de ganancia del micrófono de JARVIS.
+"""mic_gain.py — Control automático de ganancia del micrófono de VIERNES.
 
 POR QUÉ EXISTE
 
@@ -14,10 +14,10 @@ Hay tres consumidores del audio del micrófono, y los tres dependen del volumen:
      habla muy débil el reconocedor falla aunque el audio le llegue entero.
   3. El VAD de Gemini en la nube, que decide cuándo empieza y acaba tu turno.
      Este es el importante y el que explica el "ni procesa": una vez la ventana
-     de atención está abierta, JARVIS transmite TODO el audio sin mirar el
+     de atención está abierta, VIERNES transmite TODO el audio sin mirar el
      nivel, así que tu voz sí sale del equipo. Pero si llega demasiado débil,
      el servidor no da por empezado el turno y no contesta nunca. Desde fuera
-     parece que JARVIS no escucha, cuando en realidad sí recibió el audio.
+     parece que VIERNES no escucha, cuando en realidad sí recibió el audio.
 
 La solución es normalizar el volumen UNA vez, a la entrada, para que los tres
 vean una señal en el rango que esperan. Así un micrófono flojo se comporta como

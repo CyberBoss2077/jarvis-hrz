@@ -1,4 +1,4 @@
-"""git_control.py — Control completo de Git y GitHub desde JARVIS.
+"""git_control.py — Control completo de Git y GitHub desde VIERNES.
 
 Permite clonar repos, hacer commits, push, pull, branches, PRs, ver status, log, etc.
 Usa el token de GitHub guardado en config/api_keys.json como "github_token"
@@ -511,7 +511,7 @@ def _edit_file(params):
     repo = params.get("repo", "").strip()
     file_path = params.get("file_path", "").strip()
     content = params.get("content", "").strip()
-    message = params.get("message", "").strip() or f"Update {file_path} via JARVIS"
+    message = params.get("message", "").strip() or f"Update {file_path} via VIERNES"
     if not repo or not file_path:
         return "Necesito repo ('user/repo') y file_path."
     if not content:
@@ -556,7 +556,7 @@ def _delete_file(params):
         return "Necesito el github_token."
     repo = params.get("repo", "").strip()
     file_path = params.get("file_path", "").strip()
-    message = params.get("message", "").strip() or f"Delete {file_path} via JARVIS"
+    message = params.get("message", "").strip() or f"Delete {file_path} via VIERNES"
     if not repo or not file_path:
         return "Necesito repo y file_path."
 

@@ -1,5 +1,5 @@
 """Morning brief: genera datos exactos (hora, fecha, saludo, ubicación) usando
-la hora REAL del sistema, para que JARVIS no invente la hora con su reloj UTC."""
+la hora REAL del sistema, para que VIERNES no invente la hora con su reloj UTC."""
 
 import json
 from pathlib import Path
@@ -36,7 +36,7 @@ def _saludo(hour: int) -> str:
 
 
 def _tratamiento() -> str:
-    """Cómo quiere el usuario que JARVIS se dirija a él (configurable)."""
+    """Cómo quiere el usuario que VIERNES se dirija a él (configurable)."""
     try:
         cfg = json.loads(_config_path().read_text(encoding="utf-8"))
         valores = cfg.get("user_honorifics")
@@ -85,7 +85,7 @@ def _agenda_de_hoy(now: datetime) -> str:
 
     Solo se incluye lo de HOY y lo que todavía no ha pasado ni se ha completado.
     Un recordatorio que ya sonó ayer no es agenda, es historial, y meterlo haría
-    que JARVIS lea cosas viejas como si estuvieran pendientes.
+    que VIERNES lea cosas viejas como si estuvieran pendientes.
 
     Cada bloque va en su propio try: si falla el módulo de tareas, los
     recordatorios tienen que salir igual. Un informe incompleto sirve; uno que
@@ -196,7 +196,7 @@ def morning_brief(parameters: dict, player=None) -> str:
     agenda_txt = _agenda_de_hoy(now)
 
     # Titulares reales del país del usuario: el informe del día incluye noticias,
-    # así JARVIS no tiene que inventarlas ni omitirlas.
+    # así VIERNES no tiene que inventarlas ni omitirlas.
     noticias_txt = ""
     try:
         from actions.noticias import obtener_noticias
@@ -216,7 +216,7 @@ def morning_brief(parameters: dict, player=None) -> str:
 
     # El resultado tiene DOS partes bien separadas, y la separación es el arreglo
     # de un fallo real: antes los datos y las instrucciones de presentación iban
-    # en un mismo texto, y JARVIS daba el informe y después LEÍA EN VOZ ALTA las
+    # en un mismo texto, y VIERNES daba el informe y después LEÍA EN VOZ ALTA las
     # instrucciones de cómo darlo («…da el reporte matutino de esta manera…»).
     # Ahora el cuerpo son SOLO datos y el «cómo presentarlo» va en el bloque
     # delimitado que main.py aparta antes de que nada llegue al usuario.
@@ -252,13 +252,13 @@ def morning_brief(parameters: dict, player=None) -> str:
 #  Informe automático al arrancar
 # ══════════════════════════════════════════════════════════════════════
 #
-# El informe es una ORDEN del usuario, no algo que JARVIS deba soltar por su
+# El informe es una ORDEN del usuario, no algo que VIERNES deba soltar por su
 # cuenta. Por eso el automático viene APAGADO: lo normal es pedirlo ("dame el
-# informe del día", "buenos días JARVIS") y que aparezca cuando se pide.
+# informe del día", "buenos días VIERNES") y que aparezca cuando se pide.
 #
 # Antes esto no era opcional y tampoco tenía memoria: `already_briefed_today`
 # devolvía False siempre y `mark_briefed` no hacía nada, así que el único freno
-# real era "una vez por arranque". Abrir JARVIS tres veces por la mañana daba
+# real era "una vez por arranque". Abrir VIERNES tres veces por la mañana daba
 # tres informes seguidos de 80 segundos de voz que nadie había pedido.
 
 # Hora tope para el informe automático. Es un saludo de comienzo de día: a las
@@ -312,7 +312,7 @@ def mark_briefed() -> None:
 def toca_informe_automatico(now: datetime | None = None) -> tuple[bool, str]:
     """¿Corresponde dar el informe solo, al arrancar? Devuelve (sí/no, motivo).
 
-    El motivo se devuelve para poder dejarlo en el log: "JARVIS no me saludó por
+    El motivo se devuelve para poder dejarlo en el log: "VIERNES no me saludó por
     la mañana" tiene tres causas posibles (apagado, tarde, ya se dio hoy) y
     conviene poder distinguirlas sin adivinar.
     """

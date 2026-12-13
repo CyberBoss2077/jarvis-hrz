@@ -1,4 +1,4 @@
-"""session.py — Manejo de la sesión local de JARVIS (inicio de sesión único).
+"""session.py — Manejo de la sesión local de VIERNES (inicio de sesión único).
 
 Esta build de código abierto no tiene cuentas ni planes de pago: `load_session()`
 devuelve siempre una sesión local con todas las funciones habilitadas. El perfil

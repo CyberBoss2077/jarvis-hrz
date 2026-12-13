@@ -165,27 +165,42 @@ VOZ_MINIMA_DESPERTAR_SEG = 0.35
 
 # Palabras que cuentan como llamada.
 #
-# "jarvis" a secas NO basta. El modelo pequeño de español no tiene esa palabra
-# como tal y devuelve lo más parecido que encuentra, así que una llamada perfecta
-# sale transcrita como "yarvis", "jarbis" o "charvis" según cómo caiga la
-# pronunciación. Con una sola forma aceptada, esas llamadas se descartaban en
-# silencio: es exactamente el "a veces me oye y a veces no".
+# Con "viernes" el problema es el OPUESTO al que había con "jarvis", y conviene
+# entenderlo antes de tocar esta lista:
 #
-# El coste de equivocarse es ASIMÉTRICO y conviene tenerlo presente al tocar esta
-# lista: un falso positivo abre la ventana de escucha unos segundos y no pasa
-# nada más (si nadie habla, expira sola); un falso negativo obliga al usuario a
-# repetirse y parece que JARVIS está roto. Por eso se prefiere pasarse de
-# generoso. Aun así no se meten formas de una sola sílaba ni palabras reales
-# frecuentes, que dispararían con cualquier conversación de fondo.
+#   · "jarvis" no existe en el modelo pequeño de español, así que Vosk devolvía
+#     lo más parecido que encontraba ("yarvis", "jarbis", "charvis") y había que
+#     aceptar diez variantes fonéticas para no perder llamadas.
+#   · "viernes" SÍ está en el vocabulario del modelo. Se transcribe bien y casi
+#     no necesita variantes: solo la confusión v/b (que en español son el mismo
+#     sonido) y la 's' final que a veces se pierde al cortar el lote de audio.
+#
+# A cambio, el coste de equivocarse se da vuelta. Antes un falso positivo era
+# gratis y un falso negativo era el problema, así que se prefería pasarse de
+# generoso. Ahora la palabra es un día de la semana que el usuario dice en
+# conversación normal ("el viernes voy al cine"), y cada falso positivo abre el
+# micrófono a la nube sin que nadie lo haya llamado. Por eso la lista se queda
+# corta y el filtro de abajo (_ANTES_DE_DIA) descarta el uso como fecha.
 PALABRAS_CLAVE = (
-    "jarvis", "yarvis", "jarbis", "yarbis",
-    "charvis", "sharvis", "harvis",
-    "jervis", "yervis", "garvis",
-    # Formas truncadas: pasa a menudo que la 's' final se pierde en el corte del
-    # lote de audio. Se dejan porque tienen dos sílabas y una 'v' o 'b' en medio,
-    # así que no colisionan con nada de uso corriente en español.
-    "jarvi", "yarvi", "jarbi", "yarbi",
+    "viernes", "biernes",
+    # Formas truncadas: la 's' final se pierde a menudo en el corte del lote de
+    # audio. Siguen teniendo dos sílabas, así que no colisionan con nada corto.
+    "vierne", "bierne",
 )
+
+# Determinantes y preposiciones que delatan que "viernes" es el DÍA y no una
+# llamada. Nadie llama al asistente diciendo "el viernes" o "hasta el viernes",
+# así que cuando la palabra viene detrás de una de estas se ignora.
+#
+# Para que esto sirva de algo, estas palabras TIENEN que estar en la gramática
+# de Vosk (abajo, en _DISTRACTORES): la gramática limita lo que el modelo puede
+# transcribir, y si no puede emitir "el", nunca vería "el viernes" y el filtro
+# no se aplicaría nunca.
+_ANTES_DE_DIA = frozenset((
+    "el", "este", "ese", "aquel", "los", "esos", "del", "al",
+    "proximo", "proximos", "pasado", "pasados", "siguiente", "cada",
+    "otro", "mismo", "un", "algun", "hasta",
+))
 
 # La gramática de Vosk se restringe a un puñado de palabras: el reconocimiento se
 # vuelve muchísimo más rápido y ligero que transcribir todo el español.
@@ -198,7 +213,11 @@ PALABRAS_CLAVE = (
 # español; las que no lo estén, Vosk las ignora sin avisar.
 _DISTRACTORES = (
     "oye", "hey", "che", "escucha", "ya", "para", "gracias", "bueno",
-    "claro", "vamos", "dale", "servicio", "javier", "jarra", "harris",
+    "claro", "vamos", "dale", "servicio",
+    # Determinantes que acompañan a "viernes" cuando es el día. Están aquí para
+    # que Vosk PUEDA transcribirlos y _ANTES_DE_DIA tenga algo que mirar.
+    "el", "este", "ese", "los", "del", "al", "un", "cada", "hasta",
+    "proximo", "pasado", "siguiente", "otro", "mismo",
     # Se suman palabras llanas y muy frecuentes para que la conversación normal
     # tenga dónde encajar. Hacen falta más que antes: al aceptar variantes de
     # "jarvis", la gramática se ha vuelto más permisiva y necesita más contrapeso.
@@ -955,10 +974,23 @@ _TILDES = str.maketrans("áéíóúü", "aeiouu")
 def _contiene_clave(texto: str) -> bool:
     """¿Aparece la llamada en lo que transcribió Vosk?
 
-    Se normalizan tildes porque el modelo español las emite a veces ("járvis") y
+    Se normalizan tildes porque el modelo español las emite a veces y
     una comparación literal las dejaría fuera.
+
+    Las apariciones precedidas por un determinante (_ANTES_DE_DIA) se descartan:
+    ahí "viernes" es el día de la semana, no el nombre del asistente.
     """
     t = (texto or "").lower().translate(_TILDES)
     if not t:
         return False
-    return any(p in t for p in PALABRAS_CLAVE)
+    palabras = t.split()
+    for i, w in enumerate(palabras):
+        if not any(p in w for p in PALABRAS_CLAVE):
+            continue
+        # "el viernes", "hasta el viernes", "los viernes por la tarde": es la
+        # fecha, no una llamada. Se mira solo la palabra inmediatamente
+        # anterior; con eso alcanza, porque el determinante siempre va pegado.
+        if i and palabras[i - 1] in _ANTES_DE_DIA:
+            continue
+        return True
+    return False

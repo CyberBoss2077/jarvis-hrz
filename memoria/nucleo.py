@@ -32,7 +32,7 @@ DEFECTOS: dict = {
     "buffer_turno_s": 20.0,         # un turno largo se parte cada tanto para no perderlo si se cae el programa
     "espera_cola_s": 0.3,           # cuánto espera `recordar` a que se escriba lo recién guardado
     "copia_cada_h": 6.0,            # si hubo cambios, la copia de hoy se refresca cada tantas horas (además de al cerrar)
-    # Qué se guarda. Por defecto SOLO los datos importantes que JARVIS decide anotar (guardar_dato).
+    # Qué se guarda. Por defecto SOLO los datos importantes que VIERNES decide anotar (guardar_dato).
     # Las conversaciones palabra por palabra y el registro de herramientas quedan apagados.
     "guardar_conversaciones": False,
     "guardar_acciones": False,
@@ -41,7 +41,7 @@ DEFECTOS: dict = {
 _PARADAS = set("""
 de la el los las un una unos unas y o u que en a al del mi mis tu tus su sus es son fue era eres soy ser estar esta estan
 cuando como donde quien quienes cual cuales cuanto cuantos cuantas me te se lo le les por para con sin sobre hay ha he has
-hemos han ya mas muy si no yo tu nos eso esa ese esto esta estos estas aquel jarvis dime digame dijo dije dijiste dijimos
+hemos han ya mas muy si no yo tu nos eso esa ese esto esta estos estas aquel dime digame dijo dije dijiste dijimos
 dicho recuerdas recuerda recuerde acuerdas acuerdo sabes sabe saber hablamos hable hablo conversamos platicamos comente
 comentamos cuenta cuentame cosa cosas algo alguna algun tambien pero porque entonces aqui alli ahi vez veces dia
 ayer hoy anoche anteayer semana pasada pasado esta este
@@ -329,7 +329,7 @@ class Memoria:
                                       (sid, ts, rol, texto)))
 
     def registrar_evento(self, tipo: str, nombre: str = "", detalle: str = "") -> None:
-        """Lo que JARVIS hizo (herramientas ejecutadas): así puede responder «¿qué hiciste ayer?»."""
+        """Lo que VIERNES hizo (herramientas ejecutadas): así puede responder «¿qué hiciste ayer?»."""
         if not self.cfg.get("guardar_acciones") or self._privado or self._cerrada:
             return
         sid, ts = self.sesion_id, time.time()
@@ -571,7 +571,7 @@ class Memoria:
 
     # ------------------------------------------------------------------ ficha y resumen
     def ficha(self) -> str:
-        """Lo que JARVIS sabe del usuario, listo para el prompt. Tope de tokens; los datos «fijos» nunca se recortan."""
+        """Lo que VIERNES sabe del usuario, listo para el prompt. Tope de tokens; los datos «fijos» nunca se recortan."""
         t0 = time.perf_counter()
         try:
             c = self._lector()
@@ -751,7 +751,7 @@ class Memoria:
         """Red de recuerdos: núcleo → categorías → recuerdos. Además, dos recuerdos quedan conectados entre sí cuando
         comparten un nombre o una palabra clave (p. ej. «hermana: Laura» y «cumpleaños de Laura»): es la asociación
         real que hay en los datos, no decoración. Todo deriva de la base; no se guarda nada nuevo."""
-        nodos: list[dict] = [{"id": "nucleo", "tipo": "nucleo", "label": "JARVIS"}]
+        nodos: list[dict] = [{"id": "nucleo", "tipo": "nucleo", "label": "VIERNES"}]
         enlaces: list[list[str]] = []
         datos = c.execute("SELECT id, categoria, clave, valor, usos, fijo, actualizado FROM hechos "
                           "WHERE vigente=1 AND borrado_ts IS NULL ORDER BY fijo DESC, usos DESC, actualizado DESC LIMIT ?",

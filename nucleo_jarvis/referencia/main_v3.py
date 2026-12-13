@@ -12,15 +12,15 @@ except Exception:
     pass
   
 if _gpu_enabled:
-    print("[JARVIS] GPU Acceleration enabled.")
+    print("[VIERNES] GPU Acceleration enabled.")
 else:
-    print("[JARVIS] Standard rendering mode.")
+    print("[VIERNES] Standard rendering mode.")
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from config.beta_config import is_pro_tool, check_daily_limit, increment_calls, pro_tool_message, daily_limit_message
 from memory.conversation_manager import create_conversation, add_message, add_message_bg
-# Separación entre lo que JARVIS dice y lo que se le ordena. Ver core/marcas.py:
+# Separación entre lo que VIERNES dice y lo que se le ordena. Ver core/marcas.py:
 # es lo que evita que recite en voz alta las instrucciones internas.
 from core.marcas import MARCA_INICIO, separar_instrucciones
 from core import metricas_voz as _mv  # [MEJORA] Fase 0: medir la voz (solo local)
@@ -64,7 +64,7 @@ def _ct_user32():
 
 
 def _es_ventana_del_usuario(hwnd) -> bool:
-    """¿Es una ventana real del usuario, y no de JARVIS ni del sistema?
+    """¿Es una ventana real del usuario, y no de VIERNES ni del sistema?
 
     El descarte se hace por PID, no por título. Filtrar por la palabra "jarvis"
     descartaba ventanas legítimas del usuario: el editor abierto en la carpeta
@@ -83,7 +83,7 @@ def _es_ventana_del_usuario(hwnd) -> bool:
         if not user32.IsWindowVisible(hwnd):
             return False
 
-        # Ventanas de este propio proceso (JARVIS): fuera.
+        # Ventanas de este propio proceso (VIERNES): fuera.
         pid = wintypes.DWORD()
         user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
         if pid.value == ctypes.windll.kernel32.GetCurrentProcessId():
@@ -170,7 +170,7 @@ def _buscar_ventana_minimizada() -> int | None:
     """La ventana minimizada más grande del usuario.
 
     Respaldo para "restaura la ventana" cuando no hay memoria de qué minimizó
-    JARVIS (por ejemplo si la minimizó el usuario a mano).
+    VIERNES (por ejemplo si la minimizó el usuario a mano).
     """
     try:
         import ctypes
@@ -198,7 +198,7 @@ def _buscar_ventana_minimizada() -> int | None:
 
 
 def _buscar_ventana_usuario() -> int | None:
-    """Respaldo: la ventana visible más grande que no sea de JARVIS ni del sistema.
+    """Respaldo: la ventana visible más grande que no sea de VIERNES ni del sistema.
 
     Se usa cuando _last_user_hwnd está vacío o ya no es válido (la ventana se
     cerró), para que minimizar/maximizar no se queden sin hacer nada.
@@ -256,7 +256,7 @@ _TOOLS_SILENCIOSAS = {"hora_del_sistema", "sleep_mode"}
 # Herramientas cuyo resultado NUNCA se vuelca crudo al chat.
 #
 # Con el TTS apagado se mostraba el resultado completo de la herramienta para
-# que el usuario no se perdiera lo que JARVIS solo iba a resumir. El problema es
+# que el usuario no se perdiera lo que VIERNES solo iba a resumir. El problema es
 # que estas devuelven CONTEXTO para el modelo, no texto para leer: el bloque
 # "HORA REAL DEL EQUIPO DEL USUARIO... NUNCA la digas así" apareció tal cual en
 # el chat, con instrucciones internas incluidas. Y las de búsqueda devuelven los
@@ -268,7 +268,7 @@ _TOOLS_SIN_VOLCADO = {
     "deep_research",
     "openrouter_agent",
     # Ya escribe ella misma la solución formateada en el chat: su retorno son
-    # solo instrucciones para JARVIS ("no la leas, decí una frase").
+    # solo instrucciones para VIERNES ("no la leas, decí una frase").
     "resolver_ejercicio",
     # Entrar en reposo es mudo: su resultado es contexto interno con marcas
     # entre corchetes. Volcarlo al chat mostraría esas instrucciones al usuario
@@ -284,7 +284,7 @@ _TOOLS_SIN_VOLCADO = {
 # El problema que resuelve todo este bloque: la voz la genera el modelo de audio
 # nativo DENTRO de su turno, y un turno no da para leer un texto largo. Cuando el
 # material no cabe, el modelo no avisa: corta a mitad de frase y se queda callado,
-# o se salta el final y resume. Desde fuera parece que JARVIS se colgó.
+# o se salta el final y resume. Desde fuera parece que VIERNES se colgó.
 #
 # La solución es no pedirle nunca más de lo que cabe en un turno: el texto se
 # parte en TRAMOS con un presupuesto medido, se le da UNO por turno, y en cuanto
@@ -302,7 +302,7 @@ _VOZ_TRAMO_MIN     = 140     # un último tramo más corto que esto se pega al a
 _VOZ_UMBRAL_TROCEO = 560     # por debajo de esto se lee de una sola vez
 _VOZ_MAX_TRAMOS    = 24      # tope de seguridad (~11 min de lectura)
 
-# Herramientas cuyo resultado JARVIS LEE en voz alta casi tal cual. Solo estas se
+# Herramientas cuyo resultado VIERNES LEE en voz alta casi tal cual. Solo estas se
 # trocean: el resto (web_search, screen_vision...) devuelve material en bruto que
 # el modelo va a REDACTAR, y trocear eso lo obligaría a recitar los extractos.
 _TOOLS_LECTURA = {
@@ -385,7 +385,7 @@ def _partir_para_voz(texto: str,
             tramos.append(actual)
 
     # 3) Tope de seguridad. Un texto absurdamente largo no puede convertir a
-    #    JARVIS en un lector de audiolibros del que no se puede salir.
+    #    VIERNES en un lector de audiolibros del que no se puede salir.
     if len(tramos) > _VOZ_MAX_TRAMOS:
         tramos = tramos[:_VOZ_MAX_TRAMOS]
         tramos[-1] += (" Hasta acá llega lo principal; si querés, seguimos con "
@@ -412,7 +412,7 @@ def _saludo_por_hora(h: int) -> str:
     return "Buenas noches"
 
 
-# Cómo se dirige JARVIS al usuario. Por defecto "señor" y "jefe", pero es
+# Cómo se dirige VIERNES al usuario. Por defecto "señor" y "jefe", pero es
 # configurable: no todo el mundo quiere que le digan "señor".
 TRATAMIENTOS_DEFAULT = ["señor", "jefe"]
 
@@ -452,7 +452,7 @@ def _tratamiento_principal(cfg: dict | None = None) -> str:
     return _get_tratamientos(cfg)[0]
 
 
-# Idiomas en los que JARVIS puede hablar. La clave es el código BCP-47 que
+# Idiomas en los que VIERNES puede hablar. La clave es el código BCP-47 que
 # entiende la API; el valor, el nombre para el prompt y para la interfaz.
 #
 # IMPORTANTE: esta lista es EXACTAMENTE la que soporta la Live API de Gemini con
@@ -498,7 +498,7 @@ _IDIOMAS_MIGRACION = {
     "ar-XA": "ar-EG",
 }
 
-# Modo automático: JARVIS contesta en el idioma en el que le hablen, cambiando
+# Modo automático: VIERNES contesta en el idioma en el que le hablen, cambiando
 # de uno a otro dentro de la misma conversación. Se guarda con este valor en
 # lugar de un código BCP-47 porque no es un idioma, es una regla de conducta.
 IDIOMA_AUTO = "auto"
@@ -560,7 +560,7 @@ def _idioma_para_api(cfg: dict | None = None) -> str:
 
 
 def _instruccion_idioma(cfg: dict | None = None) -> str:
-    """Bloque de prompt que fija en qué idioma responde JARVIS.
+    """Bloque de prompt que fija en qué idioma responde VIERNES.
 
     El `language_code` de la sesión orienta al reconocimiento de voz, pero no
     garantiza que el modelo CONTESTE en ese idioma, así que se le dice también
@@ -616,7 +616,7 @@ def _instruccion_idioma(cfg: dict | None = None) -> str:
 
 
 def _instruccion_tratamiento(cfg: dict | None = None) -> str:
-    """Bloque de prompt que le dice a JARVIS cómo dirigirse al usuario."""
+    """Bloque de prompt que le dice a VIERNES cómo dirigirse al usuario."""
     tratos = _get_tratamientos(cfg)
     if len(tratos) == 1:
         unico = tratos[0]
@@ -655,7 +655,7 @@ def _contexto_hora_actual() -> str:
     fecha = (f"{_DIAS_ES[ahora.weekday()]} {ahora.day} de "
              f"{_MESES_ES[ahora.month - 1]} de {ahora.year}")
 
-    # Si JARVIS habla en otro idioma, el saludo y la fecha de arriba son solo el
+    # Si VIERNES habla en otro idioma, el saludo y la fecha de arriba son solo el
     # DATO (qué franja del día es, qué día es), no el texto a decir. Sin esta
     # aclaración el modelo copiaba «Buenos días, señor» literal y contestaba en
     # español aunque tuviera configurado inglés: esta herramienta se llama antes
@@ -1075,13 +1075,13 @@ if sys.platform == "win32":
             # ventana VISIBLE, justo lo contrario de este parche. Se le deja aquí
             # la clase original para que pueda saltárselo a propósito.
             _sp._JARVIS_ORIG_POPEN = _orig_Popen
-            print("[JARVIS] subprocess.Popen patched: CREATE_NO_WINDOW active")
+            print("[VIERNES] subprocess.Popen patched: CREATE_NO_WINDOW active")
     except Exception as _e:
-        print(f"[JARVIS] Could not patch subprocess: {_e}")
+        print(f"[VIERNES] Could not patch subprocess: {_e}")
 
 # ── Modelo de voz en vivo ────────────────────────────────────────────────────
 # [MEJORA] Se usa el modelo nuevo (más rápido y natural). Si la cuenta no lo tiene
-# o lo rechaza, JARVIS vuelve SOLO al anterior sin que el usuario haga nada.
+# o lo rechaza, VIERNES vuelve SOLO al anterior sin que el usuario haga nada.
 # Se puede forzar uno en config/api_keys.json:  "live_model": "models/..."
 LIVE_MODEL_ANTERIOR = "models/gemini-2.5-flash-native-audio-preview-12-2025"
 LIVE_MODEL          = "models/gemini-3.8-live"
@@ -1133,7 +1133,7 @@ def _poner_rol_a_mensajes(session) -> None:
     try:
         session.send_client_content = _enviar
     except Exception as e:
-        print(f"[JARVIS] No pude ajustar el envío de texto: {e}")
+        print(f"[VIERNES] No pude ajustar el envío de texto: {e}")
 
 
 def _pasar_a_modelo_anterior(motivo: str) -> bool:
@@ -1143,11 +1143,11 @@ def _pasar_a_modelo_anterior(motivo: str) -> bool:
         return False
     if not _ESTADO_MODELO["compat"]:
         _ESTADO_MODELO["compat"] = True
-        print(f"[JARVIS] El modelo {LIVE_MODEL} rechazó la configuración ({motivo[:100]}); "
+        print(f"[VIERNES] El modelo {LIVE_MODEL} rechazó la configuración ({motivo[:100]}); "
               f"reintento con configuración compatible.")
         return True
     _ESTADO_MODELO["respaldo"] = True
-    print(f"[JARVIS] El modelo {LIVE_MODEL} no está disponible ({motivo[:100]}); "
+    print(f"[VIERNES] El modelo {LIVE_MODEL} no está disponible ({motivo[:100]}); "
           f"vuelvo a {LIVE_MODEL_ANTERIOR}.")
     return True
 
@@ -1192,7 +1192,7 @@ JARVIS_VOICES = {
     "Kore":   ("Femenina", "Suave y precisa"),
     "Leda":   ("Femenina", "Natural y fluida"),
     "Zephyr": ("Femenina", "Dinámica y expresiva"),
-    "Charon": ("Masculina", "Profunda y seria  voz original de JARVIS"),
+    "Charon": ("Masculina", "Profunda y seria  voz original de VIERNES"),
     "Puck":   ("Masculina", "Ágil y versátil"),
     "Fenrir": ("Masculina", "Grave y autoritaria"),
     "Orus":   ("Masculina", "Clásica y equilibrada"),
@@ -1288,7 +1288,7 @@ def _load_system_prompt() -> str:
         return _texto
     except Exception:
         return (
-            "You are JARVIS, Tony Stark's AI assistant. "
+            "You are VIERNES, Tony Stark's AI assistant. "
             "Be concise, direct, and always use the provided tools to complete tasks. "
             "Never simulate or guess results  always call the appropriate tool."
         )
@@ -1310,7 +1310,7 @@ def _mic_debug_activo() -> bool:
 _MIC_DEBUG = _mic_debug_activo()
 
 # Marcadores INTERNOS que el modelo nunca debería decir, pero a veces recita.
-# Pasó de verdad: JARVIS leyó en voz alta «[TIME UPDATE] Wednesday, 09 September
+# Pasó de verdad: VIERNES leyó en voz alta «[TIME UPDATE] Wednesday, 09 September
 # 2026 06:59:33 PM (Hora est. Pacífico, Sudamérica UTC-0500)» antes del saludo.
 # La causa se corrigió en el prompt (ya no se le nombran estos marcadores), pero
 # esto queda como red de seguridad: el audio no se puede retirar, y al menos el
@@ -1323,7 +1323,7 @@ _MARCAS_INTERNAS = re.compile(
     # disparo del informe automático, la ficha del informe y las marcas de fallo.
     r"|LECTURA\s*\d+\s*/\s*\d+|AUTO|DATOS\s+EXACTOS[^\]]*"
     r"|COSTUMBRES\s+DEL\s+USUARIO[^\]]*"
-    r"|TIMEOUT|ERROR|PARA\s+JARVIS[^\]]*)[^\]]*\]\s*",
+    r"|TIMEOUT|ERROR|PARA\s+VIERNES[^\]]*)[^\]]*\]\s*",
     re.IGNORECASE,
 )
 
@@ -1331,7 +1331,7 @@ _MARCAS_INTERNAS = re.compile(
 # visible: se borra desde la marca hasta el final, porque todo lo que va después
 # es orden para el modelo y nada de eso es para el usuario.
 _BLOQUE_INSTRUCCIONES = re.compile(
-    r"\[\[\s*PARA\s+JARVIS.*", re.IGNORECASE | re.DOTALL
+    r"\[\[\s*PARA\s+VIERNES.*", re.IGNORECASE | re.DOTALL
 )
 
 
@@ -1339,7 +1339,7 @@ def _sin_instrucciones_internas(text: str) -> str:
     """Quita del texto todo lo que era una orden para el modelo.
 
     Es la red de seguridad común a los dos caminos por los que algo puede llegar
-    al usuario: la transcripción de lo que dice JARVIS y el volcado del resultado
+    al usuario: la transcripción de lo que dice VIERNES y el volcado del resultado
     de una herramienta al chat. Antes cada camino tenía su propio filtro y el del
     chat solo conocía tres marcas de las diez que existen.
     """
@@ -1357,7 +1357,7 @@ _RE_PARAR = re.compile(
 
 
 def _es_orden_de_parar(texto: str) -> bool:
-    """¿La frase ENTERA del usuario es una orden de callarse? ("para", "detente, Jarvis")."""
+    """¿La frase ENTERA del usuario es una orden de callarse? ("para", "detente, Viernes")."""
     import unicodedata
     t = unicodedata.normalize("NFC", (texto or "").lower())
     t = re.sub(r"[^\wáéíóúñü\s]", " ", t)
@@ -1374,9 +1374,9 @@ TOOL_DECLARATIONS = [
     {
         "name": "jarvis_ui_control",
         "description": (
-            "Control ONLY for JARVIS's own interface window and dashboard widgets. "
-            "Use ONLY when user explicitly says 'minimize JARVIS', 'hide JARVIS', or wants to control JARVIS widgets.\n"
-            "DO NOT use this when user says 'minimize' or 'maximize' without mentioning JARVIS — use computer_settings or app_control instead.\n"
+            "Control ONLY for VIERNES's own interface window and dashboard widgets. "
+            "Use ONLY when user explicitly says 'minimize VIERNES', 'hide VIERNES', or wants to control VIERNES widgets.\n"
+            "DO NOT use this when user says 'minimize' or 'maximize' without mentioning VIERNES — use computer_settings or app_control instead.\n"
             "Widgets disponibles: weather (clima), spotify (música), system (sistema), "
             "notes (notas), todo (tareas), maps (mapas), image (imágenes), camera (cámara)."
         ),
@@ -1385,7 +1385,7 @@ TOOL_DECLARATIONS = [
             "properties": {
                 "action": {
                     "type": "STRING",
-                    "description": "minimize (minimizar ventana de JARVIS) | restore (restaurar ventana de JARVIS) | show (mostrar widget) | hide (ocultar widget) | hide_all (ocultar todos los widgets) | toggle (alternar widget)"
+                    "description": "minimize (minimizar ventana de VIERNES) | restore (restaurar ventana de VIERNES) | show (mostrar widget) | hide (ocultar widget) | hide_all (ocultar todos los widgets) | toggle (alternar widget)"
                 },
                 "widget": {
                     "type": "STRING",
@@ -1744,7 +1744,7 @@ TOOL_DECLARATIONS = [
             "o 'espera': eso solo significa que dejes de hablar AHORA y escuches lo siguiente; ahí "
             "no llames ninguna herramienta, calla y espera. Corta la transmisión a la "
             "nube y silencia todo lo proactivo. El micrófono SIGUE oyendo en local: con que diga "
-            "'JARVIS' volvés, sin tocar el teclado; también lo rompen sus alarmas y recordatorios. "
+            "'VIERNES' volvés, sin tocar el teclado; también lo rompen sus alarmas y recordatorios. "
             "Es la ÚNICA forma correcta de 'apagarte' por voz: nunca uses comandos que desactiven "
             "el micrófono del sistema.\n"
             "ENTRAR EN REPOSO ES MUDO: después de llamarla NO digas absolutamente nada, ni "
@@ -1879,7 +1879,7 @@ TOOL_DECLARATIONS = [
             "'ve al principio', 'sigue bajando', 'muéstrame más abajo'. "
             "Para eso: action='scroll' con direction=down|up|end|home y amount "
             "(1 poco, 5 normal, 15 mucho). El scroll se aplica a la ventana que el "
-            "usuario tenía delante, no a la de JARVIS. "
+            "usuario tenía delante, no a la de VIERNES. "
             "BLOQUEOS DEL TECLADO: action='caps_lock' o 'num_lock' con state='on'|'off'|'status' "
             "(sin state, conmuta). Úsalo cuando el usuario pida activar o apagar el Bloq Mayús, "
             "o cuando necesites escribir en MAYÚSCULAS sostenidas. No hace falta usarlo antes de "
@@ -1954,7 +1954,7 @@ TOOL_DECLARATIONS = [
         "description": (
             "Shuts down the assistant completely. "
             "Call this when the user expresses intent to end the conversation, "
-            "close the assistant, say goodbye, or stop Jarvis. "
+            "close the assistant, say goodbye, or stop Viernes. "
             "The user can say this in ANY language."
         ),
         "parameters": {
@@ -2342,7 +2342,7 @@ TOOL_DECLARATIONS = [
         "description": (
             "Perfil dinámico del usuario  hábitos, preferencias, historial de uso. "
             "Ver perfil, configurar preferencias, ver hábitos aprendidos, guardar notas personales. "
-            "JARVIS aprende automáticamente los patrones del usuario."
+            "VIERNES aprende automáticamente los patrones del usuario."
         ),
         "parameters": {
             "type": "OBJECT",
@@ -2405,7 +2405,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "recordatorios",
         "description": (
-            "Recordatorios y alarmas que JARVIS dispara solo en el momento indicado. Usar para "
+            "Recordatorios y alarmas que VIERNES dispara solo en el momento indicado. Usar para "
             "'recuérdame...', 'avísame mañana a las 10', 'pon una alarma', 'qué recordatorios "
             "tengo', 'cancela el de X'.\n"
             "kind=reminder: al sonar avisa el mensaje. kind=alarm ('alarma'): tono más largo. "
@@ -2426,7 +2426,7 @@ TOOL_DECLARATIONS = [
                 "when":          {"type": "STRING", "description": "Momento en lenguaje natural tal cual lo dijo el usuario: 'en 5 minutos', 'mañana a las 10', 'hoy a las 9 de la noche', 'el lunes a las 8'. Obligatorio para add. No calcular."},
                 "time":          {"type": "STRING", "description": "OPCIONAL. Hora suelta en formato HH:MM 24h si el usuario la dio aparte."},
                 "kind":          {"type": "STRING", "description": "reminder (por defecto) | alarm. Usa 'alarm' si el usuario dice 'alarma'."},
-                "action_prompt": {"type": "STRING", "description": "OPCIONAL (alarmas y recordatorios): instrucción de qué debe hacer JARVIS al dispararse (decir la hora, leer noticias de un tema, abrir apps, reproducir YouTube, etc.). Redáctala como una orden clara. Vacío si el usuario solo quiere el aviso."},
+                "action_prompt": {"type": "STRING", "description": "OPCIONAL (alarmas y recordatorios): instrucción de qué debe hacer VIERNES al dispararse (decir la hora, leer noticias de un tema, abrir apps, reproducir YouTube, etc.). Redáctala como una orden clara. Vacío si el usuario solo quiere el aviso."},
                 "recurrence":    {"type": "STRING", "description": "none (por defecto) | daily | weekly | weekdays. Usa 'daily' si dice 'cada día'; 'weekdays' si dice días concretos ('lunes y miércoles', 'entre semana', 'fines de semana')."},
                 "weekdays":      {"type": "STRING", "description": "Solo si recurrence=weekdays: días a repetir separados por coma ('lunes,miercoles,viernes') o expresiones como 'entre semana' / 'fin de semana' / 'todos los días'."},
                 "id":            {"type": "STRING", "description": "ID para edit/delete (opcional)."},
@@ -2440,17 +2440,17 @@ TOOL_DECLARATIONS = [
             "Sismos y terremotos en tiempo real (USGS) según la ubicación del usuario. Usar para "
             "'¿tembló?', '¿qué sismos hubo cerca?', 'terremotos en el mundo', 'avisame si tiembla "
             "de magnitud 5 en adelante', 'desactivá las alertas', 'probá la alerta de sismos'.\n"
-            "El panel registra todos los sismos, pero JARVIS solo AVISA en voz alta los que pasan "
+            "El panel registra todos los sismos, pero VIERNES solo AVISA en voz alta los que pasan "
             "el umbral configurado. Acciones: check (cerca, por defecto) | world | config (umbrales) "
             "| test (con 'level') | on | off | status.\n"
             "Si el usuario dice 'avisame cuando haya un sismo de magnitud 5 o más' → action=config "
-            "con min_magnitude=5 y enabled=true. Al detectar uno sobre el umbral, JARVIS avisa solo."
+            "con min_magnitude=5 y enabled=true. Al detectar uno sobre el umbral, VIERNES avisa solo."
         ),
         "parameters": {
             "type": "OBJECT",
             "properties": {
                 "action":           {"type": "STRING",  "description": "check | world | config | test | on | off | status"},
-                "min_magnitude":    {"type": "NUMBER",  "description": "Magnitud mínima (para config: umbral desde el que JARVIS avisa en voz alta; para check/world: filtro de la consulta)."},
+                "min_magnitude":    {"type": "NUMBER",  "description": "Magnitud mínima (para config: umbral desde el que VIERNES avisa en voz alta; para check/world: filtro de la consulta)."},
                 "radius_km":        {"type": "INTEGER", "description": "Radio de vigilancia en km alrededor del usuario (por defecto 500)."},
                 "global_magnitude": {"type": "NUMBER",  "description": "Solo para config: magnitud mínima para avisar de terremotos en cualquier parte del mundo. 0 desactiva estos avisos."},
                 "enabled":          {"type": "BOOLEAN", "description": "Solo para config: true activa los avisos por voz, false los desactiva."},
@@ -2674,7 +2674,7 @@ TOOL_DECLARATIONS = [
             "Usa Pollinations.ai (gratis, open-source, sin API key) o Gemini. "
             "SIEMPRE llamar cuando el usuario pide 'generame una imagen', 'crea una foto de', "
             "'dibujame', 'haceme una imagen', 'quiero una foto de', o 'mostrame', etc. "
-            "Después de generar, la imagen se muestra automáticamente en el widget de JARVIS."
+            "Después de generar, la imagen se muestra automáticamente en el widget de VIERNES."
         ),
         "parameters": {
             "type": "OBJECT",
@@ -2883,7 +2883,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "screen_vision",
         "description": (
-            "JARVIS puede VER la pantalla del usuario (ahora EN VIVO: al usarla se activa la vista "
+            "VIERNES puede VER la pantalla del usuario (ahora EN VIVO: al usarla se activa la vista "
             "continua y ves los cambios mientras el usuario trabaja). Captura lo que está en el monitor "
             "y usa IA (Gemini Vision) para describirlo, responder preguntas, leer texto, "
             "o dar ayuda contextual basada en lo que se está mostrando.\n"
@@ -2914,11 +2914,11 @@ TOOL_DECLARATIONS = [
     {
         "name": "morning_brief",
         "description": (
-            "Genera el informe del día de JARVIS con datos REALES del sistema: "
+            "Genera el informe del día de VIERNES con datos REALES del sistema: "
             "saludo según la hora, hora y fecha exactas, ubicación, la agenda de hoy "
             "(recordatorios, alarmas, tareas pendientes y atrasadas) y los titulares del país. "
             "Usar cuando el usuario pida: 'informe del día', 'informe matutino', 'brief matutino', "
-            "'qué hay hoy', 'qué tengo hoy', 'resumen del día', 'buenos días JARVIS'."
+            "'qué hay hoy', 'qué tengo hoy', 'resumen del día', 'buenos días VIERNES'."
         ),
         "parameters": {
             "type": "object",
@@ -2981,7 +2981,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "vision_guardian",
         "description": (
-            "Controla el Guardian de Visión Ambiental de JARVIS  monitoreo proactivo de pantalla. "
+            "Controla el Guardian de Visión Ambiental de VIERNES  monitoreo proactivo de pantalla. "
             "Analiza la pantalla periódicamente con IA y ofrece ayuda contextual cuando detecta algo relevante. "
             "Usar cuando el usuario diga: 'activa el guardian', 'desactiva el guardian', "
             "'vigila mi pantalla', 'deja de vigilar', 'analiza mi pantalla ahora', "
@@ -3006,7 +3006,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "accessibility_overlay",
         "description": (
-            "Muestra, oculta o alterna la barra flotante de accesibilidad JARVIS sobre el escritorio. "
+            "Muestra, oculta o alterna la barra flotante de accesibilidad VIERNES sobre el escritorio. "
             "USAR cuando el usuario diga: 'mostrar barra de accesibilidad', 'abrir panel de accesibilidad', "
             "'activar barra para ciegos', 'cerrar barra', 'ocultar barra de accesibilidad', "
             "'alternar barra', 'barra de accesibilidad'."
@@ -3183,7 +3183,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "tool_creator",
         "description": (
-            "Permite a JARVIS programar e instalar sus propias herramientas. "
+            "Permite a VIERNES programar e instalar sus propias herramientas. "
             "ÃšSALO SIEMPRE que el usuario te pida que aprendas a hacer algo nuevo, o si necesitas una funcionalidad que no tienes preinstalada. "
             "Escribirás el código Python y se instalará automáticamente."
         ),
@@ -3337,7 +3337,7 @@ TOOL_DECLARATIONS = [
     {
         "name": "auto_programmer",
         "description": (
-            "Suite de desarrollo y auto-programación autónoma avanzada. Permite a JARVIS escribir "
+            "Suite de desarrollo y auto-programación autónoma avanzada. Permite a VIERNES escribir "
             "código Python para nuevas herramientas, validar sintaxis con py_compile, correr tests sintácticos "
             "en un sandbox con traceback detallado, corregir errores e inyectar plugins en caliente."
         ),
@@ -3471,7 +3471,7 @@ from core.fluidez import Fluidez, grabar_en_segundo_plano as _grabar_frases_espe
 
 
 # [AUDITORÍA] Herramientas cuyo módulo es un esqueleto sin implementación real.
-# Antes devolvían "hecho" sin hacer nada y JARVIS mentía al usuario. Se retiran
+# Antes devolvían "hecho" sin hacer nada y VIERNES mentía al usuario. Se retiran
 # SIEMPRE de lo que ve el modelo (cuestan tokens y solo pueden fallar); el día
 # que tengan implementación basta con quitarlas de aquí.
 _SIN_IMPLEMENTAR: frozenset[str] = frozenset({
@@ -3503,19 +3503,19 @@ def _tools_activas() -> list[dict]:
 
         activas = [t for t in TOOL_DECLARATIONS if t.get("name") not in apagadas]
         # Salvaguarda: si la config deja la lista vacía (un error de escritura,
-        # un "all" mal puesto), se ignora entera. Sin herramientas JARVIS no
+        # un "all" mal puesto), se ignora entera. Sin herramientas VIERNES no
         # puede hacer nada, y eso es mucho peor que ir un poco más lento.
         if not activas:
-            print("[JARVIS] 'tools_disabled' apagaría TODAS las herramientas; se ignora.")
+            print("[VIERNES] 'tools_disabled' apagaría TODAS las herramientas; se ignora.")
             return [t for t in TOOL_DECLARATIONS if t.get("name") not in _SIN_IMPLEMENTAR]
         if len(activas) != len(TOOL_DECLARATIONS):
             _ahorro = (len(json.dumps(TOOL_DECLARATIONS, ensure_ascii=False))
                        - len(json.dumps(activas, ensure_ascii=False))) // 4
-            print(f"[JARVIS] Herramientas activas: {len(activas)}/{len(TOOL_DECLARATIONS)} "
+            print(f"[VIERNES] Herramientas activas: {len(activas)}/{len(TOOL_DECLARATIONS)} "
                   f"(~{_ahorro} tokens menos por turno)")
         return activas
     except Exception as _e:
-        print(f"[JARVIS] No pude filtrar herramientas ({_e}); van todas.")
+        print(f"[VIERNES] No pude filtrar herramientas ({_e}); van todas.")
         return TOOL_DECLARATIONS
 
 def _precalentar_modulos_lentos(ui=None) -> None:
@@ -3542,7 +3542,7 @@ def _precalentar_modulos_lentos(ui=None) -> None:
             importlib.import_module(_mod)
         except Exception:
             pass
-    print(f"[JARVIS] Módulos precalentados en {time.monotonic() - _t0:.1f}s.")
+    print(f"[VIERNES] Módulos precalentados en {time.monotonic() - _t0:.1f}s.")
     # Paso 1 del arranque: si la sesión ya se conectó, `set_arranque` lo ignora
     # por orden y no hace retroceder el aviso (ver JarvisUI.set_arranque).
     if ui is not None:
@@ -3568,7 +3568,7 @@ class JarvisLive:
         # Qué falta para poder decir "LISTO". El arranque no termina cuando abre
         # el micrófono y ya: también se precargan las imágenes de las noticias,
         # y antes eso quedaba fuera del cartel de carga (arrancaba suelto, en su
-        # hilo, después del "LISTO"). Resultado: JARVIS decía que estaba listo y
+        # hilo, después del "LISTO"). Resultado: VIERNES decía que estaba listo y
         # las primeras noticias que pedías todavía tardaban en traer las fotos.
         # Ahora es un paso más del arranque, con su propio aviso en la esfera.
         #
@@ -3586,7 +3586,7 @@ class JarvisLive:
         self.session        = None
         # Mensajes escritos que llegaron sin sesión viva (reconexión en curso).
         # Antes se descartaban en silencio con un `return`: el usuario escribía,
-        # el mensaje aparecía en su chat y JARVIS no contestaba nunca. Ahora se
+        # el mensaje aparecía en su chat y VIERNES no contestaba nunca. Ahora se
         # guardan y se envían en cuanto la sesión vuelve. Es un tope corto a
         # propósito: si la caída es larga, reenviar diez mensajes viejos de golpe
         # confunde más que perderlos.
@@ -3620,7 +3620,7 @@ class JarvisLive:
         # Reemplaza el viejo par (is_sleeping, vosk_recognizer) por tres estados
         # gestionados en core/attention.py: DORMIDO / ARMADO / ACTIVO. El
         # micrófono se oye siempre EN LOCAL, pero solo sale audio a la nube
-        # dentro de la ventana de atención que abre la palabra "JARVIS".
+        # dentro de la ventana de atención que abre la palabra "VIERNES".
         self.atencion = None
         try:
             from core.attention import AttentionManager
@@ -3630,7 +3630,7 @@ class JarvisLive:
                 sample_rate=SEND_SAMPLE_RATE,
                 on_estado=self._on_estado_atencion,
                 on_wake=self._on_palabra_clave,
-                # Mientras JARVIS trabaja, la ventana de atención no expira: la
+                # Mientras VIERNES trabaja, la ventana de atención no expira: la
                 # conversación sigue en marcha aunque el usuario esté callado.
                 ocupado=self._esta_ocupado,
                 log=print,
@@ -3640,12 +3640,12 @@ class JarvisLive:
                 # Sin modelo local no hay palabra clave: se cae al modo clásico
                 # (micrófono abierto) y se pide el modelo en segundo plano para
                 # activar la escucha continua en cuanto esté disponible.
-                print("[JARVIS] Falta el modelo de voz local; escucha continua en espera.")
+                print("[VIERNES] Falta el modelo de voz local; escucha continua en espera.")
                 self.atencion.continua = False
                 self.atencion.activar("sin palabra clave")
                 self._pedir_modelo_vosk()
         except Exception as e:
-            print(f"[JARVIS] Gestor de atención no disponible: {e}")
+            print(f"[VIERNES] Gestor de atención no disponible: {e}")
             self.atencion = None
         self.audio_in_queue = None
         # Importar ahora, en frío, lo que si no se importaría a mitad de la
@@ -3654,11 +3654,11 @@ class JarvisLive:
             target=_precalentar_modulos_lentos, args=(ui,),
             daemon=True, name="prewarm"
         ).start()
-        # Iniciar scheduler y motor de reglas en background al arrancar JARVIS
+        # Iniciar scheduler y motor de reglas en background al arrancar VIERNES
         start_runner(player=ui, speak=None)
         start_rules_runner(player=ui, speak=None)
         # Una sesión más en el historial de costumbres: es lo que permite saber a
-        # qué horas y qué días usa JARVIS de verdad.
+        # qué horas y qué días usa VIERNES de verdad.
         try:
             from core import habitos
             habitos.registrar_arranque()
@@ -3668,7 +3668,7 @@ class JarvisLive:
         self._loop          = None
         self._is_speaking   = False
         # Instante del último bloque de audio recibido de la nube. Es la señal que
-        # permite saber si JARVIS sigue hablando de verdad sin depender de que
+        # permite saber si VIERNES sigue hablando de verdad sin depender de que
         # llegue `turn_complete` (ver `_destrabar_habla`).
         self._ultimo_audio_recibido = 0.0
         # Instante en que el altavoz TERMINA de soltar lo último que se le escribió.
@@ -3688,8 +3688,8 @@ class JarvisLive:
         self._api_1011_tool: str | None = None   # tracks tool name when 1011 hits
         self._reconnect_event: asyncio.Event | None = None
         self._first_connect = True  # flag for auto morning brief + guardian start
-        self._last_user_hwnd = None  # hwnd of the window focused before JARVIS took over
-        # Pila de ventanas que JARVIS ha minimizado, con su título. Permite
+        self._last_user_hwnd = None  # hwnd of the window focused before VIERNES took over
+        # Pila de ventanas que VIERNES ha minimizado, con su título. Permite
         # restaurar "la ventana" sin que el usuario tenga que decir cuál: se
         # devuelve la última minimizada, como haría cualquiera. Se guarda el
         # título porque el hwnd puede dejar de existir si la app se cierra.
@@ -3700,13 +3700,13 @@ class JarvisLive:
         # Cuenta atrás que pinta "PROCESANDO" al callarse el usuario.
         self._tarea_procesando = None
         # True mientras se escribe un plan de code_agent que quedó pendiente. Sin
-        # este cerrojo, cada turn_complete que llega mientras JARVIS teclea
+        # este cerrojo, cada turn_complete que llega mientras VIERNES teclea
         # lanzaría otra escritura encima de la anterior.
         self._aplicando_plan = False
         # Herramientas ejecutándose ahora mismo. Es un contador y no un booleano
         # porque varias pueden correr en paralelo (se lanzan con asyncio.gather).
-        # Mientras sea > 0, la ventana de atención no expira: JARVIS está a media
-        # faena y pasar a "Di JARVIS" en ese momento es una mentira visual.
+        # Mientras sea > 0, la ventana de atención no expira: VIERNES está a media
+        # faena y pasar a "Di VIERNES" en ese momento es una mentira visual.
         self._herramientas_activas = 0
         # [MEJORA] Cero silencios muertos + ojos en vivo
         self._iniciar_mejoras()
@@ -3729,7 +3729,7 @@ class JarvisLive:
         self._tarea_lectura = None       # tarea que espera y manda el siguiente
         self._tarea_goaway = None        # espera el hueco para reconectar tras GoAway
         # Handle de reanudación de sesión. Sin esto, cada reconexión (la nube
-        # cierra la sesión cada tanto por su cuenta) empezaba de cero: JARVIS
+        # cierra la sesión cada tanto por su cuenta) empezaba de cero: VIERNES
         # perdía el hilo y se quedaba mudo a media conversación.
         self._resume_handle: str | None = None
 
@@ -3739,7 +3739,7 @@ class JarvisLive:
         """Muestra un paso del arranque en la esfera, solo la primera vez.
 
         Una reconexión pasa por el mismo código (conectar, abrir micrófono), pero
-        ahí el cartel de carga sería una regresión: JARVIS ya está en marcha y el
+        ahí el cartel de carga sería una regresión: VIERNES ya está en marcha y el
         usuario está en mitad de una conversación.
         """
         if not self._arrancando:
@@ -3764,7 +3764,7 @@ class JarvisLive:
             self._arranque_faltan.discard(token)
             quedan = sorted(self._arranque_faltan)
         extra = f" ({motivo})" if motivo else ""
-        print(f"[JARVIS] Arranque: «{token}» listo{extra}."
+        print(f"[VIERNES] Arranque: «{token}» listo{extra}."
               + (f" Falta: {', '.join(quedan)}." if quedan else " No falta nada."))
         if not quedan:
             self._fin_arranque()
@@ -3775,7 +3775,7 @@ class JarvisLive:
         Hace falta para la precarga de imágenes, que depende de la red: sin este
         tope, una conexión lenta dejaría el cartel de carga puesto y el usuario
         no podría saber que ya se le escucha. Decir "LISTO" un poco antes de que
-        las fotos estén en caché es mucho menos grave que esconder que JARVIS ya
+        las fotos estén en caché es mucho menos grave que esconder que VIERNES ya
         está operativo.
         """
         try:
@@ -3821,7 +3821,7 @@ class JarvisLive:
 
     @property
     def en_reposo_profundo(self) -> bool:
-        """True si JARVIS debe callarse: nada de avisos de fondo ni informes."""
+        """True si VIERNES debe callarse: nada de avisos de fondo ni informes."""
         return bool(self.atencion.dormido) if self.atencion else False
 
     def _on_estado_atencion(self, estado: str, motivo: str):
@@ -3837,12 +3837,12 @@ class JarvisLive:
                 #
                 # `_stop_requested` hace que `_receive_audio` descarte el audio de
                 # la respuesta. Entrar en reposo lo ACTIVA a propósito, para que
-                # JARVIS no se despida cuando le pedís silencio. El problema es
-                # que se quedaba activado: al despertar diciendo «JARVIS», el
+                # VIERNES no se despida cuando le pedís silencio. El problema es
+                # que se quedaba activado: al despertar diciendo «VIERNES», el
                 # camino de la palabra clave (procesar -> _activar_por_clave ->
                 # _on_wake) nunca lo limpiaba, porque la limpieza vivía solo en
                 # `_despertar()`, que es el camino del chat y del atajo de
-                # teclado. Resultado: JARVIS despertaba, entendía la orden y la
+                # teclado. Resultado: VIERNES despertaba, entendía la orden y la
                 # ejecutaba, pero SIN VOZ. Desde fuera, "no me contesta".
                 #
                 # Se limpia aquí y no en `_on_palabra_clave` porque este callback
@@ -3857,11 +3857,11 @@ class JarvisLive:
                 self.ui.write_log(f"SYS: Atento ({motivo}).")
             elif estado == ARMADO:
                 self.ui.set_state("ARMED")
-                self.ui.write_log(f"SYS: En espera de «JARVIS» ({motivo}).")
+                self.ui.write_log(f"SYS: En espera de «VIERNES» ({motivo}).")
             elif estado == DORMIDO:
                 # ASLEEP, NO "MUTED": el estado MUTED marca ui.muted = True y el
                 # callback del micrófono descarta el audio antes de llegar al
-                # detector, así que JARVIS se quedaría sordo a su propio nombre y
+                # detector, así que VIERNES se quedaría sordo a su propio nombre y
                 # solo se lo podría despertar con el teclado. En reposo el oído
                 # sigue abierto; lo que se apaga es todo lo proactivo.
                 self.ui.set_state("ASLEEP")
@@ -3872,7 +3872,7 @@ class JarvisLive:
     def _pedir_modelo_vosk(self):
         """Descarga el modelo de la palabra clave en segundo plano.
 
-        No bloquea el arranque: JARVIS funciona mientras tanto en modo clásico y
+        No bloquea el arranque: VIERNES funciona mientras tanto en modo clásico y
         la escucha continua se enciende sola cuando el modelo llega.
         """
         try:
@@ -3881,7 +3881,7 @@ class JarvisLive:
             def _listo(ruta):
                 if self.atencion and self.atencion.cargar_modelo(ruta):
                     self.ui.write_log(
-                        "SYS: Escucha continua activada. Decí «JARVIS» para llamarme."
+                        "SYS: Escucha continua activada. Decí «VIERNES» para llamarme."
                     )
 
             asegurar_en_segundo_plano(
@@ -3889,13 +3889,13 @@ class JarvisLive:
                 al_terminar=_listo,
             )
         except Exception as e:
-            print(f"[JARVIS] No se pudo preparar el modelo de voz: {e}")
+            print(f"[VIERNES] No se pudo preparar el modelo de voz: {e}")
 
     def _sonido_reposo(self):
         """Tono de entrada en reposo, configurable desde Configuración.
 
         Sustituye a la despedida hablada, así que es la única señal de que
-        JARVIS se calló: por eso el usuario puede elegirlo (o silenciarlo) como
+        VIERNES se calló: por eso el usuario puede elegirlo (o silenciarlo) como
         cualquier otro aviso. Por defecto suena "Descenso", el espejo del tono
         con que despierta.
         """
@@ -3917,16 +3917,16 @@ class JarvisLive:
                 pass
 
     def _on_palabra_clave(self, venia_dormido: bool = False):
-        """Se dijo «JARVIS»: confirmación audible discreta.
+        """Se dijo «VIERNES»: confirmación audible discreta.
 
         Al salir del reposo el tono es la ÚNICA respuesta: el audio de la
         llamada se retiene y, si el usuario no añadió nada, no llega al modelo,
-        así que JARVIS no dice "de acuerdo, señor". Ese tono es configurable
+        así que VIERNES no dice "de acuerdo, señor". Ese tono es configurable
         (evento "wake"). La confirmación normal, cuando no venía del reposo, es
         un clic fijo y mucho más corto: pasa decenas de veces al día.
         """
         # Red de seguridad para la mordaza de audio. `_on_estado_atencion` ya la
-        # limpia, pero solo se dispara cuando el estado CAMBIA: si JARVIS ya
+        # limpia, pero solo se dispara cuando el estado CAMBIA: si VIERNES ya
         # estaba atento y venías de una interrupción, ahí no salta y la respuesta
         # se seguiría descartando. Llamarlo dos veces no cuesta nada; quedarse
         # mudo, sí.
@@ -3935,10 +3935,10 @@ class JarvisLive:
         except Exception:
             pass
         if venia_dormido:
-            # En consola, no solo en el log de la interfaz: cuando JARVIS "no
+            # En consola, no solo en el log de la interfaz: cuando VIERNES "no
             # responde" al llamarlo, lo primero que hay que poder distinguir es si
             # llegó a oír su nombre. Sin esta línea no había forma de saberlo.
-            print("[JARVIS] Palabra clave oída: saliendo del reposo.")
+            print("[VIERNES] Palabra clave oída: saliendo del reposo.")
             try:
                 from actions.sonidos import reproducir_evento
                 reproducir_evento("wake")
@@ -3963,7 +3963,7 @@ class JarvisLive:
             pass
 
     def _estado_reposo(self) -> str:
-        """Estado visual correcto cuando JARVIS no está hablando ni procesando.
+        """Estado visual correcto cuando VIERNES no está hablando ni procesando.
 
         Hay tres posibilidades, no dos: transmitiendo (LISTENING), esperando la
         palabra clave (ARMED) o en reposo profundo (ASLEEP). Antes todo caía en
@@ -3981,14 +3981,14 @@ class JarvisLive:
             return "ASLEEP"
         return "LISTENING" if gestor.estado == ACTIVO else "ARMED"
 
-    # Segundos de cortesía después de que JARVIS termine de trabajar. Al acabar de
+    # Segundos de cortesía después de que VIERNES termine de trabajar. Al acabar de
     # hablar el usuario suele tardar un momento en contestar; si la ventana se
-    # cerrara justo al callarse, tendría que decir "JARVIS" otra vez para seguir
+    # cerrara justo al callarse, tendría que decir "VIERNES" otra vez para seguir
     # una conversación que acababa de empezar.
     _GRACIA_TRAS_ACTIVIDAD = 6.0
 
     def _esta_ocupado(self) -> bool:
-        """¿JARVIS está a media faena? Lo consulta el gestor de atención.
+        """¿VIERNES está a media faena? Lo consulta el gestor de atención.
 
         Mientras devuelva True, la ventana de escucha no expira. Cuenta como
         ocupado:
@@ -4002,9 +4002,9 @@ class JarvisLive:
         abierta indefinidamente: el contador de herramientas baja en un `finally`,
         y la gracia caduca por reloj.
 
-        El síntoma que arregla: JARVIS empezaba una acción larga, el reloj de la
+        El síntoma que arregla: VIERNES empezaba una acción larga, el reloj de la
         ventana seguía corriendo por su cuenta, y a los 10 segundos la interfaz
-        pasaba a "Di JARVIS" en mitad del trabajo. Al volver a hablar se
+        pasaba a "Di VIERNES" en mitad del trabajo. Al volver a hablar se
         reactivaba solo. Por dentro nada fallaba, pero el estado que se veía no
         era el real.
         """
@@ -4018,7 +4018,7 @@ class JarvisLive:
             # OJO: aquí NO se usa _turn_done_event. Ese evento se pone al cerrarse
             # un turno y se limpia en cuanto se consume, así que estar "sin set" es
             # el estado normal en reposo, no señal de trabajo: tomarlo como
-            # ocupado dejaría la ventana abierta para siempre y JARVIS no volvería
+            # ocupado dejaría la ventana abierta para siempre y VIERNES no volvería
             # nunca a la espera. Las señales fiables son las de arriba más la
             # gracia posterior.
             ultima = getattr(self, "_ultima_actividad", 0.0)
@@ -4118,11 +4118,11 @@ class JarvisLive:
                 pass
 
     def _despertar(self, motivo: str = "aviso"):
-        """Saca a JARVIS del reposo (palabra clave, recordatorios, atajo, texto).
+        """Saca a VIERNES del reposo (palabra clave, recordatorios, atajo, texto).
 
         Además de abrir la ventana de atención, limpia `_stop_requested`. Si venía
         de una interrupción anterior, ese flag hace que se descarte el audio de la
-        respuesta y JARVIS se despertaría mudo: ejecutaría la orden pero sin voz.
+        respuesta y VIERNES se despertaría mudo: ejecutaría la orden pero sin voz.
         """
         if not self.atencion:
             return
@@ -4193,7 +4193,7 @@ class JarvisLive:
             try:
                 await asyncio.sleep(3.0)
                 self._stop_requested.clear()
-                print("[JARVIS] Reposo: mordaza de audio liberada.")
+                print("[VIERNES] Reposo: mordaza de audio liberada.")
             except asyncio.CancelledError:
                 pass
             except Exception:
@@ -4212,7 +4212,7 @@ class JarvisLive:
             pass
 
         try:
-            self.ui.write_log("SYS: Reposo profundo. Silencio hasta oír «JARVIS».")
+            self.ui.write_log("SYS: Reposo profundo. Silencio hasta oír «VIERNES».")
             # ASLEEP y no MUTED: el micrófono sigue escuchando su nombre en local.
             self.ui.set_state("ASLEEP")
         except Exception:
@@ -4233,7 +4233,7 @@ class JarvisLive:
             "lo comentes, no te despidas: guardá silencio absoluto ahora mismo] "
             f"Transmisión cortada y avisos proactivos silenciados.{detalle} "
             "Un pitido ya confirmó el reposo al usuario. El micrófono sigue "
-            "oyendo «JARVIS» en local para volver."
+            "oyendo «VIERNES» en local para volver."
         )
 
     def _loop_vivo(self):
@@ -4288,7 +4288,7 @@ class JarvisLive:
     def _fijar_modelo(self) -> str:
         """Decide el modelo UNA vez por conexión (no leer la config en cada envío de audio)."""
         self._modelo_actual = _modelo_live()
-        print(f"[JARVIS] Modelo de voz: {self._modelo_actual}")
+        print(f"[VIERNES] Modelo de voz: {self._modelo_actual}")
         return self._modelo_actual
 
     def _vision_previa(self, tipo, modo, profesor, b64):
@@ -4305,8 +4305,8 @@ class JarvisLive:
             self.ui.vista_previa_ocultar()
 
     async def _vista_como_turno(self, pregunta):
-        """[FIX CÁMARA] Manda la foto actual como mensaje (imagen + texto) cuando JARVIS está
-        libre: sin herramientas en curso y sin estar hablando. Con pregunta, JARVIS la contesta;
+        """[FIX CÁMARA] Manda la foto actual como mensaje (imagen + texto) cuando VIERNES está
+        libre: sin herramientas en curso y sin estar hablando. Con pregunta, VIERNES la contesta;
         sin pregunta, queda como contexto y no dice nada más."""
         try:
             if not pregunta:
@@ -4354,7 +4354,7 @@ class JarvisLive:
         self._vision.apagar()
         try:
             if self._loop_vivo() and self.session:
-                # turn_complete=False: queda como contexto, JARVIS no contesta a la nota
+                # turn_complete=False: queda como contexto, VIERNES no contesta a la nota
                 self._enviar_al_loop(self.session.send_client_content(
                     turns={"parts": [{"text": "(Nota del sistema: el usuario cerró la vista en vivo; "
                                               "ya NO ves su pantalla ni su cámara.)"}]},
@@ -4364,11 +4364,11 @@ class JarvisLive:
 
     def _vision_cambio_grande(self):
         """[MEJORA] Modo profesor: la pantalla cambió claramente (hizo el paso, abrió algo, salió
-        un error). Si JARVIS está callado y el usuario no está hablando, se le pide que mire y
+        un error). Si VIERNES está callado y el usuario no está hablando, se le pide que mire y
         comente, como un profesor que está pendiente. Máximo cada 10 s para no ser cansón."""
         ahora = time.monotonic()
         # [AUDITORÍA] Cada 20 s como mucho (antes 10), solo con el modelo totalmente
-        # libre y nunca por cambios de la propia ventana de JARVIS: su esfera animada
+        # libre y nunca por cambios de la propia ventana de VIERNES: su esfera animada
         # "cambiaba la pantalla" sin parar y esto le metía un turno nuevo cada 10 s,
         # cortando sus propias respuestas en cadena.
         if ahora - self._ultimo_empujon_profesor < 20.0:
@@ -4416,9 +4416,9 @@ class JarvisLive:
         return time.monotonic() - float(getattr(self, "_ultima_voz_usuario", 0.0) or 0.0) > 2.5
 
     def _jarvis_en_primer_plano(self) -> bool:
-        """La ventana activa es la propia de JARVIS (su esfera animada)."""
+        """La ventana activa es la propia de VIERNES (su esfera animada)."""
         try:
-            return _titulo_ventana(_ct_user32().GetForegroundWindow()).upper().startswith("JARVIS")
+            return _titulo_ventana(_ct_user32().GetForegroundWindow()).upper().startswith("VIERNES")
         except Exception:
             return False
 
@@ -4430,14 +4430,14 @@ class JarvisLive:
             return True
 
     def _interrumpir_por_voz(self):
-        """[MEJORA] El usuario habló encima de JARVIS: se calla YA y lo escucha."""
-        print("[JARVIS] Interrupción por voz: corto la respuesta y escucho.")
+        """[MEJORA] El usuario habló encima de VIERNES: se calla YA y lo escucha."""
+        print("[VIERNES] Interrupción por voz: corto la respuesta y escucho.")
         _mv.registrar("barge_local")
         # [AUDITORÍA] La respuesta vieja solo se descarta si el servidor la sigue
         # MANDANDO (turno abierto). Con gemini-3.8 el audio llega mucho más rápido de
         # lo que suena: casi siempre el turno ya está cerrado cuando el usuario
         # interrumpe, y descartar "hasta 8 s" tiraba también la respuesta NUEVA a lo
-        # que el usuario acababa de pedir: JARVIS se callaba y no contestaba. Si el
+        # que el usuario acababa de pedir: VIERNES se callaba y no contestaba. Si el
         # turno sigue abierto, interrupted/turn_complete liberan el descarte.
         if getattr(self, "_turno_abierto", False):
             self._descartar_audio_hasta = time.monotonic() + 8.0
@@ -4446,11 +4446,11 @@ class JarvisLive:
         # Marca para las frases de espera (no rellenar tras una interrupción).
         self._ultima_interrupcion = time.monotonic()
         # [AUDITORÍA] PAUSA, no borrado. El detector local se equivoca a veces (eco,
-        # un ruido): antes cada falsa alarma tiraba la respuesta entera y JARVIS "se
+        # un ruido): antes cada falsa alarma tiraba la respuesta entera y VIERNES "se
         # cortaba a media conversación". Ahora el reproductor se detiene y se abre el
         # micrófono; la respuesta queda guardada. Si el servidor confirma que el
         # usuario habla (transcripción o `interrupted`), se descarta; si en 1,2 s no
-        # confirma nada, era una falsa alarma y JARVIS sigue donde iba.
+        # confirma nada, era una falsa alarma y VIERNES sigue donde iba.
         self._descartar_audio_hasta = 0.0
         self._barge_pendiente = time.monotonic()
         # 0,3 s = latencia del parlante (0,2 s medidos) + margen. Más tiempo se comía
@@ -4472,7 +4472,7 @@ class JarvisLive:
             return
         self._barge_pendiente = 0.0
         _mv.registrar("barge_confirmado", seg=time.monotonic() - _bp0)
-        print("[JARVIS] Interrupción confirmada por el servidor: descarto lo que quedaba.")
+        print("[VIERNES] Interrupción confirmada por el servidor: descarto lo que quedaba.")
         if getattr(self, "_turno_abierto", False):
             self._descartar_audio_hasta = time.monotonic() + 8.0
         self._fin_habla_t = 0.0
@@ -4571,7 +4571,7 @@ class JarvisLive:
                         or (self.audio_in_queue is not None and not self.audio_in_queue.empty())
                         or getattr(self, "_barge_pendiente", 0.0)
                         # Tras una interrupción del usuario el silencio es el correcto: empujar
-                        # aquí hacía que JARVIS volviera a hablar justo después de callarlo.
+                        # aquí hacía que VIERNES volviera a hablar justo después de callarlo.
                         or time.monotonic() < getattr(self, "_descartar_audio_hasta", 0.0)
                         or ahora - float(getattr(self, "_ultima_interrupcion", 0.0) or 0.0) < 25.0
                         or (getattr(self, "_tarea_vigilancia", None) is not None
@@ -4580,7 +4580,7 @@ class JarvisLive:
                 inactivo = ahora - max(ultimo, float(getattr(self, "_ultima_voz_usuario", 0.0) or 0.0))
                 if paso == 0 and inactivo >= 10.0:
                     paso = 1
-                    print("[JARVIS] ⚠ Turno cortado a medias: empujo al modelo.")
+                    print("[VIERNES] ⚠ Turno cortado a medias: empujo al modelo.")
                     _mv.registrar("estancado", paso="empujon", **self._foto_estado())
                     try:
                         await self.session.send_client_content(
@@ -4589,10 +4589,10 @@ class JarvisLive:
                                 "una frase corta, sin repetir lo que ya dijiste y sin mencionar este aviso.")}]},
                             turn_complete=True)
                     except Exception as _e:
-                        print(f"[JARVIS] No pude empujar el turno cortado: {_e}")
+                        print(f"[VIERNES] No pude empujar el turno cortado: {_e}")
                 elif paso == 1 and inactivo >= 18.0:
                     paso = 2
-                    print("[JARVIS] ⚠ Sigue sin hablar tras el empujón: reconecto.")
+                    print("[VIERNES] ⚠ Sigue sin hablar tras el empujón: reconecto.")
                     _mv.registrar("estancado", paso="reconexion", **self._foto_estado())
                     self._reconectar_por_mudez()
         except asyncio.CancelledError:
@@ -4612,7 +4612,7 @@ class JarvisLive:
             try:
                 _rotate_api_key("mudez repetida")
                 _mv.registrar("rotacion_llave", motivo="mudez_repetida")
-                print("[JARVIS] Cambio a la siguiente llave de Gemini del pool.")
+                print("[VIERNES] Cambio a la siguiente llave de Gemini del pool.")
             except Exception:
                 pass
         self._t_ult_reconex_mudez = ahora
@@ -4620,7 +4620,7 @@ class JarvisLive:
         self._pregunta_pendiente = pregunta
         self._vision_pausada_hasta = ahora + 30.0
         _mv.registrar("reconexion_mudez", handle=bool(self._resume_handle))
-        print("[JARVIS] ⚠ La sesión dejó de contestar: reconecto.")
+        print("[VIERNES] ⚠ La sesión dejó de contestar: reconecto.")
         if self._reconnect_event:
             self._reconnect_event.set()
 
@@ -4631,7 +4631,7 @@ class JarvisLive:
         loop, cola = getattr(self, "_loop", None), getattr(self, "out_queue", None)
         if loop is None or cola is None or getattr(self, "session", None) is None:
             return
-        # [FIX CÁMARA] Imágenes en medio de una herramienta o mientras JARVIS habla lo dejaban
+        # [FIX CÁMARA] Imágenes en medio de una herramienta o mientras VIERNES habla lo dejaban
         # mudo o lo cortaban. En esos momentos se saltan (la siguiente llega al quedar libre).
         # [AUDITORÍA] Tampoco mientras PIENSA la respuesta: además de poder cortarla, cada
         # imagen son cientos de tokens que el modelo tiene que procesar antes de contestar.
@@ -4650,7 +4650,7 @@ class JarvisLive:
                 cola.put_nowait({"data": datos, "mime_type": mime})
                 self._imgs_enviadas = getattr(self, "_imgs_enviadas", 0) + 1
                 if self._imgs_enviadas <= 3 or self._imgs_enviadas % 20 == 0:
-                    print(f"[VISION] imagen #{self._imgs_enviadas} enviada a JARVIS ({len(datos)//1024} KB)")
+                    print(f"[VISION] imagen #{self._imgs_enviadas} enviada a VIERNES ({len(datos)//1024} KB)")
             except Exception:
                 pass
         try:
@@ -4671,7 +4671,7 @@ class JarvisLive:
     def _inject_priority(self, text: str):
         """Inyección PRIORITARIA para recordatorios/alarmas.
 
-        Corta lo que JARVIS esté haciendo (habla en curso), lo despierta si está
+        Corta lo que VIERNES esté haciendo (habla en curso), lo despierta si está
         en suspensión y fuerza el mensaje aunque esté hablando. Así la alarma o
         recordatorio siempre tiene prioridad sobre cualquier otra respuesta.
         """
@@ -4680,7 +4680,7 @@ class JarvisLive:
         try:
             # Una alarma o recordatorio con hora fijada SÍ rompe el reposo: el
             # usuario los pidió expresamente. Lo que se calla en reposo son los
-            # avisos que JARVIS decide por su cuenta (guardián, sugerencias).
+            # avisos que VIERNES decide por su cuenta (guardián, sugerencias).
             self._despertar("aviso prioritario")
         except Exception:
             pass
@@ -4688,7 +4688,7 @@ class JarvisLive:
         async def _do():
             try:
                 # 0) Un aviso prioritario (alarma, recordatorio) manda sobre la
-                #    lectura larga: si no, al acabar el aviso JARVIS retomaba el
+                #    lectura larga: si no, al acabar el aviso VIERNES retomaba el
                 #    tramo siguiente de algo que ya nadie estaba escuchando.
                 self._cancelar_lectura("aviso prioritario")
                 # 1) Si está hablando, cortar la respuesta/audio en curso.
@@ -4704,21 +4704,21 @@ class JarvisLive:
                 if self._turn_done_event:
                     self._turn_done_event.clear()
                 # 3) Enviar el aviso y pedir respuesta inmediata.
-                print("[JARVIS] _inject_priority: enviando aviso a la sesión...")
+                print("[VIERNES] _inject_priority: enviando aviso a la sesión...")
                 await self.session.send_client_content(
                     turns={"parts": [{"text": text}]},
                     turn_complete=True,
                 )
-                print("[JARVIS] _inject_priority: aviso enviado.")
+                print("[VIERNES] _inject_priority: aviso enviado.")
             except Exception as _e:
-                print(f"[JARVIS] _inject_priority error: {_e}")
+                print(f"[VIERNES] _inject_priority error: {_e}")
                 import traceback as _tb
                 _tb.print_exc()
 
         self._enviar_al_loop(_do())
 
     def _enviar_al_loop(self, coro):
-        """Programa una coroutine en el loop de JARVIS de forma segura.
+        """Programa una coroutine en el loop de VIERNES de forma segura.
 
         Devuelve el Future o None si el loop ya no está disponible. Cierra la
         coroutine cuando no se puede programar, para no dejar un warning de
@@ -4734,7 +4734,7 @@ class JarvisLive:
         try:
             return asyncio.run_coroutine_threadsafe(coro, loop)
         except RuntimeError as e:
-            print(f"[JARVIS] Loop no disponible: {e}")
+            print(f"[VIERNES] Loop no disponible: {e}")
             try:
                 coro.close()
             except Exception:
@@ -4742,12 +4742,12 @@ class JarvisLive:
             return None
 
     async def _refresh_time_context(self):
-        """Mantiene actualizada la hora/saludo de JARVIS en sesiones largas.
+        """Mantiene actualizada la hora/saludo de VIERNES en sesiones largas.
 
         El contexto de tiempo se fija al conectar; si la sesión dura horas (p.ej.
         desde la noche hasta la tarde), el saludo quedaría obsoleto. Cada 2
         minutos se comprueba y, solo si cambió la hora, la franja del saludo o la
-        fecha, se inyecta un aviso silencioso para que JARVIS siga saludando bien
+        fecha, se inyecta un aviso silencioso para que VIERNES siga saludando bien
         sin interrumpir la conversación.
 
         El aviso lleva un marcador entre corchetes para que el modelo lo reconozca
@@ -4786,7 +4786,7 @@ class JarvisLive:
                     fecha_txt = (f"{_DIAS_ES[now.weekday()]} {now.day} de "
                                  f"{_MESES_ES[now.month - 1]} de {now.year}")
                     # El saludo va como dato de franja, no como texto a repetir:
-                    # si JARVIS habla en otro idioma, copiarlo literal lo hacía
+                    # si VIERNES habla en otro idioma, copiarlo literal lo hacía
                     # volver al español a mitad de conversación.
                     _es = _get_idioma() == IDIOMA_DEFAULT
                     _nota = ("" if _es else
@@ -4810,7 +4810,7 @@ class JarvisLive:
         """Called from UI thread when user saves settings. Triggers session reconnect."""
         global _cached_api_key
         _cached_api_key = None  # Invalidate cached key so new one is loaded on reconnect
-        print("[JARVIS] Config actualizada - reconectando sesión...")
+        print("[VIERNES] Config actualizada - reconectando sesión...")
         self.ui.write_log("SYS: Aplicando nueva configuración...")
         # Los ajustes de escucha continua se aplican en caliente: no hace falta
         # esperar a la reconexión para cambiar la duración de la ventana.
@@ -4818,7 +4818,7 @@ class JarvisLive:
             try:
                 self.atencion.aplicar_config(cfg or _leer_config_segura())
             except Exception as e:
-                print(f"[JARVIS] No se pudo recargar la atención: {e}")
+                print(f"[VIERNES] No se pudo recargar la atención: {e}")
         # Despertar el bucle de reconexión. Si el loop ya murió, no es un
         # error del guardado: la config quedó escrita igual. Solo lo avisamos
         # por consola en vez de propagar la excepción a la UI.
@@ -4827,7 +4827,7 @@ class JarvisLive:
             try:
                 loop.call_soon_threadsafe(self._reconnect_event.set)
             except RuntimeError as e:
-                print(f"[JARVIS] No se pudo disparar la reconexión: {e}")
+                print(f"[VIERNES] No se pudo disparar la reconexión: {e}")
 
     async def _latido_cuelgue(self):
         """[ESTABILIDAD] Late cada segundo desde el bucle de voz. Si el bucle se
@@ -4878,12 +4878,12 @@ class JarvisLive:
             except asyncio.CancelledError:
                 pass
             except Exception as e:
-                print(f"[JARVIS] reconexión ordenada falló: {e}")
+                print(f"[VIERNES] reconexión ordenada falló: {e}")
 
         try:
             self._tarea_goaway = loop.create_task(_esperar_hueco())
         except Exception as e:
-            print(f"[JARVIS] no pude programar la reconexión ordenada: {e}")
+            print(f"[VIERNES] no pude programar la reconexión ordenada: {e}")
             self._tarea_goaway = None
 
     def _on_text_command(self, text: str):
@@ -4917,7 +4917,7 @@ class JarvisLive:
                 self._enviar_al_loop(self._process_audio_file(m.group(1)))
             return
 
-        # Escribir en el chat es interacción directa: despierta a JARVIS del
+        # Escribir en el chat es interacción directa: despierta a VIERNES del
         # reposo y abre la ventana de atención, igual que llamarlo por su nombre.
         self._despertar("mensaje escrito")
         # Lo escrito también enseña. Por el chat no llega `input_transcription`,
@@ -4944,7 +4944,7 @@ class JarvisLive:
                 turn_complete=True
             )
         )
-        # Mensaje enviado: a partir de aquí JARVIS está procesando. Por escrito no
+        # Mensaje enviado: a partir de aquí VIERNES está procesando. Por escrito no
         # hay transcripción de entrada que dispare la cuenta atrás, así que se
         # marca directo: el propio envío ya es la señal de "terminé". Se apaga en
         # cuanto llega la respuesta (_cancelar_procesando).
@@ -4989,9 +4989,9 @@ class JarvisLive:
                 )
 
             result = await loop.run_in_executor(_TOOL_EXECUTOR, _analyze)
-            self.ui.write_log(f"JARVIS: {result}")
+            self.ui.write_log(f"VIERNES: {result}")
 
-            # Feed result back into the realtime session so JARVIS can speak it
+            # Feed result back into the realtime session so VIERNES can speak it
             if self.session:
                 await self.session.send_client_content(
                     turns={"parts": [{"text": f"[RESULTADO AUDIO '{p.name}']\n{result}"}]},
@@ -5012,7 +5012,7 @@ class JarvisLive:
 
     async def _process_image_file(self, path: str, caption: str = ""):
         """Analiza una imagen adjuntada en el chat con Gemini Vision y devuelve
-        la respuesta al chat (y a la sesión para que JARVIS la pueda comentar)."""
+        la respuesta al chat (y a la sesión para que VIERNES la pueda comentar)."""
         try:
             p = Path(path)
             if not p.exists():
@@ -5048,7 +5048,7 @@ class JarvisLive:
             )
 
             # La ruta va en el prompt a propósito: si la foto es un ejercicio,
-            # JARVIS tiene que poder pasársela a `resolver_ejercicio`, que la
+            # VIERNES tiene que poder pasársela a `resolver_ejercicio`, que la
             # resuelve y escribe el desarrollo con las fórmulas renderizadas en
             # el chat. Dictar una resolución por voz dejaba en el chat la
             # transcripción del audio, ilegible.
@@ -5065,7 +5065,7 @@ class JarvisLive:
             )
 
             # Enviar la imagen + la pregunta DIRECTAMENTE por la sesión en vivo
-            # (mismo modelo que ya funciona para voz/texto). Así JARVIS responde
+            # (mismo modelo que ya funciona para voz/texto). Así VIERNES responde
             # por su canal normal (voz + texto en el chat) y no dependemos de un
             # modelo aparte que puede tener la cuota agotada.
             await self.session.send_client_content(
@@ -5113,7 +5113,7 @@ class JarvisLive:
                 if r:
                     self.ui.write_log(f" {str(r)[:300]}")
             except Exception as e:
-                print(f"[JARVIS] Atajo de accesibilidad falló: {e}")
+                print(f"[VIERNES] Atajo de accesibilidad falló: {e}")
                 return False
             return True
 
@@ -5164,7 +5164,7 @@ class JarvisLive:
                             target=_rules_run_action, args=(rule.get("action", {}),), daemon=True
                         ).start()
         except Exception as e:
-            print(f"[JARVIS] phrase trigger error: {e}")
+            print(f"[VIERNES] phrase trigger error: {e}")
 
         return False
 
@@ -5180,7 +5180,7 @@ class JarvisLive:
         ventana normal la imagen nunca aparecía.
 
         Se llama con la transcripción parcial (para que la foto llegue mientras
-        JARVIS habla) y otra vez con la frase completa. La entidad ya resuelta no
+        VIERNES habla) y otra vez con la frase completa. La entidad ya resuelta no
         se vuelve a buscar en el mismo turno.
         """
         try:
@@ -5236,7 +5236,7 @@ class JarvisLive:
         if value and not estaba_hablando:
             self._t_empezo_hablar = time.monotonic()
         if value:
-            # Si JARVIS habla, hay conversación: la ventana se reinicia para que
+            # Si VIERNES habla, hay conversación: la ventana se reinicia para que
             # el usuario pueda contestar sin volver a llamarlo por su nombre.
             self._renovar_atencion("hablando")
             self._ultima_actividad = time.monotonic()
@@ -5372,7 +5372,7 @@ class JarvisLive:
         verbo = {"minimize": "minimizada", "maximize": "maximizada",
                  "restore": "restaurada"}[que]
 
-        print(f"[JARVIS] {que}: hwnd={hwnd} '{titulo[:40]}' "
+        print(f"[VIERNES] {que}: hwnd={hwnd} '{titulo[:40]}' "
               f"antes={antes} despues={despues} ok={logrado}")
 
         # Memoria de ventanas minimizadas, para poder restaurar sin preguntar.
@@ -5397,7 +5397,7 @@ class JarvisLive:
                 f"orden. Puede que la app gestione su propia ventana.")
 
     def _recordar_minimizada(self, hwnd, titulo: str):
-        """Anota una ventana minimizada por JARVIS (la última, arriba de la pila)."""
+        """Anota una ventana minimizada por VIERNES (la última, arriba de la pila)."""
         self._minimizadas = [(h, t) for h, t in self._minimizadas if h != hwnd]
         self._minimizadas.append((hwnd, titulo))
         del self._minimizadas[:-10]   # no crecer sin límite
@@ -5413,12 +5413,12 @@ class JarvisLive:
     _ESPERA_PROCESANDO = 0.35
 
     def _marcar_procesando(self):
-        """Pinta PROCESANDO en el hueco entre que el usuario calla y JARVIS habla.
+        """Pinta PROCESANDO en el hueco entre que el usuario calla y VIERNES habla.
 
         Antes ese hueco no se veía: `set_state("THINKING")` solo se emitía cuando
         corría una herramienta, así que una pregunta que el modelo contesta de
         una (sin herramientas) no daba ninguna señal. La esfera seguía en
-        "ESCUCHANDO" y, si la respuesta tardaba, parecía que JARVIS no había oído.
+        "ESCUCHANDO" y, si la respuesta tardaba, parecía que VIERNES no había oído.
 
         Se llama con CADA trozo de transcripción de entrada y reprograma la
         cuenta, así que solo salta cuando la transcripción se calla de verdad.
@@ -5454,7 +5454,7 @@ class JarvisLive:
 
                 # [ANTI-CUELGUE] Watchdog de seguridad: si tras 8.0s no ha llegado audio,
                 # texto ni herramientas en curso, el modelo enmudeció o la sesión se congeló.
-                # Destrabamos automáticamente el estado "Pensando" para que JARVIS vuelva a
+                # Destrabamos automáticamente el estado "Pensando" para que VIERNES vuelva a
                 # escuchar al usuario sin obligarlo a reiniciar ni dejar la esfera colgada.
                 # [AUDITORÍA] Rescate de "no contesta". Con gemini-3.8 la respuesta
                 # llega en ~1 s; si a los 3,5 s de callar el usuario no hay nada (ni
@@ -5469,7 +5469,7 @@ class JarvisLive:
                         and not self._stop_requested.is_set()
                         and (self.audio_in_queue is None or self.audio_in_queue.empty())
                         and time.monotonic() - float(getattr(self, "_ultima_voz_usuario", 0.0) or 0.0) >= 3.0):
-                    print(f"[JARVIS] Sin respuesta a «{_txt_u[:60]}»: le pido que conteste.")
+                    print(f"[VIERNES] Sin respuesta a «{_txt_u[:60]}»: le pido que conteste.")
                     _mv.registrar("cuelgue", tipo="sin_respuesta_3s")
                     try:
                         await self.session.send_client_content(
@@ -5478,7 +5478,7 @@ class JarvisLive:
                                 f"(«{_txt_u[:200]}»). Respóndele AHORA, breve. No menciones este aviso.")}]},
                             turn_complete=True)
                     except Exception as _en:
-                        print(f"[JARVIS] No pude pedir la respuesta: {_en}")
+                        print(f"[VIERNES] No pude pedir la respuesta: {_en}")
                 await asyncio.sleep(8.0 - 3.5)
                 # [AUDITORÍA] Si hay un vigilante armado (el modelo está redactando
                 # tras una herramienta), ese turno es SUYO: este rescate no debe
@@ -5487,7 +5487,7 @@ class JarvisLive:
                 _vigilando = _vig is not None and not _vig.done()
                 if (not self._is_speaking and not self._hubo_respuesta and not _vigilando
                         and getattr(self, "_herramientas_activas", 0) == 0):
-                    print("[JARVIS] ⚠ Timeout de espera (8s): destrabando estado 'Pensando'.")
+                    print("[VIERNES] ⚠ Timeout de espera (8s): destrabando estado 'Pensando'.")
                     _mv.registrar("cuelgue", tipo="timeout_8s")
                     # [ESTABILIDAD] Dos turnos seguidos sin una palabra: la sesión quedó
                     # muerta (medido con la cámara prendida y tras enviar un correo). Pedirle
@@ -5508,7 +5508,7 @@ class JarvisLive:
             except asyncio.CancelledError:
                 pass
             except Exception as e:
-                print(f"[JARVIS] no pude marcar procesando: {e}")
+                print(f"[VIERNES] no pude marcar procesando: {e}")
 
         try:
             self._tarea_procesando = self._loop.create_task(_esperar())
@@ -5527,9 +5527,9 @@ class JarvisLive:
 
     def _armar_vigilancia(self, tool_name: str = "", segundos: float = 6.5,
                           aviso_a_medida: str | None = None):
-        """Vigila que JARVIS diga algo después de ejecutar una herramienta.
+        """Vigila que VIERNES diga algo después de ejecutar una herramienta.
 
-        El síntoma que resuelve: JARVIS anuncia "voy a buscarlo", la herramienta
+        El síntoma que resuelve: VIERNES anuncia "voy a buscarlo", la herramienta
         responde, y el modelo no genera ni audio ni texto. La conversación queda
         congelada hasta que el usuario habla otra vez. Si en `segundos` no ha
         salido nada, se le manda un empujón para que cierre el turno.
@@ -5575,7 +5575,7 @@ class JarvisLive:
                 intentos = 0
                 while motivo_espera and intentos < 15:
                     intentos += 1
-                    print(f"[JARVIS] vigilancia: {motivo_espera}; espero.")
+                    print(f"[VIERNES] vigilancia: {motivo_espera}; espero.")
                     await asyncio.sleep(2.0)
                     if self._hubo_respuesta or self._is_speaking:
                         return
@@ -5585,10 +5585,10 @@ class JarvisLive:
                     # atascado de verdad, pero empujar encima de una herramienta
                     # colgada solo añade ruido. El tope de la herramienta
                     # (45/180 s) se encarga y devuelve su propio aviso.
-                    print(f"[JARVIS] vigilancia: sigue «{motivo_espera}» tras "
+                    print(f"[VIERNES] vigilancia: sigue «{motivo_espera}» tras "
                           f"30s; dejo que lo resuelva el tope de la herramienta.")
                     return
-                print(f"[JARVIS] sin respuesta tras '{tool_name}' — empujando")
+                print(f"[VIERNES] sin respuesta tras '{tool_name}' — empujando")
                 self.ui.write_log("⚠ Sin respuesta del modelo; reintentando.")
                 if not self.session:
                     return
@@ -5638,7 +5638,7 @@ class JarvisLive:
                             turn_complete=True,
                         )
                 except Exception as _ep:
-                    print(f"[JARVIS] Fallo al empujar al modelo ({_ep}); liberando UI.")
+                    print(f"[VIERNES] Fallo al empujar al modelo ({_ep}); liberando UI.")
                     try:
                         self.ui.clear_chat_phase()
                         if not self.ui.muted:
@@ -5648,7 +5648,7 @@ class JarvisLive:
             except asyncio.CancelledError:
                 pass
             except Exception as e:
-                print(f"[JARVIS] vigilancia falló: {e}")
+                print(f"[VIERNES] vigilancia falló: {e}")
                 # El empujón no salió: nadie más va a cerrar la burbuja de
                 # estado, así que se cierra acá para no dejarla girando.
                 try:
@@ -5690,10 +5690,10 @@ class JarvisLive:
         def _escribir():
             try:
                 from actions.code_agent import code_agent
-                print("[JARVIS] plan pendiente sin aplicar: lo escribo yo.")
+                print("[VIERNES] plan pendiente sin aplicar: lo escribo yo.")
                 self.ui.write_log("Escribiendo el código del plan anunciado.")
                 # hint_hwnd: la ventana que el usuario tenía delante, para que el
-                # código vaya a su editor y no a la ventana de JARVIS.
+                # código vaya a su editor y no a la ventana de VIERNES.
                 # cancelado recibe el Event, no una función: es lo que espera
                 # code_agent para poder cortar el tecleado con DETENER/ESC.
                 self._stop_requested.clear()
@@ -5703,9 +5703,9 @@ class JarvisLive:
                     hint_hwnd=self._ventana_objetivo(),
                     cancelado=self._stop_requested,
                 )
-                print(f"[JARVIS] apply automático -> {str(r)[:120]}")
+                print(f"[VIERNES] apply automático -> {str(r)[:120]}")
             except Exception as e:
-                print(f"[JARVIS] fallo aplicando el plan pendiente: {e}")
+                print(f"[VIERNES] fallo aplicando el plan pendiente: {e}")
             finally:
                 self._aplicando_plan = False
 
@@ -5723,7 +5723,7 @@ class JarvisLive:
         # `app_control` NO se aprende como "abrir": hace minimizar, maximizar,
         # cerrar y cambiar de ventana. Se vio en un log real: «minimizá la
         # ventana» quedó guardado como `open_app`, y eso es peor que no aprender
-        # nada — la próxima vez que dijera algo parecido, JARVIS habría ABIERTO
+        # nada — la próxima vez que dijera algo parecido, VIERNES habría ABIERTO
         # algo en vez de minimizarlo. Solo se aprende cuando de verdad pone una
         # aplicación delante (ver `_ACCIONES_QUE_ABREN`).
         "app_control":     ("open_app", "app_name"),
@@ -5765,7 +5765,7 @@ class JarvisLive:
         """Guarda la acción como costumbre, con su detalle, su medio y su hora.
 
         Corre en el pool de herramientas, nunca en el camino de la respuesta, y
-        no puede lanzar: si el aprendizaje falla, JARVIS sigue funcionando igual.
+        no puede lanzar: si el aprendizaje falla, VIERNES sigue funcionando igual.
         """
         try:
             mapa = self._COSTUMBRES_TOOLS.get(name)
@@ -5903,7 +5903,7 @@ class JarvisLive:
         """Qué ventana restaurar cuando el usuario dice "restaura la ventana".
 
         Prioridad:
-        1) La última que minimizó JARVIS y sigue minimizada. Es lo que espera
+        1) La última que minimizó VIERNES y sigue minimizada. Es lo que espera
            cualquiera: "acabas de minimizarla, devuélvela".
         2) Si esa ya no existe o el usuario la restauró a mano, la siguiente
            de la pila.
@@ -5993,7 +5993,7 @@ class JarvisLive:
         self._lectura_idx = 1
         self._lectura_fuente = name
         self._cola_lectura.extend(tramos[1:])
-        print(f"[JARVIS] lectura de '{name}': {len(texto)} chars "
+        print(f"[VIERNES] lectura de '{name}': {len(texto)} chars "
               f"(~{_segundos_de_habla(texto):.0f}s de voz) en "
               f"{len(tramos)} tramos de ~{_VOZ_TRAMO_CHARS}")
         primero = self._etiquetar_tramo(tramos[0], 1, len(tramos))
@@ -6017,7 +6017,7 @@ class JarvisLive:
         try:
             self._tarea_lectura = loop.create_task(self._seguir_lectura())
         except Exception as e:
-            print(f"[JARVIS] no pude programar el siguiente tramo: {e}")
+            print(f"[VIERNES] no pude programar el siguiente tramo: {e}")
             self._tarea_lectura = None
 
     async def _seguir_lectura(self):
@@ -6040,7 +6040,7 @@ class JarvisLive:
                     break
                 await asyncio.sleep(0.1)
             else:
-                print("[JARVIS] lectura: el tramo anterior no terminó; corto acá.")
+                print("[VIERNES] lectura: el tramo anterior no terminó; corto acá.")
                 self._cancelar_lectura("tiempo agotado")
                 return
 
@@ -6057,7 +6057,7 @@ class JarvisLive:
             i, n = self._lectura_idx, self._lectura_total
             if self._turn_done_event:
                 self._turn_done_event.clear()
-            print(f"[JARVIS] lectura: enviando tramo {i}/{n} "
+            print(f"[VIERNES] lectura: enviando tramo {i}/{n} "
                   f"({len(texto)} chars, ~{_segundos_de_habla(texto):.0f}s)")
             try:
                 self.ui.set_chat_phase(f"Leyendo ({i}/{n})")
@@ -6080,7 +6080,7 @@ class JarvisLive:
         except asyncio.CancelledError:
             pass
         except Exception as e:
-            print(f"[JARVIS] lectura por tramos falló: {e}")
+            print(f"[VIERNES] lectura por tramos falló: {e}")
             self._cancelar_lectura("error")
 
     def _cancelar_lectura(self, motivo: str = ""):
@@ -6098,7 +6098,7 @@ class JarvisLive:
                 pass
         self._tarea_lectura = None
         if pendientes:
-            print(f"[JARVIS] lectura cancelada ({motivo}): "
+            print(f"[VIERNES] lectura cancelada ({motivo}): "
                   f"quedaban {pendientes} tramo(s).")
 
     def speak_error(self, tool_name: str, error: str):
@@ -6116,13 +6116,13 @@ class JarvisLive:
         self.ui.write_log("SYS: Respuesta detenida.")
         # DETENER es una orden explícita de parar: un plan de código anunciado y
         # sin escribir se descarta. Si no, al cerrarse el turno se aplicaría solo
-        # y JARVIS escribiría justo lo que el usuario acaba de frenar.
+        # y VIERNES escribiría justo lo que el usuario acaba de frenar.
         try:
             from actions.code_agent import descartar_plan
             descartar_plan()
         except Exception:
             pass
-        # Cerrar el subtítulo en curso: consolida en el chat lo que JARVIS
+        # Cerrar el subtítulo en curso: consolida en el chat lo que VIERNES
         # alcanzó a decir y deja de crecer. Sin esto el mensaje quedaba en
         # estado "streaming" hasta que el servidor terminara su turno.
         try:
@@ -6367,7 +6367,7 @@ class JarvisLive:
         # speaking_rate=1.15 envuelto en try/except. Ese campo NO existe en el SDK
         # instalado (google-genai 2.8.0 no tiene types.OutputAudioConfig ni ningún
         # campo de velocidad en SpeechConfig), así que el try fallaba SIEMPRE y el
-        # except se lo tragaba en silencio: JARVIS llevaba hablando a 1.0x mientras
+        # except se lo tragaba en silencio: VIERNES llevaba hablando a 1.0x mientras
         # el código aparentaba pedir 1.15x. Se retira el bloque muerto; el ritmo se
         # pide ahora por prompt (sección VELOCIDAD), que sí funciona con los
         # modelos de audio nativo. Si una versión futura del SDK expone el campo,
@@ -6379,13 +6379,13 @@ class JarvisLive:
                     speaking_rate=1.15,
                 )
             except Exception as _e:
-                print(f"[JARVIS] speaking_rate no aplicado: {_e}")
+                print(f"[VIERNES] speaking_rate no aplicado: {_e}")
 
         # ── Reanudación de sesión ────────────────────────────────────────────
         # La nube cierra la sesión por su cuenta cada tanto (manda un GoAway antes)
         # y también se cae por red. Sin handle de reanudación, cada reconexión
         # arrancaba una sesión VIRGEN: se perdía la conversación entera y, si la
-        # caída pillaba a JARVIS hablando, la frase moría ahí y no volvía.
+        # caída pillaba a VIERNES hablando, la frase moría ahí y no volvía.
         # Con el handle, la sesión nueva continúa la anterior.
         if hasattr(types, "SessionResumptionConfig"):
             try:
@@ -6393,9 +6393,9 @@ class JarvisLive:
                     handle=self._resume_handle or None
                 )
                 if self._resume_handle:
-                    print("[JARVIS] Reanudando la sesión anterior (handle guardado).")
+                    print("[VIERNES] Reanudando la sesión anterior (handle guardado).")
             except Exception as _e:
-                print(f"[JARVIS] session_resumption no aplicado: {_e}")
+                print(f"[VIERNES] session_resumption no aplicado: {_e}")
 
         # Temperature directly on LiveConnectConfig (not via deprecated generation_config)
         # Low value = consistent voice tone across reconnects
@@ -6410,7 +6410,7 @@ class JarvisLive:
         # siempre; se pueden aflojar desde config sin tocar código:
         #
         #   "vad_silence_ms": 500        -> espera más silencio antes de cerrar tu
-        #                                   turno. Súbelo si JARVIS te corta a
+        #                                   turno. Súbelo si VIERNES te corta a
         #                                   media frase cuando hablás despacio o
         #                                   hacés pausas para pensar.
         #   "vad_end_sensitivity": "LOW" -> tarda más en dar por acabada tu frase.
@@ -6421,7 +6421,7 @@ class JarvisLive:
         _cfg_vad = _leer_config_segura()
         try:
             # [AUDITORÍA] 500 ms (antes 250). Medido con gemini-3.8-live: con 250 ms
-            # la pausa natural a media frase ("Hola Jarvis, buenos días… ¿cómo
+            # la pausa natural a media frase ("Hola Viernes, buenos días… ¿cómo
             # estás?") cerraba el turno, el modelo empezaba a contestar, el resto de
             # la frase lo interrumpía y tenía que empezar otra vez: 5-12 s por turno
             # y "El servidor interrumpió el turno" en cadena. Con 500 ms: 1,3-1,9 s.
@@ -6449,7 +6449,7 @@ class JarvisLive:
         # Con inicio LOW la nube detecta la voz un poco más tarde: más relleno previo
         # para que no se pierda la primera sílaba (no añade espera al final del turno).
         _vad_prefijo = 40 if _vad_ini == "START_SENSITIVITY_HIGH" else 200
-        print(f"[JARVIS] VAD: silencio={_vad_silencio}ms inicio={_vad_ini} fin={_vad_fin}")
+        print(f"[VIERNES] VAD: silencio={_vad_silencio}ms inicio={_vad_ini} fin={_vad_fin}")
 
         _vad_applied = False
         try:
@@ -6469,7 +6469,7 @@ class JarvisLive:
                 )
             )
             _vad_applied = True
-            print("[JARVIS] VAD config aplicado (typed)")
+            print("[VIERNES] VAD config aplicado (typed)")
         except Exception:
             pass
 
@@ -6481,19 +6481,19 @@ class JarvisLive:
                         # Mismos valores que la rama typed, incluidos los ajustes
                         # de config: antes esta rama de respaldo era 150 ms MÁS
                         # LENTA por turno, así que en los SDK que no aceptan los
-                        # objetos typed JARVIS contestaba peor sin motivo.
+                        # objetos typed VIERNES contestaba peor sin motivo.
                         "end_of_speech_sensitivity": _vad_fin,
                         "prefix_padding_ms": _vad_prefijo,
                         "silence_duration_ms": _vad_silencio,
                     }
                 }
-                print("[JARVIS] VAD config aplicado (dict)")
+                print("[VIERNES] VAD config aplicado (dict)")
             except Exception:
-                print("[JARVIS] VAD config no aplicado")
+                print("[VIERNES] VAD config no aplicado")
 
         # â”€â”€ Context compression: prevent session degradation over time â”€â”€â”€â”€â”€â”€â”€â”€
         try:
-            # Estos números estaban MAL y era la causa de que JARVIS se quedara
+            # Estos números estaban MAL y era la causa de que VIERNES se quedara
             # pegado justo después de una herramienta que devuelve mucho texto
             # (mirar la pantalla, buscar en internet).
             #
@@ -6528,17 +6528,17 @@ class JarvisLive:
             )
             _objetivo = _fijo + 10000     # el fijo + buen margen de conversación reciente
             _disparo = _fijo + 32000      # ~32k tokens de margen para evitar disparos frecuentes de compresión
-            print(f"[JARVIS] Contexto fijo ~{_fijo} tokens; "
+            print(f"[VIERNES] Contexto fijo ~{_fijo} tokens; "
                   f"compresión: disparo={_disparo} objetivo={_objetivo}")
             cfg_kwargs["context_window_compression"] = types.ContextWindowCompressionConfig(
                 trigger_tokens=_disparo,
                 sliding_window=types.SlidingWindow(target_tokens=_objetivo),
             )
         except Exception as _e:
-            print(f"[JARVIS] No pude configurar la compresión de contexto: {_e}")
+            print(f"[VIERNES] No pude configurar la compresión de contexto: {_e}")
 
         # [MEJORA] Modo compatible para el modelo nuevo: sin los ajustes opcionales que
-        # puede no aceptar (el resto de JARVIS funciona igual).
+        # puede no aceptar (el resto de VIERNES funciona igual).
         if _ESTADO_MODELO.get("compat") and not _ESTADO_MODELO.get("respaldo"):
             for _k in ("output_audio_config", "context_window_compression"):
                 cfg_kwargs.pop(_k, None)
@@ -6559,7 +6559,7 @@ class JarvisLive:
 
     # Tiempo máximo por herramienta. Pasado esto se devuelve una respuesta de
     # todos modos: si el modelo no recibe FunctionResponse se queda esperando
-    # para siempre y JARVIS enmudece hasta que el usuario vuelve a hablar.
+    # para siempre y VIERNES enmudece hasta que el usuario vuelve a hablar.
     _TIMEOUT_TOOL = 45.0
     _TIMEOUT_TOOL_LARGO = 180.0     # herramientas que legítimamente tardan
     _TOOLS_LENTAS = {
@@ -6583,7 +6583,7 @@ class JarvisLive:
         try:
             tarea = crear(self._atender_tools(fcs))
         except Exception as e:
-            print(f"[JARVIS] No pude lanzar las herramientas: {e}")
+            print(f"[VIERNES] No pude lanzar las herramientas: {e}")
             return
         # Referencia fuerte: sin esto el recolector puede llevarse una tarea a
         # medias y la herramienta no llegaría a responder nunca.
@@ -6623,7 +6623,7 @@ class JarvisLive:
                 # La sesión se cayó mientras la herramienta trabajaba. Mandar la
                 # respuesta a una sesión muerta solo produce una excepción que
                 # tiraría el TaskGroup por segunda vez.
-                print("[JARVIS] Sesión cerrada antes de devolver la herramienta; "
+                print("[VIERNES] Sesión cerrada antes de devolver la herramienta; "
                       "se descarta la respuesta.")
                 return
             try:
@@ -6632,13 +6632,13 @@ class JarvisLive:
                 # Se propaga a propósito: al correr dentro del TaskGroup de la
                 # sesión, esto la tumba y `run()` reconecta, que es exactamente
                 # lo que hacía el `raise` de antes.
-                print(f"[JARVIS] send_tool_response failed: {tool_err}")
+                print(f"[VIERNES] send_tool_response failed: {tool_err}")
                 self._api_1011_tool = getattr(fcs[0], "name", "") if fcs else None
                 raise
             # [REPOSO] sleep_mode es mudo POR DISEÑO: no hay respuesta que esperar. Antes se
             # pintaba PROCESANDO y se armaba el vigilante, que a los 6,5 s "empujaba" al modelo
             # para que hablara (justo lo contrario de lo pedido) y la esfera se quedaba en
-            # amarillo con JARVIS ya dormido.
+            # amarillo con VIERNES ya dormido.
             if fcs and all(getattr(fc, "name", "") == "sleep_mode" for fc in fcs):
                 try:
                     self.ui.clear_chat_phase()
@@ -6689,7 +6689,7 @@ class JarvisLive:
 
         Sea cual sea el resultado (éxito, error, cuelgue), SIEMPRE se devuelve un
         FunctionResponse. Antes, si una herramienta se quedaba colgada, nunca se
-        enviaba respuesta al modelo y la conversación se congelaba: JARVIS decía
+        enviaba respuesta al modelo y la conversación se congelaba: VIERNES decía
         "voy a buscarlo" y no volvía a hablar.
         """
         nombre = getattr(fc, "name", "?")
@@ -6697,7 +6697,7 @@ class JarvisLive:
                 else self._TIMEOUT_TOOL)
         # Se cuenta como trabajo en curso para que la ventana de escucha no expire
         # a media acción. El try/finally garantiza que el contador baja aunque la
-        # herramienta falle o agote el tiempo: si se quedara arriba, JARVIS no
+        # herramienta falle o agote el tiempo: si se quedara arriba, VIERNES no
         # volvería a pasar a espera nunca.
         self._herramientas_activas += 1
         self._ultima_actividad = time.monotonic()
@@ -6710,7 +6710,7 @@ class JarvisLive:
         veces = self._tools_del_turno.get(nombre, 0) + 1
         self._tools_del_turno[nombre] = veces
         if veces > 1:
-            print(f"[JARVIS] ⚠ '{nombre}' se pide por {veces}ª vez en el mismo "
+            print(f"[VIERNES] ⚠ '{nombre}' se pide por {veces}ª vez en el mismo "
                   f"turno: es una vuelta de red extra.")
         t0 = time.monotonic()
         try:
@@ -6721,7 +6721,7 @@ class JarvisLive:
             # fue instantánea y el modelo no dice nada, no tiene sentido esperar
             # lo mismo que tras una búsqueda web de cinco segundos.
             self._ultima_duracion_tool = _dur
-            print(f"[JARVIS] {nombre} tardó {_dur:.2f}s")
+            print(f"[VIERNES] {nombre} tardó {_dur:.2f}s")
             _mv.registrar("herramienta", nombre=nombre, seg=_dur)
             self._herramientas_activas = max(0, self._herramientas_activas - 1)
             self._ultima_actividad = time.monotonic()
@@ -6731,7 +6731,7 @@ class JarvisLive:
         try:
             return await asyncio.wait_for(self._execute_tool_inner(fc), timeout=tope)
         except asyncio.TimeoutError:
-            print(f"[JARVIS] TIMEOUT en '{nombre}' tras {tope:.0f}s")
+            print(f"[VIERNES] TIMEOUT en '{nombre}' tras {tope:.0f}s")
             self.ui.write_log(f"⏱ '{nombre}' tardó demasiado; sigo adelante.")
             if not self.ui.muted:
                 self.ui.set_state(self._estado_reposo())
@@ -6744,7 +6744,7 @@ class JarvisLive:
                 )},
             )
         except Exception as e:
-            print(f"[JARVIS] fallo inesperado en '{nombre}': {e}")
+            print(f"[VIERNES] fallo inesperado en '{nombre}': {e}")
             traceback.print_exc()
             if not self.ui.muted:
                 self.ui.set_state(self._estado_reposo())
@@ -6760,11 +6760,11 @@ class JarvisLive:
         name = fc.name
         args = dict(fc.args or {})
 
-        print(f"[JARVIS] {name}  {args}")
+        print(f"[VIERNES] {name}  {args}")
         self.ui.set_state("THINKING")
         # Contarle al chat qué herramienta se está usando ("Buscando en
         # internet", "Mirando tu pantalla"...). Es lo que más tarda, y sin aviso
-        # parecía que JARVIS se había quedado colgado.
+        # parecía que VIERNES se había quedado colgado.
         # hora_del_sistema es una lectura instantánea del reloj y se llama en
         # casi cada saludo: anunciarla sería ruido puro.
         if name not in _TOOLS_SILENCIOSAS:
@@ -6806,12 +6806,12 @@ class JarvisLive:
             print(f"[PLAN] No se pudo verificar el acceso por plan: {e}")
 
         if name == "shutdown_jarvis":
-            self.ui.write_log("SYS: Apagando JARVIS...")
+            self.ui.write_log("SYS: Apagando VIERNES...")
             # Must quit from Qt main thread  signals are thread-safe
             self.ui._win._shutdown_sig.emit()
             return types.FunctionResponse(
                 id=fc.id, name=name,
-                response={"result": f"Apagando JARVIS. ¡Hasta luego, {_tratamiento_principal()}!"}
+                response={"result": f"Apagando VIERNES. ¡Hasta luego, {_tratamiento_principal()}!"}
             )
 
         if name == "ask_user":
@@ -6930,7 +6930,7 @@ class JarvisLive:
 
             elif name == "code_agent":
                 # hint_hwnd: la ventana que el usuario tenía delante, para que el
-                # código se escriba en su editor y no en la ventana de JARVIS.
+                # código se escriba en su editor y no en la ventana de VIERNES.
                 # cancelado: permite que DETENER/ESC corte el tecleado a medias.
                 # NO se pasa self.speak: speak() inyecta un turno de usuario en la
                 # sesión y el modelo lo interpretaría como una orden nueva,
@@ -6998,7 +6998,7 @@ class JarvisLive:
                         _TOOL_EXECUTOR,
                         lambda: self._vision.activar(_modo, args.get("monitor"), _guiar, str(args.get("donde") or "")))
                     # [FIX CÁMARA] NO se espera aquí ni se mandan imágenes mientras la herramienta
-                    # está en curso (eso dejaba a JARVIS mudo 9-23 s). La primera foto llega
+                    # está en curso (eso dejaba a VIERNES mudo 9-23 s). La primera foto llega
                     # justo DESPUÉS, como contexto.
                     _preg_v = str(args.get("pregunta") or "").strip()
                     _pregunta_pantalla = str(result).startswith("PREGUNTA_PANTALLA")
@@ -7016,7 +7016,7 @@ class JarvisLive:
             elif name in ("screen_vision", "screen_process") and self._usar_vista_en_vivo():
                 # [MEJORA] "¿Qué hay en mi pantalla?" / "¿cómo estoy vestido?": en vez de una foto
                 # suelta a otro modelo (lenta, y el modelo se quedaba CALLADO esperándola), se usa
-                # la vista EN VIVO y el propio JARVIS responde mirando.
+                # la vista EN VIVO y el propio VIERNES responde mirando.
                 # [AUDITORÍA] screen_process con angle=camera va a la CÁMARA (antes no se redirigía).
                 _ang = str(args.get("angle") or "").lower()
                 _quiere = "camara" if (name == "screen_process" and _ang.startswith("cam")) else "pantalla"
@@ -7039,7 +7039,7 @@ class JarvisLive:
                     _preg = str(args.get("question") or args.get("text") or "") or \
                         "Describe brevemente lo que ves y ofrece ayuda."
                     # [FIX CÁMARA] Se responde YA y la imagen llega enseguida en un mensaje aparte,
-                    # junto con la pregunta; ahí JARVIS contesta mirando.
+                    # junto con la pregunta; ahí VIERNES contesta mirando.
                     self._enviar_al_loop(self._vista_como_turno(_preg))
                     result = (f"Mirando {_que}: en un instante te llega la imagen con la pregunta. "
                               "Por ahora di SOLO una frase muy corta como «Déjeme ver, señor.» y nada más.")
@@ -7148,20 +7148,20 @@ class JarvisLive:
 
             elif name == "computer_control":
                 # Se pasa la ventana que el usuario tenía delante: el scroll y
-                # los clics deben ir ahí, no a la ventana de JARVIS.
+                # los clics deben ir ahí, no a la ventana de VIERNES.
                 _hint = self._ventana_objetivo()
-                # [SEGURIDAD] Alt+F4 con la ventana de JARVIS delante la cierra a ELLA: pasó al
+                # [SEGURIDAD] Alt+F4 con la ventana de VIERNES delante la cierra a ELLA: pasó al
                 # decirle «cierra la pantalla» con la vista en vivo (el modelo no encontró app
-                # que cerrar, probó Alt+F4 y JARVIS se apagó solo). Aquí no se manda: si estaba
+                # que cerrar, probó Alt+F4 y VIERNES se apagó solo). Aquí no se manda: si estaba
                 # mirando algo, se apaga la vista; si no, se explica.
                 _teclas = str(args.get("keys") or args.get("key") or args.get("hotkey") or "")
                 if "alt+f4" in _teclas.lower().replace(" ", "") and self._jarvis_en_primer_plano():
                     if self._vision.modo:
                         _ap = await loop.run_in_executor(_TOOL_EXECUTOR, self._vision.apagar)
-                        result = (f"{_ap} No mandé Alt+F4 porque la ventana activa es la de JARVIS. "
+                        result = (f"{_ap} No mandé Alt+F4 porque la ventana activa es la de VIERNES. "
                                   "Confírmale al usuario en una frase corta que dejaste de mirar.")
                     else:
-                        result = ("No mandé Alt+F4: la ventana activa es la propia de JARVIS y se cerraría "
+                        result = ("No mandé Alt+F4: la ventana activa es la propia de VIERNES y se cerraría "
                                   "él mismo. Pregúntale al usuario qué ventana quiere cerrar.")
                 else:
                     r = await loop.run_in_executor(
@@ -7499,7 +7499,7 @@ class JarvisLive:
         else:
             self.ui.set_state(self._estado_reposo())
 
-        print(f"[JARVIS] {name} -> {str(result)[:80]}")
+        print(f"[VIERNES] {name} -> {str(result)[:80]}")
 
         # ── Datos para el usuario vs órdenes para el modelo ──────────────────
         # Una herramienta puede devolver las dos cosas: el material (titulares,
@@ -7508,7 +7508,7 @@ class JarvisLive:
         # que puede ver el usuario y lo único que se puede mandar a leer tal
         # cual; las instrucciones solo viajan al modelo.
         #
-        # Esto arregla un fallo concreto: JARVIS daba el informe matutino y acto
+        # Esto arregla un fallo concreto: VIERNES daba el informe matutino y acto
         # seguido leía en voz alta las instrucciones de cómo darlo.
         _cuerpo, _instrucciones = separar_instrucciones(str(result or ""))
 
@@ -7546,7 +7546,7 @@ class JarvisLive:
                 if primero:
                     salida = primero
             except Exception as _le:
-                print(f"[JARVIS] no pude trocear la lectura de '{name}': {_le}")
+                print(f"[VIERNES] no pude trocear la lectura de '{name}': {_le}")
 
         return types.FunctionResponse(
             id=fc.id, name=name,
@@ -7623,7 +7623,7 @@ class JarvisLive:
             await asyncio.sleep(0.3)
 
     async def _listen_audio(self):
-        print("[JARVIS] Mic iniciado")
+        print("[VIERNES] Mic iniciado")
         self._paso_arranque("Optimizando experiencia de usuario", 5)
         loop = asyncio.get_event_loop()
 
@@ -7642,7 +7642,7 @@ class JarvisLive:
 
         # Vigilante del micrófono: si el flujo está abierto pero NUNCA entra
         # señal (micrófono silenciado en Windows, nivel a cero, dispositivo
-        # equivocado o desconectado), JARVIS se quedaba callado para siempre sin
+        # equivocado o desconectado), VIERNES se quedaba callado para siempre sin
         # decir nada, porque desde dentro no hay ningún error. Ahora lo cuenta.
         vigilante = None
         try:
@@ -7713,9 +7713,9 @@ class JarvisLive:
         # elemento porque el callback no puede reasignar variables del closure y
         # `nonlocal` en un callback de tiempo real no aporta nada frente a esto.
         _puerta_cerrada = [False]
-        # [MEJORA] Interrumpir con la voz. Mientras JARVIS habla el micrófono NO se envía
+        # [MEJORA] Interrumpir con la voz. Mientras VIERNES habla el micrófono NO se envía
         # (se oiría a sí mismo), pero se ESCUCHA localmente: si el usuario habla claramente
-        # por encima del eco del parlante durante ~0,3 s, JARVIS se calla y se le manda lo
+        # por encima del eco del parlante durante ~0,3 s, VIERNES se calla y se le manda lo
         # que el usuario acaba de decir. Umbral adaptativo al eco de cada equipo.
         try:
             _cfg_bi = _leer_config_segura()
@@ -7726,7 +7726,7 @@ class JarvisLive:
             # Ajustado para evitar auto-interrupciones por eco de altavoces integrados/laptops
             # sin auriculares, manteniendo la capacidad de interrumpir hablándole con voz clara.
             # [AUDITORÍA] Recalibrado con medición real en este equipo (el micrófono
-            # Realtek de matriz ya cancela el eco por hardware): con JARVIS sonando el
+            # Realtek de matriz ya cancela el eco por hardware): con VIERNES sonando el
             # micrófono queda en mediana 0,0015 / p90 0,011 / máx 0,047. Antes se exigía
             # 0,045 sostenido 290 ms sobre el audio YA amplificado hasta 3x: había que
             # gritar. Ahora se mide el nivel crudo, mínimo 0,018 y ~160 ms de voz.
@@ -7750,12 +7750,12 @@ class JarvisLive:
         try:
             # 800 ms (antes 350): medido con gemini-3.8 por parlantes, la reverberación
             # de su voz llegaba al servidor al reabrir el micrófono, la transcribía
-            # ("el", "de", "por") y JARVIS contestaba a palabras que nadie dijo.
+            # ("el", "de", "por") y VIERNES contestaba a palabras que nadie dijo.
             _cola_eco = max(0, min(1500, int(_cfg_bi.get("cola_eco_ms", 600)))) / 1000.0
         except Exception:
             _cola_eco = 0.6
         # [AUDITORÍA] Cancelación de eco (core/eco.py). Con ella, "me hablan encima"
-        # se decide sobre la voz del micrófono MENOS la voz de JARVIS (que él mismo
+        # se decide sobre la voz del micrófono MENOS la voz de VIERNES (que él mismo
         # conoce porque la está reproduciendo), no sobre el volumen crudo. Medido
         # en simulación: ~12-15 dB de eco restado; la interrupción se detecta a los
         # ~0,1 s de empezar a hablar, sin falsos positivos por el eco. El detector
@@ -7774,7 +7774,7 @@ class JarvisLive:
                 _eco = None
         _bi_eco = {"buf": [], "decide": False}
         # [AUDITORÍA] Reconocimiento LOCAL de "para / detente / basta / silencio /
-        # Jarvis" mientras JARVIS habla (core/parar_voz.py). Medido con el eco real
+        # Viernes" mientras VIERNES habla (core/parar_voz.py). Medido con el eco real
         # de este equipo: 0 falsas alarmas en 69 s de su voz, y esas palabras
         # reconocidas 65 de 65 veces. Es lo que permite cortar una noticia larga
         # con un «para» corto, que el detector de volumen no alcanzaba a confirmar.
@@ -7795,7 +7795,7 @@ class JarvisLive:
             _pv["ocupado"] = False
             if not self._is_speaking and not getattr(self, "_barge_pendiente", 0.0):
                 return
-            print(f"[JARVIS] Oí «{palabra}» mientras hablaba: me callo y escucho.")
+            print(f"[VIERNES] Oí «{palabra}» mientras hablaba: me callo y escucho.")
             try:
                 self._interrumpir_por_voz()
                 loop.call_soon_threadsafe(self._confirmar_interrupcion)
@@ -7808,7 +7808,7 @@ class JarvisLive:
         # En modo nativo el que decide es el servidor: el detector local sobra.
         _bi["activo"] = _bi["activo"] and not _nativo
         if _nativo:
-            print("[JARVIS] Interrupción nativa ACTIVA: el micrófono transmite mientras "
+            print("[VIERNES] Interrupción nativa ACTIVA: el micrófono transmite mientras "
                   "hablo (usar con audífonos).")
 
         def callback(indata, frames, time_info, status):
@@ -7832,7 +7832,7 @@ class JarvisLive:
             # [AUDITORÍA] Confirmación LOCAL de una interrupción. Con el parlante en
             # pausa ya no hay eco: si el micrófono sigue oyendo voz, es el usuario.
             # Antes se esperaba a la transcripción del servidor, que tarda más de
-            # 1,2 s: se tomaba por falsa alarma y JARVIS seguía hablando encima.
+            # 1,2 s: se tomaba por falsa alarma y VIERNES seguía hablando encima.
             _bp = getattr(self, "_barge_pendiente", 0.0)
             if _bp:
                 _dt = time.monotonic() - _bp
@@ -7841,7 +7841,7 @@ class JarvisLive:
                     _conf["hist"] = _conf["hist"][-10:]
                     if sum(_conf["hist"]) >= 5:
                         _conf["hist"] = []
-                        print(f"[JARVIS] Interrupción confirmada en local ({_dt:.2f}s).")
+                        print(f"[VIERNES] Interrupción confirmada en local ({_dt:.2f}s).")
                         _mv.registrar("barge_confirmado", seg=_dt, via="local")
                         try:
                             loop.call_soon_threadsafe(self._confirmar_interrupcion)
@@ -7851,7 +7851,7 @@ class JarvisLive:
                         # Silencio total con el parlante parado: falsa alarma.
                         _conf["hist"] = []
                         self._barge_pendiente = 0.0
-                        print("[JARVIS] Falsa alarma de interrupción (silencio): sigo hablando.")
+                        print("[VIERNES] Falsa alarma de interrupción (silencio): sigo hablando.")
                         _mv.registrar("barge_falso", via="silencio")
             elif _conf["hist"]:
                 _conf["hist"] = []
@@ -7863,14 +7863,14 @@ class JarvisLive:
                 _aec = _eco.procesar(muestras, hablando=_bi_eco["decide"])
                 if _aec is not None and _eco.convergido:
                     # Lo que sigue (esfera, Vosk, la nube) recibe el micrófono YA
-                    # sin el eco de JARVIS: se acaba el "se oye a sí mismo".
+                    # sin el eco de VIERNES: se acaba el "se oye a sí mismo".
                     muestras = _aec[0]
                     rms = _aec[2]
 
             # Normalización del volumen. Va ANTES que todo lo demás para que el
             # VAD local, Vosk y el VAD de Gemini vean la misma señal ya corregida.
             # Es lo que permite hablarle bajito: sin esto, un micrófono flojo hace
-            # que el servidor no dé por empezado el turno y JARVIS no contesta,
+            # que el servidor no dé por empezado el turno y VIERNES no contesta,
             # aunque el audio le haya llegado. Solo amplifica, nunca atenúa.
             if muestras is not None and self._agc is not None:
                 try:
@@ -7888,11 +7888,11 @@ class JarvisLive:
             with self._speaking_lock:
                 jarvis_speaking = self._is_speaking
 
-            # En reposo, JARVIS está callado POR DEFINICIÓN. Si el flag dice que
+            # En reposo, VIERNES está callado POR DEFINICIÓN. Si el flag dice que
             # está hablando, el flag miente: quedó colgado (un turno que murió sin
             # `turn_complete`, una reconexión a media frase). Y creerle tiene un
             # precio altísimo, porque este `return` está ANTES del detector de la
-            # palabra clave: con el flag pegado en True, JARVIS se queda sordo a su
+            # palabra clave: con el flag pegado en True, VIERNES se queda sordo a su
             # propio nombre y no hay forma de despertarlo salvo reiniciar.
             #
             # Así que en reposo no se le hace caso, y además se corrige, que es la
@@ -7911,7 +7911,7 @@ class JarvisLive:
                         try:
                             w = _pv["det"].palabra(_a)
                             # Qué oye Vosk por encima del eco (primeras 300 veces): sirve
-                            # para saber por qué a veces «Jarvis» no corta.
+                            # para saber por qué a veces «Viernes» no corta.
                             _tx = getattr(_pv["det"], "ultimo_texto", "")
                             if _tx and _pv.get("log", 0) < 300:
                                 _pv["log"] = _pv.get("log", 0) + 1
@@ -7926,7 +7926,7 @@ class JarvisLive:
                 _pv["n"] = 0
 
             if jarvis_speaking and self.atencion is not None and self.atencion.dormido:
-                print("[JARVIS] En reposo con el flag de 'hablando' colgado: "
+                print("[VIERNES] En reposo con el flag de 'hablando' colgado: "
                       "lo corrijo para no quedarme sordo.")
                 self.set_speaking(False)
                 jarvis_speaking = False
@@ -7946,10 +7946,10 @@ class JarvisLive:
                     try:
                         self._interrumpir_por_voz()
                     except Exception as _ie:
-                        print(f"[JARVIS] Interrupción por voz falló: {_ie}")
+                        print(f"[VIERNES] Interrupción por voz falló: {_ie}")
                     _puerta_cerrada[0] = False
                     # [AUDITORÍA] NO se reenvía lo grabado antes: contiene la voz de
-                    # JARVIS rebotando y el servidor la tomaba por el usuario.
+                    # VIERNES rebotando y el servidor la tomaba por el usuario.
                     return
             elif jarvis_speaking and not self.ui.muted and _bi["activo"]:
                 # Respaldo: detector por volumen (sin cancelación de eco, o mientras
@@ -7964,13 +7964,13 @@ class JarvisLive:
                 if len(_bi["buf"]) > 30:
                     _bi["buf"].pop(0)
                 # [AUDITORÍA] Detector por voz SOSTENIDA, calibrado con el eco real de
-                # este equipo. La voz de JARVIS por el parlante llega al micrófono en
+                # este equipo. La voz de VIERNES por el parlante llega al micrófono en
                 # ráfagas cortas (sílabas: p99 0,03, picos 0,06); la voz de quien le
                 # habla encima es sostenida. Se mira el 5º valor más bajo de los
                 # últimos 16 bloques (256 ms): solo sube si 12 de 16 bloques están
                 # altos. Se compara con el techo que ese estadístico alcanza con el
                 # eco solo (aprendido y recordado entre respuestas).
-                # Medido: 27 s de JARVIS sonando -> 0 falsas interrupciones; voz del
+                # Medido: 27 s de VIERNES sonando -> 0 falsas interrupciones; voz del
                 # usuario detectada en ~0,2-0,4 s. (Antes: nivel amplificado 3x contra
                 # 0,045 durante 290 ms: había que gritar.)
                 _r = rms_crudo
@@ -7989,13 +7989,13 @@ class JarvisLive:
                     # [CORTES] 60 bloques (~1 s) de solo APRENDER el eco al empezar cada
                     # respuesta. Medido: dos «interrupciones claras» a los 23 y 32 bloques
                     # (0,4 s) con ratio 4-5x: no era el usuario, era el arranque de la voz de
-                    # JARVIS, más fuerte que el eco aprendido en un pasaje tranquilo anterior.
+                    # VIERNES, más fuerte que el eco aprendido en un pasaje tranquilo anterior.
                     # Eso cortaba la respuesta nada más empezar. En ese primer segundo
-                    # siguen cortando las palabras «Jarvis», «para», etc. (reconocimiento local).
+                    # siguen cortando las palabras «Viernes», «para», etc. (reconocimiento local).
                     if _bi["n"] > 60 and _st > max(_bi["minimo"], _techo * _bi["factor"]):
                         _bi["seguidos"] = _bi["bloques"]
                         _bi["ratio"] = _st / max(_techo, 1e-4)
-                        print(f"[JARVIS] Voz encima detectada (nivel {_st:.3f}, eco {_techo:.3f}).")
+                        print(f"[VIERNES] Voz encima detectada (nivel {_st:.3f}, eco {_techo:.3f}).")
                     else:
                         # techo del eco sostenido: sube al instante, olvida despacio
                         _bi["techo"] = max(_st, _techo * 0.9995)
@@ -8014,22 +8014,22 @@ class JarvisLive:
                             # registro real: 0,033 contra 0,011 = 3x): no es eco, es el
                             # usuario. Se corta YA, sin esperar confirmación. Antes un
                             # «para» corto terminaba antes de la verificación, se tomaba
-                            # por falsa alarma y JARVIS seguía leyendo la noticia.
+                            # por falsa alarma y VIERNES seguía leyendo la noticia.
                             if _ratio >= 2.5:
-                                print(f"[JARVIS] Interrupción clara ({_ratio:.1f}x el eco): corto ya.")
+                                print(f"[VIERNES] Interrupción clara ({_ratio:.1f}x el eco): corto ya.")
                                 loop.call_soon_threadsafe(self._confirmar_interrupcion)
                         except Exception as _ie:
-                            print(f"[JARVIS] Interrupción por voz falló: {_ie}")
+                            print(f"[VIERNES] Interrupción por voz falló: {_ie}")
                         _puerta_cerrada[0] = False
                         # [AUDITORÍA] NO se reenvía lo grabado antes (_bloques): tiene
-                        # la voz de JARVIS rebotando en el parlante, el servidor la oía
+                        # la voz de VIERNES rebotando en el parlante, el servidor la oía
                         # ("son", "son las"), creía que era el usuario y cortaba cada
                         # respuesta en cadena. Se manda solo el audio de AHORA, con el
                         # parlante ya en pausa (ver _mic_abre_en).
                         return
             if not jarvis_speaking:
                 if _bi["habla"]:
-                    # [INTERRUPCIÓN] Resumen de niveles de este tramo de habla de JARVIS:
+                    # [INTERRUPCIÓN] Resumen de niveles de este tramo de habla de VIERNES:
                     # sirve para afinar el umbral con números y no a ojo.
                     if _bi["bl"] >= 60:
                         _mv.registrar("nivel_interrupcion", bloques=_bi["bl"],
@@ -8045,7 +8045,7 @@ class JarvisLive:
                         _eco.detector.reiniciar_ventana()
 
             # [AUDITORÍA] Interrupción NATIVA de Gemini ("interrupcion_nativa": true):
-            # el micrófono sigue transmitiendo mientras JARVIS habla y es el propio
+            # el micrófono sigue transmitiendo mientras VIERNES habla y es el propio
             # servidor quien corta su respuesta al oír al usuario, escucha lo nuevo y
             # contesta. Es la experiencia más fluida, pero SOLO con audífonos: con
             # parlantes, medido en este equipo, el eco y las voces de la habitación
@@ -8055,14 +8055,14 @@ class JarvisLive:
 
             if jarvis_speaking or self.ui.muted:
                 # La puerta está cerrada antes del gestor de atención: mientras
-                # JARVIS habla no se envía nada (si no, se oiría a sí mismo), y
+                # VIERNES habla no se envía nada (si no, se oiría a sí mismo), y
                 # con el micrófono silenciado tampoco.
                 #
                 # Hay que AVISAR al gestor de que se cerró, y esto es nuevo: su
                 # prebuffer se quedaba congelado con 1,5 s de audio de antes de la
                 # pausa, y al volcarse después llegaba a la nube pegado al audio
                 # de ahora, como si fuera una sola frase. El servidor resolvía el
-                # turno alrededor de la parte vieja y JARVIS contestaba a la
+                # turno alrededor de la parte vieja y VIERNES contestaba a la
                 # pregunta ANTERIOR. Se avisa una sola vez por episodio para no
                 # trabajar en cada bloque de 16 ms.
                 if not _puerta_cerrada[0]:
@@ -8083,7 +8083,7 @@ class JarvisLive:
                         pass
                 return
 
-            # [AUDITORÍA] Cola de eco. Con parlantes de portátil la voz de JARVIS
+            # [AUDITORÍA] Cola de eco. Con parlantes de portátil la voz de VIERNES
             # sigue rebotando en la habitación unos cientos de ms después de que
             # el altavoz calla; con la ganancia automática (hasta 3x) ese eco llega
             # a la nube como "el usuario habló" y el servidor cancela el turno
@@ -8097,7 +8097,7 @@ class JarvisLive:
             # Con el eco ya restado, la cola apenas hace falta: 80 ms de margen.
             _cola = 0.08 if (_eco is not None and _eco.convergido) else _cola_eco
             # Voz fuerte en la cola de eco = el usuario contesta enseguida: pasa. La
-            # reverberación de la voz de JARVIS cae por debajo de 0,02 casi al
+            # reverberación de la voz de VIERNES cae por debajo de 0,02 casi al
             # instante; sin esto se perdía el principio de una respuesta rápida.
             if _t_fin and time.monotonic() - _t_fin < _cola and rms_crudo < 0.025:
                 return
@@ -8120,12 +8120,12 @@ class JarvisLive:
             try:
                 transmitir = gestor.procesar(pcm, rms)
             except Exception as e:
-                print(f"[JARVIS] Atención: {e}")
+                print(f"[VIERNES] Atención: {e}")
                 transmitir = True
 
             if not transmitir:
                 # En espera de la palabra clave: la esfera se queda quieta para
-                # que se vea de un vistazo que JARVIS no está transmitiendo.
+                # que se vea de un vistazo que VIERNES no está transmitiendo.
                 try:
                     self.ui.set_audio_level(0.0)
                 except Exception:
@@ -8150,7 +8150,7 @@ class JarvisLive:
             # mandó y si la nube ya transcribió algo, responde eso de un vistazo.
             self._contar_transmision(rms)
 
-            # Audio previo a la palabra clave: sin esto, "Jarvis, ¿qué hora es?"
+            # Audio previo a la palabra clave: sin esto, "Viernes, ¿qué hora es?"
             # llegaría cortado y solo se oiría el final de la frase. Va todo en
             # una sola entrega junto al bloque actual.
             previos = tuple(gestor.tomar_prebuffer())
@@ -8182,9 +8182,9 @@ class JarvisLive:
                         if int(info.get('max_input_channels', 0)) > 0:
                             return preferred, int(info['max_input_channels'])
                         else:
-                            print(f"[JARVIS] Device {preferred} ('{info.get('name','')}') is not an input device, searching for alternative...")
+                            print(f"[VIERNES] Device {preferred} ('{info.get('name','')}') is not an input device, searching for alternative...")
                     except Exception as e:
-                        print(f"[JARVIS] Device {preferred} not accessible: {e}")
+                        print(f"[VIERNES] Device {preferred} not accessible: {e}")
 
                 # Try system default input device
                 try:
@@ -8192,7 +8192,7 @@ class JarvisLive:
                     if default_input is not None and default_input >= 0:
                         info = sd.query_devices(default_input)
                         if int(info.get('max_input_channels', 0)) > 0:
-                            print(f"[JARVIS] Using system default input: {default_input} ('{info.get('name','')}')")
+                            print(f"[VIERNES] Using system default input: {default_input} ('{info.get('name','')}')")
                             return default_input, int(info['max_input_channels'])
                 except Exception:
                     pass
@@ -8202,7 +8202,7 @@ class JarvisLive:
                     all_devs = sd.query_devices()
                     for idx, dev in enumerate(all_devs):
                         if int(dev.get('max_input_channels', 0)) > 0:
-                            print(f"[JARVIS] Auto-detected input device: {idx} ('{dev.get('name','')}')")
+                            print(f"[VIERNES] Auto-detected input device: {idx} ('{dev.get('name','')}')")
                             return idx, int(dev['max_input_channels'])
                 except Exception:
                     pass
@@ -8212,7 +8212,7 @@ class JarvisLive:
 
             _mic_device, _max_ch = _find_valid_input_device(_mic_device)
             _dev_channels = min(_max_ch, 2) if _max_ch > 0 else 1
-            print(f"[JARVIS] Usando mic device: {_mic_device} (channels: {_dev_channels})")
+            print(f"[VIERNES] Usando mic device: {_mic_device} (channels: {_dev_channels})")
 
             # Wrap callback to downmix to mono if device provides more than 1 channel
             _actual_callback = callback
@@ -8231,7 +8231,7 @@ class JarvisLive:
                 device=_mic_device,
                 callback=_actual_callback,
             ):
-                print("[JARVIS] Mic stream open")
+                print("[VIERNES] Mic stream open")
                 # La sesión está abierta y el micrófono está capturando: desde
                 # aquí el audio del usuario ya llega a algún sitio (antes de esto
                 # `_encolar` volvía sin sesión y se descartaba). Es condición
@@ -8242,11 +8242,11 @@ class JarvisLive:
                 while True:
                     await asyncio.sleep(0.01)  # 10ms  máxima responsividad del mic
         except Exception as e:
-            print(f"[JARVIS] Mic: {e}")
+            print(f"[VIERNES] Mic: {e}")
             raise
 
     async def _receive_audio(self):
-        print("[JARVIS] Recv iniciado")
+        print("[VIERNES] Recv iniciado")
         out_buf, in_buf = [], []
         _first_chunk   = True
         _last_tool     = None   # track which tool was executing when error hit
@@ -8275,7 +8275,7 @@ class JarvisLive:
                     _ga = getattr(response, "go_away", None)
                     if _ga is not None:
                         _resta = getattr(_ga, "time_left", None)
-                        print(f"[JARVIS] GoAway del servidor (queda {_resta}); "
+                        print(f"[VIERNES] GoAway del servidor (queda {_resta}); "
                               f"reconectando de forma ordenada.")
                         self._programar_reconexion_ordenada()
 
@@ -8287,7 +8287,7 @@ class JarvisLive:
                         # vueltas de herramientas, que es justo el conjunto que
                         # se siente como "tarda".
                         if self._t_fin_habla is not None:
-                            print(f"[JARVIS] primera respuesta a los "
+                            print(f"[VIERNES] primera respuesta a los "
                                   f"{time.monotonic() - self._t_fin_habla:.2f}s "
                                   f"de tu última palabra transcrita")
                             _mv.registrar("primer_audio", seg=time.monotonic() - self._t_fin_habla)
@@ -8340,14 +8340,14 @@ class JarvisLive:
                         # La nube manda `interrupted` cuando descarta lo que
                         # estaba generando. Hasta ahora NO se miraba, y eso deja
                         # un rastro muy concreto: el audio que ya estaba en la
-                        # cola de reproducción se seguía oyendo, así que JARVIS
+                        # cola de reproducción se seguía oyendo, así que VIERNES
                         # contestaba algo que el servidor había cancelado —la
                         # respuesta de la pregunta ANTERIOR—. Y mientras ese
                         # audio sonaba, `_is_speaking` seguía en True y el
                         # micrófono estaba cerrado, de modo que lo que la usuaria
                         # dijera encima se perdía entero.
                         if getattr(sc, "interrupted", False):
-                            print("[JARVIS] El servidor interrumpió el turno: "
+                            print("[VIERNES] El servidor interrumpió el turno: "
                                   "descarto el audio que quedaba por sonar.")
                             _mv.registrar("interrumpido_servidor")
                             self._barge_pendiente = 0.0
@@ -8369,7 +8369,7 @@ class JarvisLive:
                         # Manejar respuestas TEXT (cuando TTS está OFF)
                         # El texto se descarta igual que el audio cuando hay una
                         # interrupción: el modelo sigue generando del lado del
-                        # servidor, así que sin esta guarda JARVIS callaba pero
+                        # servidor, así que sin esta guarda VIERNES callaba pero
                         # el subtítulo seguía creciendo solo.
                         if hasattr(sc, 'model_turn') and sc.model_turn and hasattr(sc.model_turn, 'parts'):
                             for part in sc.model_turn.parts:
@@ -8413,13 +8413,13 @@ class JarvisLive:
                                 if self._cola_lectura:
                                     self._cancelar_lectura("el usuario habló")
                                 # La nube confirma que hay habla dirigida a
-                                # JARVIS: se alarga la ventana de atención.
+                                # VIERNES: se alarga la ventana de atención.
                                 self._renovar_atencion("usuario hablando")
                                 # [AUDITORÍA] Una frase nueva del usuario es un
                                 # turno nuevo: si quedó puesta la mordaza de un
                                 # DETENER anterior (sin turn_complete después), la
                                 # respuesta a ESTA pregunta se descartaba entera
-                                # y JARVIS "contestaba" sin voz.
+                                # y VIERNES "contestaba" sin voz.
                                 if self._stop_requested.is_set():
                                     self._stop_requested.clear()
                                 # El usuario sigue hablando: se reprograma la
@@ -8449,11 +8449,11 @@ class JarvisLive:
                                 # de callarse. Ahora es igual que el botón DETENER: se
                                 # corta ya y la respuesta a esa orden se descarta.
                                 if _es_orden_de_parar(self._texto_usuario_turno):
-                                    print("[JARVIS] Orden de voz «parar»: me callo.")
+                                    print("[VIERNES] Orden de voz «parar»: me callo.")
                                     self._on_stop_pressed()
                                 # Buscar la imagen EN CUANTO se entiende la
                                 # pregunta, no al final del turno: en
-                                # turn_complete JARVIS ya terminó de hablar y el
+                                # turn_complete VIERNES ya terminó de hablar y el
                                 # panel se estaba cerrando, así que la imagen
                                 # llegaba tarde y no se veía.
                                 self._buscar_imagen_widget(" ".join(in_buf))
@@ -8488,15 +8488,15 @@ class JarvisLive:
                                 pass
                             # code_agent trabaja en dos fases: 'solve' analiza y
                             # anuncia el plan, 'apply' lo escribe. Si el modelo
-                            # anuncia y se le olvida la segunda llamada, JARVIS
+                            # anuncia y se le olvida la segunda llamada, VIERNES
                             # decía "ahora lo escribo" y no escribía nada. Aquí se
                             # dispara la escritura sin depender de que se acuerde.
                             self._aplicar_plan_pendiente()
                             # Hubo conversación de verdad: la ventana de escucha
                             # se reinicia entera para que el usuario pueda seguir
-                            # hablando sin repetir "JARVIS" en cada frase.
+                            # hablando sin repetir "VIERNES" en cada frase.
                             self._renovar_atencion("respuesta dada")
-                            # Snapshot the user's window RIGHT before JARVIS starts processing
+                            # Snapshot the user's window RIGHT before VIERNES starts processing
                             try:
                                 _hw2 = _ct_user32().GetForegroundWindow()
                                 if _es_ventana_del_usuario(_hw2):
@@ -8548,10 +8548,10 @@ class JarvisLive:
                             # el tramo siguiente en cuanto deje de sonar este. Es
                             # el corazón de la lectura por tramos: cada tramo es
                             # un turno limpio, así que el presupuesto de voz se
-                            # renueva y JARVIS no se queda a mitad.
+                            # renueva y VIERNES no se queda a mitad.
                             if self._cola_lectura:
                                 self._programar_lectura()
-                            # Clear the caption text after JARVIS finishes speaking (3s delay)
+                            # Clear the caption text after VIERNES finishes speaking (3s delay)
                             asyncio.get_event_loop().call_later(3.0, self.ui.clear_jarvis_response)
 
                     if response.tool_call:
@@ -8564,7 +8564,7 @@ class JarvisLive:
                         _first_chunk = True
                         fcs = response.tool_call.function_calls
                         for fc in fcs:
-                            print(f"[JARVIS] {fc.name}")
+                            print(f"[VIERNES] {fc.name}")
                             _last_tool = fc.name
                         # Las herramientas se ejecutan en una tarea APARTE, no
                         # aquí dentro.
@@ -8592,7 +8592,7 @@ class JarvisLive:
                         # 1011 mientras la herramienta trabaja, el manejador de
                         # abajo necesita saber cuál era para poder reconectar
                         # informando de ella.
-                        # [MEJORA] Si la herramienta tarda y JARVIS no ha dicho nada,
+                        # [MEJORA] Si la herramienta tarda y VIERNES no ha dicho nada,
                         # confirma con su voz ("Enseguida, señor.") y va dando avances.
                         try:
                             self._fluidez.herramienta_llamada([fc.name for fc in fcs])
@@ -8605,10 +8605,10 @@ class JarvisLive:
             # Detect 1011 (internal server error) regardless of exception type
             if code == 1011 or "1011" in msg or "Internal error" in msg:
                 tool_info = f" durante '{_last_tool}'" if _last_tool else ""
-                print(f"[JARVIS] API 1011{tool_info} - reconectando...")
+                print(f"[VIERNES] API 1011{tool_info} - reconectando...")
                 self._api_1011_tool = _last_tool
             else:
-                print(f"[JARVIS] Recv: {e}")
+                print(f"[VIERNES] Recv: {e}")
                 traceback.print_exc()
             raise
 
@@ -8618,7 +8618,7 @@ class JarvisLive:
     # que un segundo y medio sin un solo bloque y con la cola vacía significa que
     # ese turno ya no está sonando. Y equivocarse aquí es baratísimo comparado con
     # el otro lado: de más, reabre el micrófono un poco antes de tiempo; de menos,
-    # JARVIS se queda sordo hasta que lo reinicies.
+    # VIERNES se queda sordo hasta que lo reinicies.
     # Esto es una RED DE SEGURIDAD para un flag colgado, no un mecanismo de
     # funcionamiento normal, y esa distinción importa. A 1,5 s se disparaba en
     # medio de turnos perfectamente normales: reabría el micrófono mientras el
@@ -8643,7 +8643,7 @@ class JarvisLive:
         
         Efecto de tomar uno por el otro: se daba el habla por terminada hasta un
         segundo antes de que el altavoz callara, se reabría el micrófono, el
-        micrófono oía a JARVIS, y el VAD de la nube lo interpretaba como que el
+        micrófono oía a VIERNES, y el VAD de la nube lo interpretaba como que el
         usuario interrumpía y CANCELABA el turno. En un log real aparecieron ocho
         «el servidor interrumpió el turno» seguidos: respuestas cortadas a medias,
         que es exactamente la sensación de «va lento y no es fluido».
@@ -8662,10 +8662,10 @@ class JarvisLive:
         # (~0,2 s); si por cualquier motivo apunta mucho más lejos, es un error de
         # cálculo y no una realidad del altavoz. Y creerle sale carísimo: mientras
         # esto diga que sí, el micrófono está cerrado. Ante la duda se reabre, que
-        # como mucho cuesta que JARVIS se oiga un instante a sí mismo; lo otro es
+        # como mucho cuesta que VIERNES se oiga un instante a sí mismo; lo otro es
         # quedarse sordo sin que nada lo denuncie.
         if fin - ahora > self._TOPE_ESPERA_ALTAVOZ:
-            print(f"[JARVIS] La marca de fin de audio apuntaba {fin - ahora:.1f}s "
+            print(f"[VIERNES] La marca de fin de audio apuntaba {fin - ahora:.1f}s "
                   f"al futuro; la descarto y reabro el micrófono.")
             self._fin_audio_real = 0.0
             return False
@@ -8698,7 +8698,7 @@ class JarvisLive:
         callado = time.monotonic() - ultimo
         if callado < self._SILENCIO_FIN_HABLA:
             return
-        print(f"[JARVIS] {callado:.1f}s sin audio y sin turn_complete: doy el "
+        print(f"[VIERNES] {callado:.1f}s sin audio y sin turn_complete: doy el "
               f"habla por terminada y reabro el micrófono.")
         self.set_speaking(False)
         # El turno sigue abierto del lado del servidor (puede estar corriendo una
@@ -8707,7 +8707,7 @@ class JarvisLive:
         self._ultimo_audio_recibido = 0.0
 
     async def _play_audio(self):
-        print("[JARVIS] Play iniciado")
+        print("[VIERNES] Play iniciado")
 
         # Read output_device from config, validando que sea un dispositivo de SALIDA.
         _output_device = None
@@ -8720,12 +8720,12 @@ class JarvisLive:
                 # Solo es válido si tiene canales de salida (no es un micrófono).
                 if int(_out_info.get("max_output_channels", 0)) >= 1:
                     _output_device = _cand
-                    print(f"[JARVIS] Usando output device: {_output_device} ('{_out_info.get('name','')}')")
+                    print(f"[VIERNES] Usando output device: {_output_device} ('{_out_info.get('name','')}')")
                 else:
-                    print(f"[JARVIS] Output device {_cand} ('{_out_info.get('name','')}') "
+                    print(f"[VIERNES] Output device {_cand} ('{_out_info.get('name','')}') "
                           f"no tiene canales de salida; usando el predeterminado del sistema.")
         except Exception as _e:
-            print(f"[JARVIS] No se pudo leer output device del config ({_e}); usando predeterminado.")
+            print(f"[VIERNES] No se pudo leer output device del config ({_e}); usando predeterminado.")
 
         def _abrir_stream(device):
             """Abre el stream de salida ajustando los canales al dispositivo."""
@@ -8749,7 +8749,7 @@ class JarvisLive:
         try:
             stream = _abrir_stream(_output_device)
         except Exception as _e:
-            print(f"[JARVIS] Fallo al abrir output device {_output_device} ({_e}); "
+            print(f"[VIERNES] Fallo al abrir output device {_output_device} ({_e}); "
                   f"reintentando con el predeterminado del sistema.")
             try:
                 self.ui.write_log(
@@ -8792,7 +8792,7 @@ class JarvisLive:
             exactamente `stream.latency` (0,2 s medidos aquí).
 
             La primera versión sumaba además la duración del lote, y eso contaba el
-            mismo tiempo dos veces: con lotes de varios segundos, JARVIS se quedaba
+            mismo tiempo dos veces: con lotes de varios segundos, VIERNES se quedaba
             marcado como "hablando" hasta seis segundos después de haber callado. Y
             como el micrófono está cerrado mientras habla, el efecto era el peor
             posible: le hablabas y se quedaba «procesando» sin responder. Encima
@@ -8820,7 +8820,7 @@ class JarvisLive:
                         await asyncio.sleep(0.03)
                         continue
                     self._barge_pendiente = 0.0
-                    print("[JARVIS] Falsa alarma de interrupción: sigo hablando.")
+                    print("[VIERNES] Falsa alarma de interrupción: sigo hablando.")
                     _mv.registrar("barge_falso", via="tope_2s")
                     if not self.audio_in_queue.empty() or _jitter_buf:
                         self.set_speaking(True)
@@ -8848,7 +8848,7 @@ class JarvisLive:
                         # `stream.write` vuelve cuando el DISPOSITIVO acepta los
                         # datos, no cuando se han oído. Declarar aquí el fin del
                         # habla reabre el micrófono mientras el altavoz todavía
-                        # está soltando el último lote, y entonces JARVIS se oye a
+                        # está soltando el último lote, y entonces VIERNES se oye a
                         # sí mismo: la nube lo toma como que el usuario interrumpe
                         # y cancela el turno a media respuesta.
                         if self._sigue_sonando():
@@ -8863,14 +8863,14 @@ class JarvisLive:
                         # se cae, o el turno se queda abierto mientras corre una
                         # herramienta de hasta 180 s— `_is_speaking` se queda en
                         # True indefinidamente. Y ese flag cierra el micrófono en
-                        # el callback, así que JARVIS se queda SORDO sin una sola
+                        # el callback, así que VIERNES se queda SORDO sin una sola
                         # línea en el log: le hablás y no pasa nada, le hablás
                         # otra vez y tampoco, y cuando por fin se destraba
                         # contesta todo junto y con retraso. Es exactamente el
                         # fallo reportado.
                         #
                         # Aquí se mira lo único que de verdad importa: si no está
-                        # sonando nada ni llega audio nuevo, JARVIS NO está
+                        # sonando nada ni llega audio nuevo, VIERNES NO está
                         # hablando, diga lo que diga el flag. Se suelta y el
                         # micrófono vuelve a oír, sin esperar a un
                         # `turn_complete` que puede no llegar nunca.
@@ -8904,7 +8904,7 @@ class JarvisLive:
                 # así el reproductor va siempre por delante y no se queda sin datos.
                 # [AUDITORÍA] Lotes de hasta 6 bloques (120 ms), antes 32 (640 ms). Un
                 # lote ya entregado al dispositivo no se puede frenar: con 640 ms, al
-                # interrumpirlo JARVIS seguía hablando más de medio segundo.
+                # interrumpirlo VIERNES seguía hablando más de medio segundo.
                 while not self.audio_in_queue.empty() and len(_jitter_buf) < 6:
                     try:
                         _jitter_buf.append(self.audio_in_queue.get_nowait())
@@ -8921,7 +8921,7 @@ class JarvisLive:
                     await asyncio.to_thread(stream.write, datos)
                     _marcar_fin_audio()
         except Exception as e:
-            print(f"[JARVIS] Play: {e}")
+            print(f"[VIERNES] Play: {e}")
             raise
         finally:
             self.set_speaking(False)
@@ -8948,18 +8948,18 @@ class JarvisLive:
                 if not api_key:
                     # Sin clave no se puede conectar. Antes esto esperaba EN
                     # SILENCIO: ni una línea en el log, ni un aviso en el chat,
-                    # solo la esfera pensando para siempre. Desde fuera JARVIS
+                    # solo la esfera pensando para siempre. Desde fuera VIERNES
                     # "se quedaba pegado" al arrancar y no había forma de saber
                     # por qué. Ahora se dice, y una sola vez para no repetirse en
                     # cada vuelta del bucle.
                     if not self._aviso_sin_clave:
                         self._aviso_sin_clave = True
-                        print("[JARVIS] NO HAY CLAVE DE GEMINI configurada. "
+                        print("[VIERNES] NO HAY CLAVE DE GEMINI configurada. "
                               "No puedo conectar; esperando a que se guarde una "
                               "en Configuración.")
                         try:
                             self.ui.write_log(
-                                "SYS: ⚠ Falta la clave de Gemini. JARVIS no puede "
+                                "SYS: ⚠ Falta la clave de Gemini. VIERNES no puede "
                                 "conectarse hasta que agregues una."
                             )
                         except Exception:
@@ -8987,7 +8987,7 @@ class JarvisLive:
                     http_options={"api_version": "v1beta"}
                 )
 
-                print("[JARVIS] Conectando...")
+                print("[VIERNES] Conectando...")
                 self._paso_arranque("Estableciendo conexión", 2)
                 self.ui.set_state("THINKING")
                 config = self._build_config()
@@ -8999,7 +8999,7 @@ class JarvisLive:
                     self.session          = session
                     self._turnos_en_sesion = 0
                     # [MEJORA] El modelo nuevo exige que cada mensaje escrito diga quién lo
-                    # dice (role "user"); JARVIS los mandaba sin rol y la sesión se caía con
+                    # dice (role "user"); VIERNES los mandaba sin rol y la sesión se caía con
                     # 1007. Se corrige aquí una sola vez para los ~12 sitios que mandan texto.
                     _poner_rol_a_mensajes(session)
                     self._loop            = asyncio.get_event_loop()
@@ -9022,26 +9022,26 @@ class JarvisLive:
                     self._turn_done_event = asyncio.Event()
                     self._reconnect_event = asyncio.Event()
 
-                    print("[JARVIS] Conectado.")
+                    print("[VIERNES] Conectado.")
                     self._paso_arranque("Optimizando", 3)
                     if self.ui.muted:
                         self.ui.set_state("MUTED")
-                        self.ui.write_log("SYS: JARVIS en línea. Presiona Ctrl+Espacio para activar el micrófono.")
+                        self.ui.write_log("SYS: VIERNES en línea. Presiona Ctrl+Espacio para activar el micrófono.")
                     else:
                         self.ui.set_state(self._estado_reposo())
                         if self.atencion and self.atencion.continua:
                             self.ui.write_log(
-                                "SYS: JARVIS en línea. Escucha continua activa: "
-                                "decí «JARVIS» cuando lo necesites."
+                                "SYS: VIERNES en línea. Escucha continua activa: "
+                                "decí «VIERNES» cuando lo necesites."
                             )
                         else:
-                            self.ui.write_log("SYS: JARVIS en línea.")
-                    # Si la caída pilló a JARVIS a mitad de una lectura larga, se
+                            self.ui.write_log("SYS: VIERNES en línea.")
+                    # Si la caída pilló a VIERNES a mitad de una lectura larga, se
                     # retoma por donde iba. Antes, una reconexión en medio de leer
                     # correos o noticias dejaba la lectura colgada para siempre.
                     self._tarea_goaway = None
                     if self._cola_lectura:
-                        print(f"[JARVIS] Retomando la lectura: quedan "
+                        print(f"[VIERNES] Retomando la lectura: quedan "
                               f"{len(self._cola_lectura)} tramo(s).")
                         self._programar_lectura()
 
@@ -9053,12 +9053,12 @@ class JarvisLive:
                     self._api_1011_tool = None   # clear 1011 tool tracker
 
                     # Mensajes escritos mientras no había sesión: ahora sí salen.
-                    # Se envían como un único turno para que JARVIS los conteste
+                    # Se envían como un único turno para que VIERNES los conteste
                     # de una vez en vez de encadenar varias respuestas sueltas.
                     if self._pendientes_texto:
                         _atrasados = list(self._pendientes_texto)
                         self._pendientes_texto.clear()
-                        print(f"[JARVIS] Enviando {len(_atrasados)} mensaje(s) "
+                        print(f"[VIERNES] Enviando {len(_atrasados)} mensaje(s) "
                               f"que quedaron pendientes en la reconexión.")
                         try:
                             self.ui.clear_chat_phase()
@@ -9074,7 +9074,7 @@ class JarvisLive:
                             self._hubo_respuesta = False
                             self.ui.set_state("THINKING")
                         except Exception as _pe:
-                            print(f"[JARVIS] No pude reenviar lo pendiente: {_pe}")
+                            print(f"[VIERNES] No pude reenviar lo pendiente: {_pe}")
 
                     # â”€â”€ First-connect extras â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                     if self._first_connect:
@@ -9086,7 +9086,7 @@ class JarvisLive:
                                 speaking_fn=lambda: self._is_speaking,
                             )
                         except Exception as _vge:
-                            print(f"[JARVIS] VisionGuardian init error: {_vge}")
+                            print(f"[VIERNES] VisionGuardian init error: {_vge}")
                         # Start reminders/alarms runner (fires proactively by voice + sound)
                         try:
                             if start_recordatorios_runner:
@@ -9097,7 +9097,7 @@ class JarvisLive:
                                     jarvis=self,
                                 )
                         except Exception as _rre:
-                            print(f"[JARVIS] Recordatorios runner init error: {_rre}")
+                            print(f"[VIERNES] Recordatorios runner init error: {_rre}")
                         # Start seismic monitor (alerts by voice + sound when a
                         # quake passes the user's configured magnitude threshold)
                         try:
@@ -9108,7 +9108,7 @@ class JarvisLive:
                                     jarvis=self,
                                 )
                         except Exception as _sre:
-                            print(f"[JARVIS] Sismos runner init error: {_sre}")
+                            print(f"[VIERNES] Sismos runner init error: {_sre}")
                         # Precalentar la caché de imágenes de noticias: así, cuando
                         # el usuario pida noticias, las imágenes ya están listas y
                         # aparecen al instante.
@@ -9147,9 +9147,9 @@ class JarvisLive:
                                                         "finanzas", "tecnologia"],
                                             limit=8,
                                         )
-                                        print(f"[JARVIS] Noticias: {n} imágenes precargadas.")
+                                        print(f"[VIERNES] Noticias: {n} imágenes precargadas.")
                                     except Exception as _pe:
-                                        print(f"[JARVIS] Precarga de noticias falló: {_pe}")
+                                        print(f"[VIERNES] Precarga de noticias falló: {_pe}")
                                     finally:
                                         # Pase lo que pase se tacha el pendiente:
                                         # un fallo de red no puede dejar el cartel
@@ -9163,7 +9163,7 @@ class JarvisLive:
                                 # noticias, o ya se hizo en una conexión anterior).
                                 self._arranque_cumplido("imagenes", "no hay nada que precargar")
                         except Exception as _pne:
-                            print(f"[JARVIS] Precarga de noticias init error: {_pne}")
+                            print(f"[VIERNES] Precarga de noticias init error: {_pne}")
                             self._arranque_cumplido("imagenes", "no se pudo lanzar")
                         # ── Informe matutino automático ──────────────────
                         # APAGADO por defecto: el informe se da cuando el usuario
@@ -9178,7 +9178,7 @@ class JarvisLive:
                             if toca_informe_automatico and not self.ui.muted:
                                 _toca, _motivo = toca_informe_automatico()
                                 if _toca:
-                                    print(f"[JARVIS] Informe matutino automático: {_motivo}.")
+                                    print(f"[VIERNES] Informe matutino automático: {_motivo}.")
 
                                     async def _auto_brief():
                                         await asyncio.sleep(1)  # dejar asentar la sesión
@@ -9193,9 +9193,9 @@ class JarvisLive:
                                     if mark_briefed:
                                         mark_briefed()
                                 else:
-                                    print(f"[JARVIS] Sin informe automático: {_motivo}.")
+                                    print(f"[VIERNES] Sin informe automático: {_motivo}.")
                         except Exception as _mbe:
-                            print(f"[JARVIS] Informe matutino automático: {_mbe}")
+                            print(f"[VIERNES] Informe matutino automático: {_mbe}")
 
                     # [AUDITORÍA] _seed_time_context eliminado: enviar client_content al
                     # arrancar la sesión con turn_complete=False provocaba que Gemini Live
@@ -9303,7 +9303,7 @@ class JarvisLive:
                         # Timeout de WebSocket al conectar  error de red transitorio.
                         # NO incrementar consecutive_fails: sólo reintento rápido.
                         is_handshake_timeout = True
-                        print(f"[JARVIS] Timeout al conectar - reintentando en 1s...")
+                        print(f"[VIERNES] Timeout al conectar - reintentando en 1s...")
                     elif "Unsupported language code" in msg:
                         # El modelo rechazó el idioma. Reintentar con el mismo
                         # código sería un bucle infinito (es lo que pasaba con
@@ -9311,13 +9311,13 @@ class JarvisLive:
                         import re as _re
                         _m = _re.search(r"language code '([^']+)'", msg)
                         _malo = _m.group(1) if _m else "?"
-                        print(f"[JARVIS] Idioma '{_malo}' no soportado por el modelo. "
+                        print(f"[VIERNES] Idioma '{_malo}' no soportado por el modelo. "
                               f"Volviendo a {IDIOMA_DEFAULT}.")
                         try:
                             from config.paths import update_config
                             update_config({"jarvis_language": IDIOMA_DEFAULT})
                         except Exception as _e:
-                            print(f"[JARVIS] No pude corregir el idioma en config: {_e}")
+                            print(f"[VIERNES] No pude corregir el idioma en config: {_e}")
                         self.ui.write_log(
                             f"SYS: El idioma '{_malo}' no está disponible para el modelo de "
                             f"voz. Se volvió al idioma por defecto."
@@ -9335,12 +9335,12 @@ class JarvisLive:
 
                     elif "1011" in msg or "Internal error" in msg:
                         tool_hint = self._api_1011_tool or ""
-                        print(f"[JARVIS] API 1011{tool_hint and ' durante '+tool_hint} - reconectando...")
+                        print(f"[VIERNES] API 1011{tool_hint and ' durante '+tool_hint} - reconectando...")
                         consecutive_fails += 1
                         if consecutive_fails >= 4:
                             self.ui.write_log(
                                 "SYS: âš  Error 1011 repetido. Esperando para no saturar la API...\n"
-                                "SYS: Si persiste más de 2 min, reiniciá JARVIS."
+                                "SYS: Si persiste más de 2 min, reiniciá VIERNES."
                             )
                         elif tool_hint:
                             self.ui.write_log(f"SYS: Error de servidor al ejecutar '{tool_hint}'. Reconectando...")
@@ -9360,7 +9360,7 @@ class JarvisLive:
                         consecutive_fails = 0
                     elif "1008" in msg or "policy violation" in msg.lower() or "not found for API version" in msg:
                         # Model not available / wrong API version  log clearly, retry with same model
-                        print(f"[JARVIS] Modelo no disponible en esta versión de API: {msg[:120]}")
+                        print(f"[VIERNES] Modelo no disponible en esta versión de API: {msg[:120]}")
                         self.ui.write_log("SYS: Modelo no disponible. Reintentando...")
                         consecutive_fails += 1
                     elif re.search(r"\b1000\b", msg) or "going away" in msg.lower():
@@ -9370,15 +9370,15 @@ class JarvisLive:
                         # persistente entraba en un bucle de reconexión cada 0,3 s.
                         self._cierres_rapidos = getattr(self, "_cierres_rapidos", 0) + 1
                         if self._cierres_rapidos <= 3:
-                            print(f"[JARVIS] Sesión expirada - reconectando ya...")
+                            print(f"[VIERNES] Sesión expirada - reconectando ya...")
                             consecutive_fails = 0   # reset: no es un fallo
                             is_cierre_normal = True
                         else:
-                            print(f"[JARVIS] Cierres seguidos sin llegar a conversar; "
+                            print(f"[VIERNES] Cierres seguidos sin llegar a conversar; "
                                   f"aplico espera: {msg[:120]}")
                             consecutive_fails += 1
                     else:
-                        print(f"[JARVIS] {exc}")
+                        print(f"[VIERNES] {exc}")
                         traceback.print_exc()
                         consecutive_fails += 1
                         # Si el error es de la clave (inválida / cuota agotada) y
@@ -9409,7 +9409,7 @@ class JarvisLive:
                 if ("handle" in _msgs and ("invalid" in _msgs or "expired" in _msgs)) \
                         or consecutive_fails >= 2:
                     if self._resume_handle:
-                        print("[JARVIS] Descartando el handle de reanudación; "
+                        print("[VIERNES] Descartando el handle de reanudación; "
                               "la próxima sesión arranca limpia.")
                     self._resume_handle = None
 
@@ -9470,7 +9470,7 @@ class JarvisLive:
             import random as _rnd
             jitter = _rnd.uniform(0, reconnect_delay * 0.25)
             total  = reconnect_delay + jitter
-            print(f"[JARVIS] Reconectando en {total:.1f}s...")
+            print(f"[VIERNES] Reconectando en {total:.1f}s...")
             await asyncio.sleep(total)
 
 def main():
@@ -9488,7 +9488,7 @@ def main():
     global _single_instance_mutex
     _single_instance_mutex = ctypes.windll.kernel32.CreateMutexW(None, False, "JARVIS_AI_SINGLE_INSTANCE_MUTEX")
     if ctypes.windll.kernel32.GetLastError() == 183: # ERROR_ALREADY_EXISTS
-        print("[JARVIS] Ya hay una instancia en ejecución. Cerrando.")
+        print("[VIERNES] Ya hay una instancia en ejecución. Cerrando.")
         sys.exit(0)
 
     # â”€â”€ License check â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -9538,7 +9538,7 @@ def main():
             if hasattr(ui, "_jarvis_instance") and ui._jarvis_instance:
                 ui._jarvis_instance._stop_requested.clear()
                 # El atajo es una orden directa: abre la ventana de atención sin
-                # necesidad de decir "JARVIS", y saca del reposo profundo.
+                # necesidad de decir "VIERNES", y saca del reposo profundo.
                 try:
                     ui._jarvis_instance._despertar("atajo de teclado")
                 except Exception:
@@ -9553,7 +9553,7 @@ def main():
         if ui.on_stop_command:
             combo = _combo_de("hotkey_interrupt") or "atajo"
             ui.on_stop_command()
-            ui.write_log(f"SYS: JARVIS interrumpido vía {combo}.")
+            ui.write_log(f"SYS: VIERNES interrumpido vía {combo}.")
             try:
                 import winsound
                 threading.Thread(target=lambda: winsound.Beep(400, 100), daemon=True).start()
@@ -9596,7 +9596,7 @@ def main():
 
         os._exit no ejecuta atexit ni destructores, así que la consola de
         operaciones se quedaría abierta como una ventana huérfana después de
-        cerrar JARVIS. Aquí se cierra a mano antes de salir.
+        cerrar VIERNES. Aquí se cierra a mano antes de salir.
         """
         try:
             from actions.terminal_agent import cerrar_consola

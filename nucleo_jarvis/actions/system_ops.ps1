@@ -5,7 +5,7 @@
 #  Existe porque cosas como "enciende el Bluetooth" o "empareja los auriculares"
 #  no son un cmdlet: hay que pasar por las APIs WinRT de Windows, con su patrón
 #  asíncrono, y eso desde PowerShell 5 es incómodo de escribir en una línea. Aquí
-#  quedan encapsuladas como funciones con nombre, para que JARVIS pueda pedirlas
+#  quedan encapsuladas como funciones con nombre, para que VIERNES pueda pedirlas
 #  directamente sin generar código frágil cada vez.
 #
 #  Uso:  system_ops.ps1 -Accion <nombre> [-Objetivo <texto>] [-Valor <texto>]
@@ -423,11 +423,11 @@ function Energia($accion, $segundos) {
     switch ($accion) {
         'reiniciar' {
             if (-not (CuentaRegresiva "REINICIO DEL SISTEMA" "Se cerrarán todos los programas abiertos." $s)) { return }
-            shutdown.exe /r /t 0 /c "JARVIS: reinicio confirmado por el usuario."
+            shutdown.exe /r /t 0 /c "VIERNES: reinicio confirmado por el usuario."
         }
         'apagar' {
             if (-not (CuentaRegresiva "APAGADO DEL SISTEMA" "Se cerrarán todos los programas abiertos." $s)) { return }
-            shutdown.exe /s /t 0 /c "JARVIS: apagado confirmado por el usuario."
+            shutdown.exe /s /t 0 /c "VIERNES: apagado confirmado por el usuario."
         }
         'cancelar' {
             Titulo "Cancelando apagado o reinicio"
@@ -436,7 +436,7 @@ function Energia($accion, $segundos) {
             # 'SilentlyContinue' local: shutdown.exe escribe en stderr cuando no
             # hay nada programado (error 1116) y PowerShell lo convierte en un
             # registro de $Error. El supervisor mira $Error para detectar fallos
-            # no terminantes, así que sin esto el trabajo salía en rojo y JARVIS
+            # no terminantes, así que sin esto el trabajo salía en rojo y VIERNES
             # informaba de un error donde no lo hay.
             $antes = $ErrorActionPreference
             $ErrorActionPreference = 'SilentlyContinue'
@@ -502,7 +502,7 @@ function Info-Sistema {
         'Usuario'      = "$env:USERDOMAIN\$env:USERNAME"
     }
     # Una sola llamada por fila: con -NoNewline la etiqueta y su valor viajan en
-    # registros distintos y en la captura de JARVIS aparecían en líneas separadas.
+    # registros distintos y en la captura de VIERNES aparecían en líneas separadas.
     foreach ($k in $filas.Keys) {
         Write-Host ("  {0,-13} {1}" -f $k, $filas[$k]) -ForegroundColor White
     }

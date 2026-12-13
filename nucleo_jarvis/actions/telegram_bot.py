@@ -1,7 +1,7 @@
-"""telegram_bot.py — Puente de Telegram para JARVIS.
+"""telegram_bot.py — Puente de Telegram para VIERNES.
 
-Permite hablar con JARVIS desde cualquier chat de Telegram. El bot usa el mismo
-"cerebro" de texto que JARVIS (OpenRouter + prompt de personalidad + memoria del
+Permite hablar con VIERNES desde cualquier chat de Telegram. El bot usa el mismo
+"cerebro" de texto que VIERNES (OpenRouter + prompt de personalidad + memoria del
 usuario) y mantiene un historial de conversacion persistente por chat, de modo que
 la charla siga siendo fluida y profesional siempre.
 
@@ -132,7 +132,7 @@ def _load_system_prompt():
     try:
         base = PROMPT_FILE.read_text(encoding="utf-8")
     except Exception:
-        base = "Eres JARVIS, un asistente de IA premium. Leal, eficiente y directo."
+        base = "Eres VIERNES, un asistente de IA premium. Leal, eficiente y directo."
     base += (
         "\n\n## CANAL TELEGRAM\n"
         "Estas respondiendo por chat de texto en Telegram, no por voz. "
@@ -143,7 +143,7 @@ def _load_system_prompt():
         "Cuando el usuario te pida hacer algo en el PC, usa las herramientas disponibles.\n"
         "Para responder preguntas complejas, razonar o redactar, responde directamente.\n"
         "Usa formato Markdown simple cuando ayude (negrita, listas, bloques de codigo).\n"
-        "Manten el tono JARVIS. Respuestas concisas para acciones, mas largas para texto."
+        "Manten el tono VIERNES. Respuestas concisas para acciones, mas largas para texto."
     )
     # Como dirigirse al usuario: lo elige el en Configuracion.
     tratos = _get_tratamientos()
@@ -255,7 +255,7 @@ _TOOLS_SCHEMA = [
 
 
 def _execute_local_tool(name, args):
-    """Ejecuta una herramienta local de JARVIS y devuelve el resultado como texto."""
+    """Ejecuta una herramienta local de VIERNES y devuelve el resultado como texto."""
     try:
         if name == "open_app":
             from actions.open_app import open_app
@@ -329,7 +329,7 @@ def _execute_local_tool(name, args):
 
 
 # -----------------------------------------------------------------------------
-#  Cerebro: OpenRouter con historial + prompt JARVIS + memoria + tools
+#  Cerebro: OpenRouter con historial + prompt VIERNES + memoria + tools
 # -----------------------------------------------------------------------------
 def _memory_context():
     try:
@@ -356,7 +356,7 @@ def _ask_brain(chat_id, user_text):
     mem = _memory_context()
     if mem:
         system += f"\n\n## MEMORIA DEL USUARIO\n{mem}"
-    # Hora en 12h: es el formato en el que JARVIS debe responder siempre.
+    # Hora en 12h: es el formato en el que VIERNES debe responder siempre.
     _ahora = datetime.now()
     now = _ahora.strftime("%d/%m/%Y ") + _ahora.strftime("%I:%M %p").lstrip("0")
     system += (
@@ -380,7 +380,7 @@ def _ask_brain(chat_id, user_text):
     headers = {
         "Authorization": f"Bearer {api_key}",
         "HTTP-Referer": "https://github.com/jarvis-beta",
-        "X-Title": "JARVIS Telegram Bridge",
+        "X-Title": "VIERNES Telegram Bridge",
         "Content-Type": "application/json",
     }
 
@@ -485,17 +485,17 @@ def _handle_command(token, chat_id, text, authorized):
     if cmd == "start":
         if authorized:
             _send_message(token, chat_id,
-                f"Sistemas en linea. JARVIS a su disposicion, {_trato()}. "
+                f"Sistemas en linea. VIERNES a su disposicion, {_trato()}. "
                 "Escribi lo que necesites y yo me ocupo.")
         else:
             _send_message(token, chat_id,
-                "Hola. Este es un bot privado de JARVIS.\n\n"
+                "Hola. Este es un bot privado de VIERNES.\n\n"
                 f"Tu chat id es `{chat_id}`. Pedile al dueno que lo agregue a "
                 "`telegram_allowed_chat_ids` en la configuracion para habilitarte.")
         return True
     if cmd == "help":
         _send_message(token, chat_id,
-            "*JARVIS - Telegram*\n\n"
+            "*VIERNES - Telegram*\n\n"
             "Solo escribime y te respondo. Mantengo el hilo de la conversacion.\n\n"
             "Comandos:\n"
             "/start - iniciar\n"
@@ -536,7 +536,7 @@ def _process_update(token, allowed_ids, update):
 
     if not authorized:
         _send_message(token, chat_id,
-            "No estas autorizado para usar este JARVIS. Envia /id y pasale tu id al dueno.")
+            "No estas autorizado para usar este VIERNES. Envia /id y pasale tu id al dueno.")
         return
 
     if not text:

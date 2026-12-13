@@ -1,4 +1,4 @@
-"""core/marcas.py — Separa lo que JARVIS DICE de lo que se le ORDENA.
+"""core/marcas.py — Separa lo que VIERNES DICE de lo que se le ORDENA.
 
 El problema que resuelve
 ------------------------
@@ -35,7 +35,7 @@ from __future__ import annotations
 # corchetes y a propósito muy explícita: si algún día se filtrase por un camino
 # nuevo, al menos el usuario ve un aviso comprensible y no una orden interna
 # disfrazada de contenido.
-MARCA_INICIO = "[[PARA JARVIS — NO LEER NI REPETIR ESTO]]"
+MARCA_INICIO = "[[PARA VIERNES — NO LEER NI REPETIR ESTO]]"
 
 
 def envolver_instrucciones(instrucciones: str) -> str:

@@ -1,4 +1,4 @@
-"""smart_home.py — Control de dispositivos inteligentes del hogar para JARVIS.
+"""smart_home.py — Control de dispositivos inteligentes del hogar para VIERNES.
 
 Soporta integración con Home Assistant, Tuya/Smart Life y Philips Hue.
 Si no hay credenciales configuradas, entrega una guía paso a paso clara
@@ -150,11 +150,11 @@ def smart_home(parameters: dict, player=None) -> str:
     # Si no hay backend configurado, dar respuesta verídica y útil
     if action in ("setup", "configurar", "ayuda"):
         return (
-            "Para controlar luces y enchufes inteligentes con JARVIS, puedes conectar tu servidor "
+            "Para controlar luces y enchufes inteligentes con VIERNES, puedes conectar tu servidor "
             "de Home Assistant agregando 'home_assistant_url' y 'home_assistant_token' en config/api_keys.json."
         )
 
     return (
         f"Aviso de domótica: No tienes un controlador de hogar configurado aún para '{device}'. "
-        f"JARVIS soporta Home Assistant y Tuya/Smart Life mediante API local."
+        f"VIERNES soporta Home Assistant y Tuya/Smart Life mediante API local."
     )

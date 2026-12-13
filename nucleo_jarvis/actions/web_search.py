@@ -256,7 +256,7 @@ def web_search(parameters: dict, player=None) -> str:
             res = _ddg_text(" ".join(lista), max_results=6)
         if not res:
             return _sin_resultados(query)
-        # [AUDITORÍA] Comparar también va rápido: el propio JARVIS compara con los datos
+        # [AUDITORÍA] Comparar también va rápido: el propio VIERNES compara con los datos
         # (antes pasaba por otro modelo y tardaba ~7 s). Resumen externo solo si se pide.
         if not _cfg().get("resumir_busquedas"):
             return _para_voz(consulta, res) + " Compáralos en pocas frases."
