@@ -7,12 +7,7 @@
   --abajo: env(safe-area-inset-bottom, 0px); --arriba: env(safe-area-inset-top, 0px);
   --letra: 15.5px;
 }
-/* ===== MODO CLARO (paleta uxdam White) — data-theme="light" en <html> ===== */
-:root[data-theme="light"] {
-  --fondo: #FFFFFF; --panel: #F0F1F5; --panel-2: rgba(240, 241, 245, .9);
-  --texto: #0A0E15; --sub: #4E5766;
-  --borde: rgba(10, 14, 21, .12); --borde-f: rgba(10, 14, 21, .28);
-}
+
 body.letra-grande { --letra: 18px; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);

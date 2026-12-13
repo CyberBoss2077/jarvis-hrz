@@ -1186,20 +1186,3 @@
   arrancar().then(() => { pantallaEncendida(); if (abrir === 'panel') pedirPantalla(); });
 })();
 
-/* ===== Tema claro/oscuro (rebrand uxdam) — autocontenido, respeta preferencia guardada ===== */
-(function () {
-  try {
-    var raiz = document.documentElement, LLAVE = 'jarvis-tema';
-    function aplicar(t) {
-      if (t === 'claro') raiz.setAttribute('data-theme', 'light');
-      else raiz.removeAttribute('data-theme');
-    }
-    aplicar(localStorage.getItem(LLAVE) || 'oscuro');
-    window.cambiarTema = function () {
-      var nuevo = (localStorage.getItem(LLAVE) === 'claro') ? 'oscuro' : 'claro';
-      localStorage.setItem(LLAVE, nuevo);
-      aplicar(nuevo);
-      return nuevo;
-    };
-  } catch (e) {}
-})();

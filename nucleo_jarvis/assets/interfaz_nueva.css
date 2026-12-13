@@ -21,22 +21,6 @@
   --panel: #202531;
 }
 
-/* ===== MODO CLARO (paleta uxdam White) — se activa con data-theme="light" en <html> ===== */
-:root[data-theme="light"] {
-  --bg: #FFFFFF;
-  --surface: rgba(10, 14, 21, 0.04);
-  --surface-hover: rgba(10, 14, 21, 0.07);
-  --surface-active: rgba(10, 14, 21, 0.10);
-  --border: rgba(10, 14, 21, 0.10);
-  --border-light: rgba(10, 14, 21, 0.18);
-  --border-bright: rgba(10, 14, 21, 0.30);
-  --text: #0A0E15;
-  --text-secondary: #4E5766;
-  --text-muted: #667085;
-  --white: #0A0E15;
-  --panel: #F0F1F5;
-}
-
 * {
   margin: 0;
   padding: 0;
@@ -762,8 +746,6 @@ body::after {
   color: #e8f6ff;
 }
 
-
-
 .logo {
   display: flex;
   align-items: center;
@@ -813,8 +795,6 @@ body::after {
   font-weight: 400;
   letter-spacing: 0.5px;
 }
-
-
 
 .selector-modo {
   display: flex;
@@ -933,8 +913,6 @@ body::after {
 }
 .indicador-modo.lmstudio { background: #4488ff; box-shadow: 0 0 8px rgba(68, 136, 255, 0.5); }
 .indicador-modo.ollama { background: #cc44ff; box-shadow: 0 0 8px rgba(204, 68, 255, 0.5); }
-
-
 
 .btn-header {
   padding: 7px 16px;
@@ -5961,8 +5939,6 @@ button {
   min-width: 0;
 }
 
-
-
 /* Un campo deshabilitado significa "todavía no elegiste el nivel anterior".
    Se atenúa para que se lea como paso pendiente, no como error. */
 .ubic-grid input:disabled {
@@ -6507,7 +6483,6 @@ button {
   .esfera-comando-desc { font-size: 11px; }
 }
 
-
 /* ============ BLOQUES DE CÓDIGO EN EL CHAT ============ */
 
 /* Mensajes con código: se salta el tope de ancho de lectura (90ch). El código
@@ -6777,7 +6752,6 @@ button {
   gap: 4px;
   padding-right: 2px;
 }
-
 
 /* ============ TARJETA DE ARCHIVO GUARDADO ============ */
 .mensaje-contenido.tarjeta-archivo {
@@ -9116,8 +9090,6 @@ button {
 .cfg-card-peligro .cfg-aviso-peligro,
 .cfg-card-peligro .btn-reset-jarvis { margin-top: 0; }
 
-
-
 .cfg-card-icon.cfg-icon-peligro {
   color: #f87171;
   border-color: rgba(220, 38, 38, 0.35);
@@ -10608,7 +10580,6 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .act-paso, .act-paso-punto { animation: none !important; }
 }
-
 
 /* ============================================================
    AVISOS Y CONFIRMACIONES — un solo diseño para toda la app
