@@ -26,6 +26,54 @@ Todas las funciones están habilitadas desde el primer arranque:
 Si vienes de la versión de pago: los archivos de Firebase (`firebase_plan.py`,
 `auth_server.py`, `login.html`, `auth_browser.html`) ya no están en el repo.
 
+## Instalación
+
+Necesitas **Windows 10 u 11** y una **clave de Gemini** (gratis, te la da Google
+en [aistudio.google.com/apikey](https://aistudio.google.com/apikey)). La app te
+la pide sola en el primer arranque: no hay que editar ningún archivo.
+
+### Opción A — No quiero instalar nada
+
+1. Entra en [Releases](https://github.com/CyberBoss2077/jarvis-hrz/releases).
+2. Descarga `VIERNES-windows.zip`.
+3. Descomprímelo **entero** en una carpeta (por ejemplo, el Escritorio).
+4. Abre `VIERNES.exe`.
+
+Windows puede avisar de que es de un editor desconocido: *Más información* →
+*Ejecutar de todas formas*. Pasa con cualquier programa sin firma digital de
+pago.
+
+> El `.zip` hay que descomprimirlo completo. El `.exe` solo no funciona:
+> necesita la carpeta `_internal` y el código a su lado.
+
+### Opción B — Desde el código
+
+Necesitas [Python 3.11 o superior](https://www.python.org/downloads/) (marca
+**"Add Python to PATH"** al instalarlo) y [Git](https://git-scm.com/downloads).
+
+```bash
+git clone https://github.com/CyberBoss2077/jarvis-hrz.git
+```
+
+```bash
+cd jarvis-hrz && pip install -r requirements.txt && python main.py
+```
+
+Si vas a usar WhatsApp, una vez más:
+
+```bash
+playwright install chromium
+```
+
+En el primer arranque se descarga solo el modelo de voz Vosk (~40 MB), que
+reconoce la palabra de activación **en tu PC**, sin mandar audio a ningún sitio.
+
+### Qué no se comparte
+
+Las claves, las cuentas de Google y la memoria viven solo en tu equipo
+(`config/` y `datos/`, ambos fuera del repositorio). Quien instale esto empieza
+de cero, con sus propias claves.
+
 ## Qué hay aquí
 
 | Carpeta | Qué es |
@@ -45,9 +93,9 @@ Si vienes de la versión de pago: los archivos de Firebase (`firebase_plan.py`,
 - **Modelos y binarios pesados** que la app se descarga sola al arrancar: el modelo
   de voz Vosk, Stockfish y Tailscale.
 
-## Cómo usarlo
+## Para desarrollar
 
-### Desde el código (sin el .exe)
+### Arrancar desde el código
 
 ```bash
 git clone https://github.com/CyberBoss2077/jarvis-hrz.git
