@@ -6,8 +6,9 @@
 #
 # COMO SE LANZA
 #   · A mano: pestaña Actions > "Construir el .exe" > Run workflow.
-#   · Con una etiqueta: `git tag v4.1.0 && git push origin v4.1.0` crea ademas
-#     una Release con el .zip colgado.
+#   · A mano con version: lo mismo, pero escribiendo "v4.1.0" en la casilla,
+#     y ademas publica una Release con el .zip colgado.
+#   · Con una etiqueta: `git tag v4.1.0 && git push origin v4.1.0` hace igual.
 #
 # POR QUE UN .ZIP Y NO EL .EXE SUELTO
 # El ejecutable no funciona solo: necesita su carpeta `_internal` (el runtime
@@ -18,6 +19,11 @@ name: Construir el .exe
 
 on:
   workflow_dispatch:          # boton manual
+    inputs:
+      version:
+        description: "Version a publicar (p. ej. v4.1.0). Vacio = solo construir, sin Release."
+        required: false
+        default: ""
   push:
     tags: ["v*"]              # o al etiquetar una version
 
@@ -71,11 +77,17 @@ jobs:
           path: VIERNES-windows.zip
           retention-days: 30
 
-      # Y si se lanzo con una etiqueta, ademas se publica como Release.
+      # Se publica como Release si se lanzo con una etiqueta, o si en el boton
+      # manual se escribio una version. Lo segundo existe porque crear la
+      # etiqueta a mano (`git tag` + `git push`) obliga a tener el repo clonado
+      # y git configurado; asi basta con escribir "v4.1.0" en la casilla. La
+      # accion crea la etiqueta ella misma si todavia no existe.
       - name: Publicar en Releases
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.version != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.version || github.ref_name }}
+          name: ${{ inputs.version || github.ref_name }}
           files: VIERNES-windows.zip
           body: |
             Descarga `VIERNES-windows.zip`, descomprimelo y ejecuta `VIERNES.exe`.
