@@ -1,0 +1,84 @@
+# Construye el .exe de VIERNES en una maquina Windows de GitHub y lo publica.
+#
+# POR QUE AQUI Y NO EN LOCAL
+# PyInstaller NO compila para otro sistema: en Linux produce binarios de Linux.
+# Un .exe de Windows necesita una maquina Windows, y esto usa una gratis.
+#
+# COMO SE LANZA
+#   · A mano: pestaña Actions > "Construir el .exe" > Run workflow.
+#   · Con una etiqueta: `git tag v4.1.0 && git push origin v4.1.0` crea ademas
+#     una Release con el .zip colgado.
+#
+# POR QUE UN .ZIP Y NO EL .EXE SUELTO
+# El ejecutable no funciona solo: necesita su carpeta `_internal` (el runtime
+# de Python) y las carpetas de la app al lado. Un repositorio de GitHub no
+# admite archivos de mas de 100 MB, asi que el paquete entero (~1 GB) solo
+# puede vivir en Releases, nunca dentro del repo.
+name: Construir el .exe
+
+on:
+  workflow_dispatch:          # boton manual
+  push:
+    tags: ["v*"]              # o al etiquetar una version
+
+permissions:
+  contents: write             # necesario para crear la Release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Empaquetar
+        run: pyinstaller viernes.spec --noconfirm
+
+      - name: Añadir el codigo de la app junto al .exe
+        # El .exe no lleva dentro motor/, memoria/ ni nucleo_jarvis/ (ver la
+        # cabecera de viernes.spec): se cargan del disco, a su lado.
+        run: |
+          foreach ($d in "motor", "memoria", "nucleo_jarvis") {
+            Copy-Item $d "dist/VIERNES/$d" -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path "dist/VIERNES/config" | Out-Null
+          Copy-Item "config/*.example.json" "dist/VIERNES/config/" -Force
+          Copy-Item "README.md", "LICENSE" "dist/VIERNES/" -Force
+
+      - name: Comprobar que quedo algo ejecutable
+        run: |
+          if (-not (Test-Path "dist/VIERNES/VIERNES.exe")) { throw "No se genero VIERNES.exe" }
+          if (-not (Test-Path "dist/VIERNES/nucleo_jarvis/assets/interfaz.html")) { throw "Falta el codigo de la app" }
+          "{0:N0} MB" -f ((Get-ChildItem dist/VIERNES -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+
+      - name: Comprimir
+        run: Compress-Archive -Path "dist/VIERNES/*" -DestinationPath "VIERNES-windows.zip"
+
+      # Queda descargable desde la propia ejecucion, con etiqueta o sin ella.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VIERNES-windows
+          path: VIERNES-windows.zip
+          retention-days: 30
+
+      # Y si se lanzo con una etiqueta, ademas se publica como Release.
+      - name: Publicar en Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: VIERNES-windows.zip
+          body: |
+            Descarga `VIERNES-windows.zip`, descomprimelo y ejecuta `VIERNES.exe`.
+
+            Necesita Windows 10 u 11 con WebView2 (ya viene en Windows 11).
+            En el primer arranque te pedira tu clave de Gemini.
