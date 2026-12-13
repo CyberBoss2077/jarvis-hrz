@@ -32,24 +32,25 @@ Necesitas **Windows 10 u 11** y una **clave de Gemini** (gratis, te la da Google
 en [aistudio.google.com/apikey](https://aistudio.google.com/apikey)). La app te
 la pide sola en el primer arranque: no hay que editar ningún archivo.
 
-### Opción A — El instalador
+### Opción A — Con Claude Code (recomendada)
 
-1. Entra en [Releases](https://github.com/CyberBoss2077/jarvis-hrz/releases/latest).
-2. Descarga **`VIERNES-Instalador.exe`**.
-3. Ábrelo.
+Hay un prompt listo para pegar en **[INSTALAR.md](INSTALAR.md)**. Claude Code
+comprueba que tengas Python, descarga el programa, instala las dependencias y
+te deja un acceso directo en el escritorio.
 
-Ya está. Crea los accesos directos y se desinstala desde Windows como cualquier
-programa. No pide permisos de administrador.
+Es la vía recomendada porque **el instalador `.exe` lo bloquea Windows 11** con
+el *Error 4551* (Smart App Control: rechaza todo ejecutable sin firma digital,
+y firmar cuesta cientos de dólares al año). Instalando desde el código no pasa:
+quien ejecuta es `python.exe`, que sí viene firmado.
+
+### Opción B — El instalador .exe
+
+En [Releases](https://github.com/CyberBoss2077/jarvis-hrz/releases/latest) está
+`VIERNES-Instalador.exe`. Funciona en Windows 10 y en los Windows 11 que tengan
+Smart App Control desactivado. Si te sale el error 4551, usa la opción A.
 
 > En la lista de descargas verás también dos archivos **"Source code"**. Los
-> añade GitHub solo, son el código fuente y **no sirven para instalar**.
-
-Windows avisará de que es de un editor desconocido: *Más información* →
-*Ejecutar de todas formas*. Pasa con cualquier programa sin firma digital de
-pago.
-
-Si prefieres no instalar nada, está `VIERNES-windows-portable.zip`:
-descomprímelo **entero** y ejecuta el `VIERNES.exe` de dentro.
+> añade GitHub solo, y **no sirven para instalar**.
 
 ### Opción B — Desde el código
 
