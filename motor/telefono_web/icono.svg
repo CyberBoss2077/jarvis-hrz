@@ -1,6 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#03080d"/>
-  <circle cx="256" cy="256" r="170" fill="none" stroke="#22d3ee" stroke-width="18"/>
-  <circle cx="256" cy="256" r="118" fill="none" stroke="#22d3ee" stroke-width="10" stroke-dasharray="28 18"/>
-  <circle cx="256" cy="256" r="64" fill="#00e5ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Anillo de VIERNES. Vectorial para que el icono de la app web se vea
+       nítido a cualquier tamaño; el halo es un desenfoque gaussiano, igual
+       que en el PNG. -->
+  <defs>
+    <filter id="halo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="fondo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#101217"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#fondo)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="22" filter="url(#halo)"/>
 </svg>

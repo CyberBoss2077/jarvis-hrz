@@ -11,6 +11,11 @@ __pycache__/
 # --- SECRETOS Y DATOS PERSONALES: nunca subir ---
 config/llaves.json
 config/llaves.json.bak
+# Config del usuario: cuentas de Google (con su contraseña de aplicacion),
+# token de Telegram, voz, idioma y ajustes. Estaba versionada, y eso hacia
+# que un `git pull` sobre una instalacion borrara las credenciales.
+config/motor.json
+config/motor.bak
 nucleo_jarvis/config/session.json
 nucleo_jarvis/config/api_keys.json
 nucleo_jarvis/config/habitos.json

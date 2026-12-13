@@ -1,6 +1,6 @@
 # Copia modificable de JARVIS-HRZ 4.0.2
 
-Origen: `C:\Users\darre\AppData\Local\Programs\JARVIS-HRZ` (instalador Inno Setup 6.7.0).
+Origen: `%LOCALAPPDATA%\Programs\JARVIS-HRZ` (instalador Inno Setup 6.7.0).
 
 ## Por que esto funciona
 `JARVIS-HRZ.exe` es un PyInstaller onedir (Python 3.11). Su archivo interno trae
