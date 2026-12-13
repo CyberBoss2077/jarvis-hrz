@@ -81,7 +81,20 @@ _ALTO_BARRA = 56            # solo la barra (estado compacto)
 _ALTO_EXPANDIDO = 132       # con el panel de respuesta abierto (bajo a propósito)
 _ALTO_VISTA_CAB = 34        # cabecera de la vista en vivo (estado + selector + cerrar)
 # Diseños del widget (Configuración > Segundo plano). El primero es el de siempre.
-DISENOS = {"clasico": "Clásico", "minimal": "Minimal", "hud": "HUD táctico", "holograma": "Holograma"}
+DISENOS = {"clasico": "Clásico", "minimal": "Minimal", "hud": "HUD táctico",
+           "holograma": "Holograma", "orbe": "Orbe flotante"}
+
+# Diseño "orbe": la ventana es un cuadrado transparente con la esfera dentro y
+# nada más. Al desplegarse (panel de respuesta o vista en vivo) recupera la
+# barra de 300x56 y se comporta como el resto, así que esto es una medida
+# ALTERNATIVA, no un segundo juego de medidas que haya que mantener.
+_LADO_ORBE = 104            # ventana cuadrada: esfera de 92 px + holgura del halo
+_LADO_ORBE_MIN = 76         # suelo al compensar el escalado de pantalla
+
+# Verdadero cuando el widget está en modo orbe Y recogido. Lo mantiene al día
+# `_sincronizar_orbe()`, porque `_ancho_css()` es una función de módulo y no
+# tiene forma de preguntarle su estado a la ventana.
+_orbe_recogido = False
 
 
 def _alto_vista() -> int:
@@ -112,6 +125,11 @@ def _ancho_css() -> int:
     unos píxeles.
     """
     f = _escala()
+    if _orbe_recogido:
+        # Mismo criterio que la barra: se fija el tamaño FÍSICO y se encoge la
+        # medida de diseño, para que el orbe se vea igual de grande en una
+        # pantalla al 100 % que en una al 150 %.
+        return _LADO_ORBE if f <= 1.0 else max(_LADO_ORBE_MIN, int(round(_LADO_ORBE / f)))
     if f <= 1.0:
         return _ANCHO
     return max(_ANCHO_CSS_MIN, int(round(_ANCHO / f)))
@@ -572,6 +590,14 @@ class JarvisWidget:
         # Alto actual de la ventana: se necesita para crecer hacia arriba
         # manteniendo fijo el borde inferior.
         self._alto_actual = _ALTO_BARRA
+        self._ancho_actual = _ANCHO      # para detectar el cambio de ancho del orbe
+        # Diseño elegido en Configuración. Se lee ya aquí (y no solo al crear la
+        # ventana) porque de él depende la GEOMETRÍA, no solo el aspecto.
+        try:
+            _d = str(_leer_cfg().get("widget_design") or "clasico")
+        except Exception:
+            _d = "clasico"
+        self._diseno = _d if _d in DISENOS else "clasico"
         self._expandido = False          # panel de respuesta abierto
         self._vista = False              # vista en vivo integrada (VIERNES mirando la pantalla)
         # Quien sabe qué hay para mirar y cómo cambiarlo (lo pone el motor): objetivos(), elegir(), cerrar().
@@ -587,13 +613,35 @@ class JarvisWidget:
 
     # ---- Alto total: barra + vista en vivo + panel de respuesta, creciendo HACIA ARRIBA ----
     def _alto_objetivo(self) -> int:
+        # El orbe recogido es cuadrado: mismo alto que ancho.
+        if self._diseno == "orbe" and not self._expandido and not self._vista:
+            return _ancho_css()
         return (_ALTO_BARRA + (_alto_vista() if self._vista else 0)
                 + ((_ALTO_EXPANDIDO - _ALTO_BARRA) if self._expandido else 0))
 
+    def _sincronizar_orbe(self) -> None:
+        """Pone al día el estado del orbe ANTES de calcular ninguna medida.
+
+        Hace dos cosas que tienen que ocurrir en este orden: actualizar la
+        bandera de módulo que lee `_ancho_css()`, y avisar al HTML de si está
+        recogido o desplegado. Si se hiciera al revés, el ancho se calcularía
+        con el estado anterior y la ventana saldría del tamaño equivocado.
+        """
+        global _orbe_recogido
+        recogido = (self._diseno == "orbe" and not self._expandido and not self._vista)
+        _orbe_recogido = recogido
+        if self.visible:
+            self._eval("if(window.wSetAbierto) wSetAbierto(%s);"
+                       % ("false" if recogido else "true"))
+
     def _redimensionar(self) -> None:
         win = self.window
+        self._sincronizar_orbe()
         alto, actual = self._alto_objetivo(), self._alto_actual
-        if win is None or alto == actual:
+        # Con el orbe el ANCHO también cambia, así que no vale salirse solo
+        # porque el alto coincida: entrando y saliendo del orbe el alto puede
+        # ser el mismo y el ancho no.
+        if win is None or (alto == actual and self._ancho_actual == _ancho_css()):
             return
         try:
             x, y = self._pos_fisica()
@@ -605,6 +653,7 @@ class JarvisWidget:
             fx, fy = _encajar_en_pantalla(x, y + _fis(actual - alto), alto, completo=True)
             win.move(*_a_logico(fx, fy))
         self._alto_actual = alto
+        self._ancho_actual = _ancho_css()
 
     # ---- Vista en vivo integrada ----
     def vista_mostrar(self):
@@ -642,8 +691,12 @@ class JarvisWidget:
 
     def set_design(self, d: str):
         d = d if d in DISENOS else "clasico"
+        self._diseno = d
         if self.visible:
             self._eval(f"if(window.wSetDiseno) wSetDiseno('{d}');")
+            # Entrar o salir del orbe cambia el TAMAÑO de la ventana, no solo
+            # su CSS: sin esto quedaba un orbe dentro de una ventana de 300x56.
+            self._redimensionar()
 
     # ---- Posición ----
     def _pos_fisica(self) -> tuple:
@@ -697,15 +750,25 @@ class JarvisWidget:
         except Exception:
             html_path = str((Path(__file__).parent.parent / "assets" / "widget.html").absolute())
 
-        x, y = _pos_inicial()
-        self._alto_actual, self._expandido = _ALTO_BARRA, False     # la ventana nueva nace compacta
+        self._expandido = False                                     # la ventana nueva nace compacta
+        # NO se toca self._vista: la vista en vivo puede haber empezado antes de
+        # que existiera la ventana, y más abajo se cuenta con eso.
+        # Deja `_orbe_recogido` en su sitio ANTES de medir: si el usuario tiene
+        # el orbe elegido, la ventana debe nacer cuadrada, no nacer barra y
+        # encogerse a la vista.
+        global _orbe_recogido
+        _orbe_recogido = (self._diseno == "orbe" and not self._vista)
+        _alto_inicial = _ancho_css() if _orbe_recogido else _ALTO_BARRA
+        self._alto_actual = _alto_inicial
+        self._ancho_actual = _ancho_css()
+        x, y = _pos_inicial(_alto_inicial)
         # El TAMAÑO va en píxeles FÍSICOS (pywebview no lo escala) mientras la
         # POSICIÓN va en lógicos (sí la escala). Es la asimetría que hacía que la
         # barra saliera cortada en portátiles con escalado al 125/150 %.
-        _ancho_fis, _alto_fis = _tam_fisico(_ALTO_BARRA)
+        _ancho_fis, _alto_fis = _tam_fisico(_alto_inicial)
         print(f"[WIDGET] Escalado {_escala():.2f} -> ventana "
               f"{_ancho_fis}x{_alto_fis} px físicos "
-              f"(diseño {_ancho_css()}x{_ALTO_BARRA} px CSS)")
+              f"(diseño {_ancho_css()}x{_alto_inicial} px CSS, {self._diseno})")
         try:
             self.window = webview.create_window(
                 "VIERNES",
@@ -717,7 +780,11 @@ class JarvisWidget:
                 y=y,
                 # sin min_size explícito pywebview fuerza 200x100, y también hay
                 # que darlo en físicos para que no agrande la ventana al escalar.
-                min_size=(_ancho_fis, _alto_fis),
+                # Por debajo de cualquier tamaño que el widget llegue a usar
+                # (el orbe es más estrecho que la barra, y la barra más baja que
+                # el orbe). Si se fija al tamaño inicial, cambiar de diseño en
+                # caliente no puede encoger la ventana.
+                min_size=(_fis(56), _fis(36)),
                 frameless=True,
                 easy_drag=False,     # el arrastre se hace a mano (ver módulo)
                 on_top=True,

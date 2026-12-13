@@ -767,7 +767,6 @@
             <div class="cuenta-datos">
               <div id="cuentaNombre">Usuario</div>
               <div id="cuentaEmail"></div>
-              <span id="cuentaPlan">Plan Free</span>
             </div>
           </div>
 
@@ -1187,6 +1186,10 @@
                     <span class="wd-prev wd-p-holograma"><i class="wd-esf"></i><em class="wd-onda"></em><b>ESCUCHANDO</b></span>
                     <span class="wd-nombre">Holograma</span>
                   </button>
+                  <button type="button" class="wd-op" data-d="orbe" role="radio" aria-checked="false">
+                    <span class="wd-prev wd-p-orbe"><i class="wd-esf"></i></span>
+                    <span class="wd-nombre">Orbe flotante</span>
+                  </button>
                 </div>
                 <small>Se aplica al instante, también si el widget está abierto.</small>
               </div>
@@ -1323,7 +1326,6 @@
                 <span class="cfg-sesion-etiqueta">Sesión activa</span>
                 <strong id="cuentaNombreDetalle">Usuario</strong>
                 <span id="cuentaEmailDetalle" class="cfg-sesion-mail"></span>
-                <span id="cuentaPlanDetalle" class="cfg-sesion-plan">Plan Premium</span>
               </div>
               <!-- Sin cuentas ni login: no hay sesión que cerrar. -->
             </div>
@@ -7508,15 +7510,6 @@
         }
       }
 
-      document.body.setAttribute('data-plan', s.plan || 'Free');
-
-      const nombrePlan = 'Plan ' + (s.plan_name || 'Free');
-      // Se muestra en dos sitios: el resumen del menú y la ficha de la sección
-      // "Cuenta y datos". Actualizar solo uno dejaba el otro desincronizado.
-      ['cuentaPlan', 'cuentaPlanDetalle'].forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = nombrePlan;
-      });
 
       _pintarSuscripcion(s);
     };
@@ -7704,7 +7697,6 @@
       const elAvatarImg = document.getElementById('cuentaAvatarImg');
       const elNombre = document.getElementById('cuentaNombre');
       const elEmail = document.getElementById('cuentaEmail');
-      const elPlan = document.getElementById('cuentaPlan');
       if (elAvatar) elAvatar.textContent = inicial;
       // Mostrar la foto del usuario (Google/GitHub) si existe.
       // Si la imagen falla al cargar (URL caducada, sin conexión), volvemos a la inicial.
@@ -7727,15 +7719,12 @@
       }
       if (elNombre) elNombre.textContent = user.name || user.email || 'Usuario';
       if (elEmail) elEmail.textContent = user.email || '';
-      if (elPlan) elPlan.textContent = 'Plan ' + (s.plan_name || 'Free');
       // El menú muestra el resumen recortado; la sección "Cuenta y datos" tiene
       // el detalle, donde el correo completo sí cabe.
       const elNombreDet = document.getElementById('cuentaNombreDetalle');
       const elEmailDet = document.getElementById('cuentaEmailDetalle');
-      const elPlanDet = document.getElementById('cuentaPlanDetalle');
       if (elNombreDet) elNombreDet.textContent = user.name || user.email || 'Usuario';
       if (elEmailDet) elEmailDet.textContent = user.email || '';
-      if (elPlanDet) elPlanDet.textContent = 'Plan ' + (s.plan_name || 'Free');
 
       // Misma foto que en el menú, en grande. Con el mismo fallback a la
       // inicial si la URL caducó o no hay conexión.

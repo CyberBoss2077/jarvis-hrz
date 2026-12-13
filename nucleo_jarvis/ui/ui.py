@@ -2695,6 +2695,25 @@ class MockRoot:
                     _extra["icon"] = _icono
             except Exception:
                 pass
+        # Destellos verdes al mover o pulsar cosas: en WebView2 son un artefacto
+        # de composición por GPU, no un error de la app. Esta interfaz usa 28
+        # capas con `backdrop-filter: blur()` más un canvas animado, que es la
+        # combinación que los dispara en algunos drivers Intel/AMD.
+        #
+        # Con "webview_sin_gpu": true en config/motor.json se le pide a WebView2
+        # que componga por software. Si los destellos desaparecen, la causa era
+        # esa; si siguen igual, hay que buscar en otro lado. Está apagado por
+        # defecto porque compositar por software gasta más CPU.
+        try:
+            if _leer_cfg().get("webview_sin_gpu"):
+                previo = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
+                os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
+                    previo + " --disable-gpu-compositing"
+                ).strip()
+                print("[UI] Composición por GPU desactivada (webview_sin_gpu).")
+        except Exception as e:
+            print(f"[UI] No pude aplicar webview_sin_gpu: {e}")
+
         webview.start(
             debug=False,
             http_server=True,

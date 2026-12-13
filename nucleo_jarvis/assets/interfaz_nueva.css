@@ -10012,6 +10012,13 @@ button {
   box-shadow: inset 0 0 0 1px rgba(102, 112, 133, .5), inset 0 0 14px rgba(102, 112, 133, .2); }
 .wd-p-holograma .wd-onda { position: absolute; left: 34px; right: 10px; opacity: .35; }
 .wd-p-holograma b { margin: 0 auto; text-shadow: 0 0 6px rgba(102, 112, 133, .8); letter-spacing: 2px; }
+/* Orbe: la baldosa pequeña con la esfera sola. La miniatura va centrada y sin
+   texto, que es justo lo que distingue a este diseño de los otros cuatro. */
+.wd-p-orbe { justify-content: center; padding: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(102, 112, 133, .22), #020b14 70%);
+  box-shadow: inset 0 0 0 1px rgba(102, 112, 133, .3); }
+.wd-p-orbe .wd-esf { width: 26px; height: 26px;
+  box-shadow: 0 0 10px rgba(102, 112, 133, .5); }
 
 /* ============================================================
    TARJETAS DE ACTIVIDAD DEL CHAT (herramientas en curso)

@@ -429,6 +429,61 @@
   html[data-diseno="holograma"] .frase { text-align: center; text-shadow: 0 0 6px rgba(var(--jc), .5); }
   html[data-diseno="holograma"] .halo { opacity: .9; inset: -6px; }
   html[data-diseno="holograma"] .btn { z-index: 1; background: rgba(var(--jc), .14); border-radius: 50%; }
+
+  /* --- Orbe: la esfera sola, en una baldosa pequeña ---
+     Sin rótulo, sin onda y sin botón: una ventana casi cuadrada con la nube de
+     partículas llenándola. El estado se lee por el color y por la velocidad de
+     giro, como en los demás diseños.
+
+     OJO con el fondo: NO se pone transparente. WebView2 pinta su propia
+     superficie opaca (#202020) e ignora `transparent=True`, y recortar la
+     ventana con SetWindowRgn tampoco funciona porque el navegador compone por
+     encima (ver la cabecera de ui/widget.py). Dejarlo transparente no da una
+     esfera flotando: da un cuadrado gris. Así que la baldosa lleva su propio
+     fondo oscuro y de redondearla se encarga DWM.
+
+     Al desplegarse (clic, o al abrir la vista en vivo) vuelve la barra
+     completa: `body.abierto` lo marca Python, y a partir de ahí manda la
+     maqueta normal, así no hay un segundo diseño que mantener. */
+  html[data-diseno="orbe"] #app {
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(var(--jc), 0.16) 0%, transparent 62%),
+      radial-gradient(circle at 50% 50%, #061a2c 0%, #020b14 78%);
+    box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.22);
+  }
+  html[data-diseno="orbe"] body.st-speaking #app { box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.5); }
+  html[data-diseno="orbe"] #app::before { display: none; }
+  html[data-diseno="orbe"] .barra {
+    height: auto;
+    padding: 0;
+    justify-content: center;
+  }
+  html[data-diseno="orbe"] .info,
+  html[data-diseno="orbe"] .onda-zona,
+  html[data-diseno="orbe"] .barra > .btn { display: none; }
+  html[data-diseno="orbe"] .esfera-zona {
+    width: 92px;
+    height: 92px;
+    cursor: grab;
+  }
+  /* El halo se agranda con la esfera; si no, quedaba un anillo apretado contra
+     el borde que parecía un recorte mal hecho. */
+  html[data-diseno="orbe"] .halo { inset: -10px; opacity: .7; }
+  html[data-diseno="orbe"] body.activo .halo { opacity: 1; }
+
+  /* Desplegado: deja de ser un orbe y se comporta como el diseño clásico. */
+  html[data-diseno="orbe"] body.abierto .barra { height: 56px; padding: 0 10px 0 9px; justify-content: flex-start; }
+  html[data-diseno="orbe"] body.abierto .info,
+  html[data-diseno="orbe"] body.abierto .onda-zona,
+  html[data-diseno="orbe"] body.abierto .barra > .btn { display: flex; }
+  html[data-diseno="orbe"] body.abierto .esfera-zona { width: 40px; height: 40px; }
+  html[data-diseno="orbe"] body.abierto .halo { inset: -3px; }
+  html[data-diseno="orbe"] body.abierto #app {
+    background: rgba(8, 12, 18, .82);
+    box-shadow: inset 0 0 0 1px rgba(var(--jc), .22);
+    border-radius: 14px;
+  }
 </style>
 </head>
 <body class="st-muted">
@@ -537,24 +592,70 @@
 
   (function () {
     const cv = _el('esfera'), ctx = cv.getContext('2d');
-    const LADO = 40, ESC = 2;       // tamaño CSS y factor de sobremuestreo
-    const C = LADO / 2, RAD = 14.2, F = 115;
-    const N = 78;
-    const ps = [];
+    const ESC = 2;                  // factor de sobremuestreo
+
+    // La geometría se deriva del lado REAL del canvas en vez de fijarse en 40.
+    // El diseño "orbe" lo agranda a casi cien píxeles, y con las medidas
+    // clavadas a mano la esfera se quedaba del tamaño de un guisante en medio
+    // de la ventana. Todo lo de abajo son las proporciones originales
+    // (14.2/40 de radio, 115/40 de distancia focal) expresadas como fracción.
+    let LADO = 0, C = 0, RAD = 0, F = 0, ESCALA_P = 1;
+    let ps = [];
     const AUREO = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < N; i++) {
-      const y = 1 - (i / (N - 1)) * 2;          // de +1 a -1
-      const rr = Math.sqrt(Math.max(0, 1 - y * y));
-      const th = AUREO * i;
-      ps.push({
-        x: RAD * Math.cos(th) * rr,
-        y: RAD * y,
-        z: RAD * Math.sin(th) * rr,
-        r: 0.5 + Math.random() * 0.55,
-        f: Math.random() * Math.PI * 2,          // fase propia del centelleo
-      });
+
+    function _rehacer(lado) {
+      LADO = lado;
+      cv.width = cv.height = Math.round(LADO * ESC);
+      // Tocar cv.width reinicia la matriz del contexto: hay que reponerla.
+      ctx.setTransform(ESC, 0, 0, ESC, 0, 0);
+      C = LADO / 2;
+      RAD = LADO * 0.355;
+      F = LADO * 2.875;
+      // El punto casi NO crece con el lado (exponente 0.18). Lo que convierte
+      // la esfera en polvo y no en lunares es justamente eso: la partícula se
+      // queda incluso un pelo más fino mientras el conjunto se agranda, y el
+      // hueco se rellena con más partículas, no con partículas más gordas.
+      ESCALA_P = Math.pow(LADO / 40, -0.15);
+      // Más superficie pide más puntos, o la esfera se ve como cuatro motas
+      // sueltas. Crece algo más rápido que el lado (el área va al cuadrado) y
+      // se corta en 320 para no gastar CPU en un adorno.
+      // Crece MÁS que el área (exponente 2.6) para ganar densidad, no solo
+      // para mantenerla. A 40 px da las 78 de siempre, así que los cuatro
+      // diseños de barra se ven exactamente igual que antes.
+      const N = Math.min(900, Math.round(78 * Math.pow(LADO / 40, 2.95)));
+      ps = [];
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2;          // de +1 a -1
+        const rr = Math.sqrt(Math.max(0, 1 - y * y));
+        const th = AUREO * i;
+        // Fibonacci reparte los puntos sin dejar claros, pero con muchos a la
+        // vez el ojo le ve las espirales y la esfera parece una rejilla. Un
+        // empujón al azar de un 7 % rompe el patrón sin abrir huecos: queda
+        // polvo en suspensión en vez de celosía. Se renormaliza al radio para
+        // que ninguno se salga de la superficie.
+        let vx = RAD * Math.cos(th) * rr + (Math.random() - 0.5) * RAD * 0.14;
+        let vy = RAD * y + (Math.random() - 0.5) * RAD * 0.14;
+        let vz = RAD * Math.sin(th) * rr + (Math.random() - 0.5) * RAD * 0.14;
+        const d = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+        const k = RAD / d;
+        ps.push({
+          x: vx * k,
+          y: vy * k,
+          z: vz * k,
+          r: 0.42 + Math.random() * 0.68,          // tamaños desiguales: menos uniforme
+          f: Math.random() * Math.PI * 2,          // fase propia del centelleo
+        });
+      }
     }
-    ctx.scale(ESC, ESC);
+
+    function _medir() {
+      const lado = Math.round(cv.getBoundingClientRect().width) || 40;
+      if (lado >= 16 && lado !== LADO) _rehacer(lado);
+    }
+    _rehacer(40);                   // algo dibujable antes del primer layout
+    _medir();
+    if (window.ResizeObserver) new ResizeObserver(_medir).observe(cv);
+    else window.addEventListener('resize', _medir);
 
     let ang = 0, t = 0;
     function frame() {
@@ -609,14 +710,14 @@
 
         ctx.fillStyle = 'rgba(' + rgb + ',' + a.toFixed(3) + ')';
         ctx.beginPath();
-        ctx.arc(px, py, p.r * m, 0, Math.PI * 2);
+        ctx.arc(px, py, p.r * m * ESCALA_P, 0, Math.PI * 2);
         ctx.fill();
 
         // Solo las partículas del frente reciben halo: cuesta poco y da relieve.
         if (prof > 0.72) {
           ctx.fillStyle = 'rgba(' + rgb + ',' + (a * 0.16).toFixed(3) + ')';
           ctx.beginPath();
-          ctx.arc(px, py, p.r * m * 2.6, 0, Math.PI * 2);
+          ctx.arc(px, py, p.r * m * ESCALA_P * 2.6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -885,6 +986,11 @@
   })();
 
   window.wSetDiseno = function (d) { document.documentElement.dataset.diseno = d || 'clasico'; };
+  /* Recogido / desplegado. Solo lo mira el diseño "orbe": en los demás la
+     maqueta es la misma en ambos casos. Lo manda Python, que es quien conoce
+     el tamaño real de la ventana; deducirlo aquí daría un parpadeo entre que
+     cambia la clase y llega el resize. */
+  window.wSetAbierto = function (on) { document.body.classList.toggle('abierto', !!on); };
 
   window.addEventListener('pywebviewready', () => {
     const api = _api();
