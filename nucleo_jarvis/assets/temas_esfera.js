@@ -136,11 +136,13 @@
   var TEMAS = {};
   Object.keys(DEF).forEach(function (k) { TEMAS[k] = _construir(DEF[k]); });
 
-  var DEFECTO = 'grafito';
+  var DEFECTO = 'cyan';
 
   function tema(clave) {
-    // Forzado a gris/blanco (grafito): la esfera ignora el color guardado.
-    return TEMAS[DEFECTO];
+    // Devuelve el tema pedido. Si la clave no existe (config vieja, valor
+    // corrupto o llamada sin argumento) se cae al de por defecto en vez de
+    // romper: quien llama siempre recibe un tema completo.
+    return TEMAS[clave] || TEMAS[DEFECTO];
   }
 
   function rgb(arr) {

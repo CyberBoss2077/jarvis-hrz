@@ -185,6 +185,7 @@ _DEF_TEMAS = {
     "hielo":     (200, 45, 86),
     "acero":     (214, 18, 58),
     "arena":     (34, 30, 70),
+    "grafito":   (220, 6, 80),
 }
 _TEMA_DEFECTO = "cyan"
 

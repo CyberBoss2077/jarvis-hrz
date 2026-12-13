@@ -1301,6 +1301,7 @@ class _Api:
         "cyan", "azul", "indigo", "violeta", "magenta",
         "rosa", "rojo", "naranja", "oro", "lima",
         "verde", "esmeralda", "hielo", "acero", "arena",
+        "grafito",
     )
     _TEMA_ESFERA_DEFECTO = "cyan"
 
