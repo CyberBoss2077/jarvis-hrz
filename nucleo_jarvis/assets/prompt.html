@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>JARVIS pregunta</title>
+<style>
+  /* Mismo lenguaje visual que el widget flotante: fondo azul profundo, rejilla
+     técnica tenue y acento cian. Va a sangre porque WebView2 pinta un fondo
+     opaco que ignora la transparencia. */
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  :root { --jc: 102, 112, 133; }
+
+  #app {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    background:
+      radial-gradient(120% 140% at 8% 0%, rgba(var(--jc), 0.13) 0%, transparent 60%),
+      linear-gradient(160deg, #061a2c 0%, #04121f 48%, #010a12 100%);
+    box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.4);
+  }
+  #app::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(var(--jc), 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--jc), 0.05) 1px, transparent 1px);
+    background-size: 15px 15px;
+    mask-image: linear-gradient(20deg, #000 0%, transparent 70%);
+    -webkit-mask-image: linear-gradient(20deg, #000 0%, transparent 70%);
+  }
+
+  /* ---- Barra de título: es la zona de arrastre (la ventana no tiene marco) ---- */
+  .barra {
+    position: relative;
+    display: flex; align-items: center; gap: 9px;
+    padding: 11px 13px 9px;
+    cursor: move;
+  }
+  .punto {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgb(var(--jc));
+    box-shadow: 0 0 8px rgba(var(--jc), 0.9);
+    animation: latir 1.8s ease-in-out infinite;
+    flex: none;
+  }
+  @keyframes latir {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%     { opacity: .4; transform: scale(.65); }
+  }
+  .marca {
+    font-size: 9px; font-weight: 700; letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: rgba(var(--jc), 0.85);
+    white-space: nowrap;
+  }
+  .cerrar {
+    margin-left: auto;
+    width: 22px; height: 22px; flex: none;
+    display: grid; place-items: center;
+    border: 0; border-radius: 6px;
+    background: transparent;
+    color: rgba(203, 225, 240, 0.55);
+    font-size: 15px; line-height: 1; cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .cerrar:hover { background: rgba(255, 70, 70, 0.16); color: #ff6b6b; }
+
+  /* ---- Cuerpo ---- */
+  .cuerpo { position: relative; padding: 2px 15px 15px; }
+  .pregunta {
+    font-size: 13.5px; line-height: 1.45;
+    color: #e8f4fb; font-weight: 600;
+    margin: 0 0 3px;
+  }
+  .ayuda {
+    font-size: 11px; line-height: 1.4;
+    color: rgba(168, 197, 216, 0.75);
+    margin: 0 0 11px;
+  }
+
+  .campo {
+    width: 100%;
+    background: rgba(3, 16, 27, 0.85);
+    border: 1px solid rgba(var(--jc), 0.28);
+    border-radius: 8px;
+    color: #eaf6fc;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 10px 11px;
+    resize: none;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+    -webkit-user-select: text; user-select: text;
+  }
+  .campo::placeholder { color: rgba(146, 178, 199, 0.5); }
+  .campo:focus {
+    border-color: rgba(var(--jc), 0.75);
+    box-shadow: 0 0 0 3px rgba(var(--jc), 0.11);
+  }
+  .campo.error {
+    border-color: rgba(255, 90, 90, 0.8);
+    box-shadow: 0 0 0 3px rgba(255, 70, 70, 0.12);
+  }
+
+  /* ---- Pie: atajos + botones ---- */
+  .pie {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 11px;
+  }
+  .atajos {
+    font-size: 10px; color: rgba(146, 178, 199, 0.6);
+    margin-right: auto; white-space: nowrap;
+  }
+  kbd {
+    font-family: inherit; font-size: 9.5px;
+    background: rgba(var(--jc), 0.11);
+    border: 1px solid rgba(var(--jc), 0.24);
+    border-radius: 4px;
+    padding: 1px 4px; color: rgba(var(--jc), 0.85);
+  }
+  .btn {
+    border: 1px solid rgba(var(--jc), 0.3);
+    background: rgba(var(--jc), 0.08);
+    color: #d5eef8;
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    padding: 7px 15px; border-radius: 7px; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .08s;
+  }
+  .btn:hover { background: rgba(var(--jc), 0.16); border-color: rgba(var(--jc), 0.5); }
+  .btn:active { transform: translateY(1px); }
+  .btn.sec {
+    border-color: rgba(148, 163, 184, 0.28);
+    background: transparent;
+    color: rgba(190, 210, 224, 0.8);
+  }
+  .btn.sec:hover { background: rgba(148, 163, 184, 0.12); }
+  .btn.pri {
+    background: linear-gradient(140deg, rgba(var(--jc), 0.9), rgba(var(--jc), 0.6));
+    border-color: transparent;
+    color: #02121c;
+  }
+  .btn.pri:hover { filter: brightness(1.12); }
+</style>
+</head>
+<body>
+  <div id="app">
+    <div class="barra" id="barra">
+      <span class="punto"></span>
+      <span class="marca">JARVIS necesita un dato</span>
+      <button class="cerrar" id="btnX" title="Cancelar (Esc)">&#10005;</button>
+    </div>
+    <div class="cuerpo">
+      <p class="pregunta" id="pregunta">¿Qué querés que use?</p>
+      <p class="ayuda" id="ayuda"></p>
+      <textarea class="campo" id="campo" rows="3" autofocus spellcheck="false"></textarea>
+      <div class="pie">
+        <span class="atajos"><kbd>Enter</kbd> enviar · <kbd>Esc</kbd> cancelar</span>
+        <button class="btn sec" id="btnCancelar">Cancelar</button>
+        <button class="btn pri" id="btnEnviar">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const _el = (id) => document.getElementById(id);
+  const _api = () => (window.pywebview && window.pywebview.api) || null;
+  let _enviado = false;
+
+  /* ---- Arrastre manual: la ventana no tiene marco, así que la barra hace de
+     título. Se replica el mismo enfoque del widget (no easy_drag, que impide
+     tener botones clicables dentro). ---- */
+  (function () {
+    const barra = _el('barra');
+    let arrastrando = false, ox = 0, oy = 0;
+
+    barra.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button')) return;
+      arrastrando = true;
+      ox = e.screenX; oy = e.screenY;
+      const api = _api();
+      if (api && api.drag_start) api.drag_start();
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!arrastrando) return;
+      const api = _api();
+      if (api && api.drag_move) api.drag_move(e.screenX - ox, e.screenY - oy);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!arrastrando) return;
+      arrastrando = false;
+      const api = _api();
+      if (api && api.drag_end) api.drag_end();
+    });
+  })();
+
+  /* ---- API que llama Python para configurar la pregunta ---- */
+  window.pSetPregunta = function (texto, ayuda, placeholder, multilinea) {
+    _el('pregunta').textContent = texto || '¿Qué necesitás?';
+    const a = _el('ayuda');
+    a.textContent = ayuda || '';
+    a.style.display = ayuda ? 'block' : 'none';
+    const c = _el('campo');
+    c.placeholder = placeholder || '';
+    c.rows = multilinea ? 5 : 2;
+    c.value = '';
+    setTimeout(() => c.focus(), 40);
+  };
+
+  function enviar() {
+    const c = _el('campo');
+    const valor = c.value.trim();
+    if (!valor) {
+      // Sin texto no se envía: el modelo se quedaría esperando un dato vacío.
+      c.classList.add('error');
+      c.focus();
+      setTimeout(() => c.classList.remove('error'), 900);
+      return;
+    }
+    if (_enviado) return;      // evita el doble envío con Enter + clic
+    _enviado = true;
+    const api = _api();
+    if (api && api.responder) api.responder(valor);
+  }
+
+  function cancelar() {
+    if (_enviado) return;
+    _enviado = true;
+    const api = _api();
+    if (api && api.cancelar) api.cancelar();
+  }
+
+  _el('btnEnviar').addEventListener('click', enviar);
+  _el('btnCancelar').addEventListener('click', cancelar);
+  _el('btnX').addEventListener('click', cancelar);
+
+  _el('campo').addEventListener('keydown', (e) => {
+    // Enter envía; Shift+Enter hace salto de línea, como en cualquier chat.
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      enviar();
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); cancelar(); }
+  });
+
+  window.addEventListener('pywebviewready', () => {
+    const api = _api();
+    if (api && api.listo) api.listo();
+    _el('campo').focus();
+  });
+  _el('campo').focus();
+</script>
+</body>
+</html>

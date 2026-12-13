@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#03080d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JARVIS" />
+  <meta name="referrer" content="no-referrer" />
+  <title>JARVIS-HRZ</title>
+  <link rel="manifest" id="manifiesto" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icono-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icono-192.png" />
+  <link rel="preload" href="/orbitron.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body data-modo="voz">
+  <!-- Sin emparejar -->
+  <section id="vEmparejar" class="vista centro" hidden>
+    <span class="logo grande"><img src="/logo-IA-original.jpg" alt="" /></span>
+    <h1 class="marca">JARVIS-HRZ</h1>
+    <p id="empTexto">Este teléfono aún no está conectado.<br />En el PC abra JARVIS, pulse el botón <b>Teléfono</b> del panel lateral y escanee el código QR con el botón de abajo.</p>
+    <div class="emp-acc">
+      <button type="button" class="boton primario" id="btnEscanear">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="13" width="4" height="4" rx=".5"/><path d="M13 7h4v2M7 15v2h2"/></svg>
+        Escanear código QR
+      </button>
+      <button type="button" class="boton" id="btnManual">Pegar el enlace o el código</button>
+    </div>
+    <form class="emp-manual" id="empManual" hidden autocomplete="off">
+      <input type="text" id="empCodigo" placeholder="https://…/#p=…  o el código" aria-label="Enlace o código del QR" autocapitalize="off" spellcheck="false" />
+      <button type="submit" class="boton primario">Conectar</button>
+    </form>
+    <p class="error" id="empError" role="alert"></p>
+  </section>
+
+  <!-- App -->
+  <section id="vApp" class="vista" hidden>
+    <header class="cab">
+      <div class="cab-marca">
+        <span class="logo"><img src="/logo-IA-original.jpg" alt="" /></span>
+        <div>
+          <h1 class="marca">JARVIS-HRZ</h1>
+          <span class="estado" id="estado"><b></b><span id="estadoTxt">Conectando…</span></span>
+        </div>
+      </div>
+      <div class="cab-acc">
+        <button type="button" class="ico" id="btnVerPC" aria-label="Ver la pantalla del PC" title="Ver mi PC">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </button>
+        <button type="button" class="ico" id="btnAjustes" aria-label="Ajustes" title="Ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================ MODO VOZ -->
+    <main class="panel voz" id="pVoz" aria-label="Modo voz">
+      <div class="voz-top">
+        <div class="reloj" aria-hidden="true">
+          <div class="reloj-hora"><span id="relojH">--</span><i class="sep">:</i><span id="relojM">--</span></div>
+          <div class="reloj-pie"><span id="relojDia"></span><b></b><span id="relojFecha"></span></div>
+        </div>
+        <div class="sesion" id="sesion" hidden>
+          <i class="sesion-punto"></i><span id="sesionTxt">En conversación</span><b id="sesionTiempo">00:00</b>
+        </div>
+      </div>
+
+      <div class="escena">
+        <canvas id="ondas" aria-hidden="true"></canvas>
+        <button type="button" class="orbe" id="orbe" aria-label="Hablar con JARVIS">
+          <img src="/logo-IA-original.jpg" alt="" draggable="false" />
+        </button>
+      </div>
+
+      <p class="voz-estado" id="vozEstado" role="status" aria-live="polite">Toque el núcleo para hablar con JARVIS</p>
+      <div class="trabajo" id="trabajo" hidden aria-live="polite"><i></i><span id="trabajoTxt"></span></div>
+
+      <!-- Transcripción: lo que usted dice y lo que responde JARVIS -->
+      <div class="transcripcion" id="transcripcion" aria-live="polite">
+        <div class="tr-linea usuario" id="trUsuario" hidden><span class="tr-quien">Usted</span><p id="subUsuario"></p></div>
+        <div class="tr-linea jarvis" id="trJarvis" hidden><span class="tr-quien">JARVIS</span><p id="subJarvis"></p></div>
+      </div>
+
+      <!-- Última tarjeta (clima, noticias, pantalla…) -->
+      <div class="escenario" id="escenario" hidden></div>
+
+      <!-- Controles de la conversación -->
+      <div class="dock" id="dock" role="toolbar" aria-label="Controles de voz">
+        <button type="button" class="dock-btn" id="dkIzq">
+          <span class="dock-ico" id="dkIzqIco"></span><span class="dock-txt" id="dkIzqTxt"></span>
+        </button>
+        <button type="button" class="dock-btn medio" id="dkMedio">
+          <span class="dock-ico" id="dkMedioIco"></span><span class="dock-txt" id="dkMedioTxt"></span>
+        </button>
+        <button type="button" class="dock-btn" id="dkDer">
+          <span class="dock-ico" id="dkDerIco"></span><span class="dock-txt" id="dkDerTxt"></span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ============================================================ MODO CHAT -->
+    <main class="panel chat" id="pChat" aria-label="Modo chat" hidden>
+      <div class="conv" id="conv" aria-live="polite">
+        <div class="bienvenida" id="bienvenida">
+          <span class="logo grande"><img src="/logo-IA-original.jpg" alt="" /></span>
+          <p><b>¿En qué puedo ayudarle?</b><br />Escríbame lo que necesite: puedo hacer en su PC lo mismo que si estuviera frente a él.</p>
+        </div>
+      </div>
+      <div class="atajos" id="atajosChat" role="list" aria-label="Atajos"></div>
+      <footer class="redactar">
+        <div class="caja-texto">
+          <textarea id="texto" rows="1" placeholder="Escriba o pregúnteme lo que sea…" aria-label="Mensaje para JARVIS" maxlength="4000"></textarea>
+          <button type="button" class="enviar" id="btnEnviar" aria-label="Enviar" disabled>
+            <svg id="icoEnviar" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            <svg id="icoParar" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ============================================================ PANEL (PC y atajos) -->
+    <main class="panel tablero" id="pPanel" aria-label="Panel" hidden>
+      <section class="bloque">
+        <div class="bloque-cab">
+          <h2>Pantalla del PC</h2>
+          <span class="chip" id="pcInfo">—</span>
+        </div>
+        <div class="pc-visor" id="pcVisor">
+          <img id="pcImg" alt="Pantalla del PC" hidden />
+          <div class="pc-vacio" id="pcVacio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span>Toque «Ver ahora» para ver lo que hay en su PC</span>
+          </div>
+          <span class="pc-vivo" id="pcVivoMarca" hidden><i></i>EN VIVO</span>
+        </div>
+        <p class="pc-titulo" id="pcTitulo"></p>
+        <div class="pc-acc">
+          <button type="button" class="boton" id="pcAhora">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Ver ahora
+          </button>
+          <button type="button" class="boton" id="pcVivo" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>En vivo
+          </button>
+          <button type="button" class="boton" id="pcGrande" aria-label="Pantalla completa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>Ampliar
+          </button>
+        </div>
+        <div class="segm pc-monitores" id="pcMonitores" role="radiogroup" aria-label="Pantalla" hidden></div>
+      </section>
+
+      <section class="bloque">
+        <div class="bloque-cab"><h2>Acciones rápidas</h2></div>
+        <div class="rejilla" id="rejilla" role="list"></div>
+      </section>
+
+      <section class="bloque" id="bloqueRecientes" hidden>
+        <div class="bloque-cab"><h2>Recientes</h2></div>
+        <div class="recientes" id="recientes"></div>
+      </section>
+    </main>
+
+    <!-- Navegación -->
+    <nav class="nav" aria-label="Modo">
+      <button type="button" class="nav-btn" id="tabVoz" data-modo="voz" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>
+        <span>Voz</span>
+      </button>
+      <button type="button" class="nav-btn" id="tabChat" data-modo="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Chat</span>
+      </button>
+      <button type="button" class="nav-btn" id="tabPanel" data-modo="panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Panel</span>
+      </button>
+    </nav>
+
+    <!-- Visor de tarjetas: ventana emergente encima de todo, o a pantalla completa (clima, periódico, perfil, pantalla del PC) -->
+    <div class="visor emergente" id="visor" hidden role="dialog" aria-modal="true" aria-labelledby="visorTit">
+      <div class="visor-caja">
+        <div class="visor-cab">
+          <h2 id="visorTit">—</h2>
+          <div class="visor-acc">
+            <button type="button" class="hoja-x" id="btnAmpliarVisor" aria-label="Ver a pantalla completa" title="Pantalla completa">
+              <svg id="icoAmpliar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <svg id="icoReducir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+            </button>
+            <button type="button" class="hoja-x" id="btnCerrarVisor" aria-label="Cerrar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="visor-cuerpo" id="visorCuerpo"></div>
+      </div>
+    </div>
+
+    <!-- Ajustes -->
+    <div class="hoja" id="hoja" hidden role="dialog" aria-modal="true" aria-labelledby="hojaTit">
+      <div class="hoja-caja">
+        <div class="hoja-cab">
+          <h2 id="hojaTit">Ajustes</h2>
+          <button type="button" class="hoja-x" id="btnCerrarHoja" aria-label="Cerrar ajustes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="hoja-cuerpo">
+          <h3>Sonido</h3>
+          <div class="grupo">
+            <label class="fila"><span><b>Voz de JARVIS en el teléfono</b><small id="ayudaVoz">Si lo apaga, JARVIS responde por los parlantes del PC</small></span><input type="checkbox" class="sw" id="optVoz" /></label>
+            <label class="fila"><span><b>Silenciar el PC</b><small>Mientras usa el teléfono, el PC no habla</small></span><input type="checkbox" class="sw" id="optPC" /></label>
+            <div class="fila col">
+              <span><b>Volumen de la voz</b><small id="volTxt">100 %</small></span>
+              <input type="range" id="optVol" min="0" max="150" step="5" aria-label="Volumen de la voz de JARVIS" />
+            </div>
+            <label class="fila"><span><b>Siempre por el altavoz</b><small>La voz de JARVIS sale por el altavoz con la misma calidad que en el PC, no por el auricular de llamadas</small></span><input type="checkbox" class="sw" id="optAltavoz" /></label>
+            <label class="fila"><span><b>Sonidos del micrófono</b><small>Un tono suave al abrir y cerrar el micrófono</small></span><input type="checkbox" class="sw" id="optTonos" /></label>
+          </div>
+
+          <h3>Conversación</h3>
+          <div class="grupo">
+            <div class="fila col">
+              <span><b>Forma de hablar</b><small id="ayudaForma"></small></span>
+              <div class="segm" role="radiogroup" aria-label="Forma de hablar" data-opt="forma">
+                <button type="button" role="radio" data-v="continua">Continua</button>
+                <button type="button" role="radio" data-v="tocar">Tocar y enviar</button>
+              </div>
+            </div>
+            <label class="fila" id="filaAuto"><span><b>Enviar al quedarme callado</b><small>No hace falta tocar otra vez para enviar</small></span><input type="checkbox" class="sw" id="optAuto" /></label>
+            <label class="fila"><span><b>Interrumpir hablando</b><small>Si habla encima de JARVIS, él se calla y le escucha</small></span><input type="checkbox" class="sw" id="optInterrumpir" /></label>
+            <label class="fila"><span><b>Vibración</b><small>Al abrir y cerrar el micrófono y al llegar una tarjeta</small></span><input type="checkbox" class="sw" id="optVibrar" /></label>
+          </div>
+
+          <h3>Tarjetas visuales</h3>
+          <div class="grupo">
+            <label class="fila"><span><b>Mostrar tarjetas</b><small>Clima, noticias, personas y la pantalla del PC mientras JARVIS responde</small></span><input type="checkbox" class="sw" id="optTarjetas" /></label>
+            <label class="fila"><span><b>Abrirlas a pantalla completa</b><small>Si no, aparecen como ventana emergente encima de todo (se amplían con ⤢)</small></span><input type="checkbox" class="sw" id="optTarjetasGrande" /></label>
+          </div>
+
+          <h3>Pantalla del PC</h3>
+          <div class="grupo">
+            <div class="fila col">
+              <span><b>Calidad de la imagen</b><small>«Alta» se ve más nítida y gasta más datos</small></span>
+              <div class="segm" role="radiogroup" aria-label="Calidad de la imagen" data-opt="pcCalidad">
+                <button type="button" role="radio" data-v="normal">Normal</button>
+                <button type="button" role="radio" data-v="alta">Alta</button>
+              </div>
+            </div>
+            <div class="fila col">
+              <span><b>En vivo: una imagen cada</b></span>
+              <div class="segm" role="radiogroup" aria-label="Frecuencia en vivo" data-opt="pcCada">
+                <button type="button" role="radio" data-v="1">1 s</button>
+                <button type="button" role="radio" data-v="2">2 s</button>
+                <button type="button" role="radio" data-v="4">4 s</button>
+              </div>
+            </div>
+          </div>
+
+          <h3>Pantalla</h3>
+          <div class="grupo">
+            <div class="fila col">
+              <span><b>Abrir en</b></span>
+              <div class="segm" role="radiogroup" aria-label="Abrir en" data-opt="inicio">
+                <button type="button" role="radio" data-v="voz">Voz</button>
+                <button type="button" role="radio" data-v="chat">Chat</button>
+                <button type="button" role="radio" data-v="panel">Panel</button>
+                <button type="button" role="radio" data-v="ultimo">El último</button>
+              </div>
+            </div>
+            <label class="fila"><span><b>Pantalla siempre encendida</b><small>Mientras está en el modo voz</small></span><input type="checkbox" class="sw" id="optPantalla" /></label>
+            <label class="fila"><span><b>Transcripción en el modo voz</b><small>Lo que usted dice y lo que responde JARVIS</small></span><input type="checkbox" class="sw" id="optSubs" /></label>
+            <label class="fila"><span><b>Respuestas en el chat</b><small>Escribir en pantalla lo que dice JARVIS</small></span><input type="checkbox" class="sw" id="optTexto" /></label>
+            <div class="fila col">
+              <span><b>Tamaño del texto</b></span>
+              <div class="segm" role="radiogroup" aria-label="Tamaño del texto" data-opt="letra">
+                <button type="button" role="radio" data-v="normal">Normal</button>
+                <button type="button" role="radio" data-v="grande">Grande</button>
+              </div>
+            </div>
+          </div>
+
+          <h3>Conexión</h3>
+          <div class="grupo">
+            <div class="fila info"><span><b id="conTipo">—</b><small id="conDir">—</small></span><span class="chip" id="conEstado">—</span></div>
+            <div class="fila info" id="filaInstalar"><span><b>App instalada</b><small id="instTxt">—</small></span><button type="button" class="mini" id="btnInstalar2" hidden>Instalar</button></div>
+          </div>
+
+          <h3>Dispositivo</h3>
+          <div class="grupo">
+            <div class="fila info"><span><b>Este teléfono</b><small id="infoDisp">—</small></span></div>
+            <button type="button" class="fila" id="btnBorrarChat">Borrar la conversación de este teléfono</button>
+            <button type="button" class="fila peligro" id="btnOlvidar">Desconectar este teléfono</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <audio id="salida" autoplay playsinline hidden></audio>
+  </section>
+
+  <!-- Instalar la app: aviso fijo abajo (Android instala con un toque; iPhone muestra los dos pasos) -->
+  <div class="instalar" id="instalar" hidden role="region" aria-label="Instalar la app">
+    <img src="/icono-192.png" alt="" />
+    <div class="instalar-txt"><b>Instale JARVIS</b><span id="instalarTxt">Ábralo como una app, a pantalla completa.</span></div>
+    <button type="button" class="instalar-si" id="btnInstalar">Instalar</button>
+    <button type="button" class="instalar-no" id="btnNoInstalar" aria-label="Ahora no">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Escáner del QR de emparejamiento (dentro de la app: así la app instalada queda conectada, no el navegador) -->
+  <div class="escaner" id="escaner" hidden role="dialog" aria-modal="true" aria-labelledby="escTxt">
+    <video id="escVideo" playsinline muted autoplay></video>
+    <div class="esc-marco" aria-hidden="true"></div>
+    <div class="esc-pie">
+      <p class="esc-txt" id="escTxt">Abriendo la cámara…</p>
+      <button type="button" class="boton" id="btnCerrarEsc">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- iPhone / iPad: Safari no deja instalar con un botón; se guía en dos pasos -->
+  <div class="guia" id="guiaIOS" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
+    <div class="guia-caja">
+      <img src="/icono-192.png" alt="" class="guia-logo" />
+      <h2 id="guiaTit">Instalar JARVIS en el iPhone</h2>
+      <ol class="guia-pasos">
+        <li><span class="guia-n">1</span><span>Toque <b>Compartir</b>
+          <svg class="guia-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="icono Compartir"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+          en la barra de Safari.</span></li>
+        <li><span class="guia-n">2</span><span>Elija <b>«Añadir a pantalla de inicio»</b>
+          <svg class="guia-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+          y luego <b>Añadir</b>.</span></li>
+        <li><span class="guia-n">3</span><span>Abra JARVIS desde el icono: <b>ya queda conectado</b>, no hace falta escanear otra vez.</span></li>
+      </ol>
+      <p class="guia-nota" id="guiaNota">Hágalo en los próximos 30 minutos.</p>
+      <button type="button" class="boton primario" id="btnGuiaOk">Entendido</button>
+      <div class="guia-flecha" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="aviso-flot" id="avisoFlot" role="status" aria-live="polite" hidden></div>
+
+  <script src="/tarjetas.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

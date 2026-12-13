@@ -1,0 +1,505 @@
+/* ============================================================================
+   PERIÓDICO DE JARVIS — plantilla única «The Chronicle»
+   Página de tamaño fijo (820×1180) escalada para caber en pantalla: misma
+   maquetación siempre — cabecera con recuadros, titular a todo el ancho,
+   subtítulo, tres columnas (texto · foto · ficha y secciones) y pie con tres
+   notas con miniatura y número de página.
+   ============================================================================ */
+.pd-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.8));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.pd-fondo.midiendo { visibility: hidden; transition: none; }
+.pd-fondo.visible { opacity: 1; }
+.pd-fondo.saliendo { opacity: 0; pointer-events: none; }
+
+.pd-marco {
+  position: relative;
+  transform: translateY(26px) scale(0.97);
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+}
+.pd-fondo.visible .pd-marco { transform: none; opacity: 1; }
+.pd-fondo.saliendo .pd-marco { transform: translateY(18px) scale(0.98); opacity: 0; }
+
+.pd-cerrar {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+  z-index: 3;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.pd-cerrar svg { width: 15px; height: 15px; }
+.pd-cerrar:hover { background: #b91c1c; transform: scale(1.06); }
+.pd-cerrar:focus-visible { outline: 2px solid #fde68a; outline-offset: 3px; }
+
+/* ---- La hoja ---- */
+.pd-hoja {
+  --tinta: #1b1813;
+  --suave: #4b4439;
+  --regla: #2b261f;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 820px;
+  height: 1180px;
+  transform-origin: 0 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 30px 16px;
+  overflow: hidden;
+  color: var(--tinta);
+  background-color: #eee6d5;
+  background-image:
+    radial-gradient(ellipse at 20% 15%, rgba(255, 255, 255, 0.35), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(120, 95, 60, 0.12), transparent 60%),
+    radial-gradient(rgba(110, 90, 60, 0.07) 1px, transparent 1px),
+    radial-gradient(rgba(110, 90, 60, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 3px 3px, 7px 7px;
+  background-position: 0 0, 0 0, 0 0, 2px 3px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 0 60px rgba(120, 95, 60, 0.18);
+  font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+}
+
+/* ---- Cabecera ---- */
+.pd-cab {
+  display: grid;
+  grid-template-columns: 116px 1fr 116px;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--regla);
+}
+.pd-caja {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 88px;
+  padding: 6px 4px;
+  border: 1px solid var(--regla);
+  outline: 1px solid var(--regla);
+  outline-offset: 2px;
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.3px;
+  color: var(--tinta);
+}
+.pd-caja b { font-size: 10px; margin-bottom: 4px; }
+.pd-nombre { text-align: center; }
+.pd-chronicle {
+  margin: 0;
+  font-family: 'UnifrakturMaguntia', 'Old English Text MT', 'Engravers Old English', 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: 84px;
+  line-height: 0.95;
+  color: #12100c;
+  white-space: nowrap;
+}
+.pd-lema {
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.pd-linea {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 3px double var(--regla);
+  font-size: 11px;
+  font-weight: 700;
+}
+.pd-linea-c { font-weight: 400; }
+.pd-linea-d { text-align: right; }
+
+/* ---- Titular y subtítulo ---- */
+.pd-titular {
+  margin: 12px 0 2px;
+  font-family: 'Oswald', 'Arial Narrow', 'Impact', sans-serif;
+  font-weight: 700;
+  font-size: 86px;
+  line-height: 1.02;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  text-align: center;
+  color: #15120e;
+  overflow-wrap: anywhere;
+}
+.pd-subtitulo {
+  margin: 0 0 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--regla);
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Cuerpo a tres columnas ---- */
+.pd-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 196px 1fr 222px;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--regla);
+}
+.pd-col { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+.pd-entradilla {
+  margin: 0 0 10px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.32;
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pd-texto { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.pd-texto p, .pd-seccion p, .pd-pie-txt p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  text-align: justify;
+  hyphens: auto;
+}
+.pd-texto p + p { text-indent: 14px; }
+.pd-data { font-weight: 700; }
+.pd-par-tit { font-weight: 700; }
+.pd-par-medio { color: var(--suave); }
+
+.pd-foto { margin: 0; min-height: 0; display: flex; flex-direction: column; }
+.pd-foto-marco {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #d8cfbc;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+}
+.pd-foto-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  /* Papel impreso: un poco apagada y cálida, como en la página de referencia. */
+  filter: grayscale(0.25) sepia(0.15) contrast(1.05);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.pd-foto.retrato .pd-foto-img { object-position: 50% 18%; filter: grayscale(1) contrast(1.12) sepia(0.08); }
+.pd-foto-img.cargada { opacity: 1; }
+.pd-foto.sin-foto .pd-foto-marco {
+  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.05) 0 6px, transparent 6px 12px), #dfd6c4;
+}
+.pd-foto-pie {
+  margin-top: 5px;
+  font-size: 10px;
+  font-style: italic;
+  text-align: center;
+  color: var(--suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pd-ficha { border: 1px solid var(--regla); margin-bottom: 10px; flex-shrink: 0; }
+.pd-ficha-cab {
+  background: #2a2620;
+  color: #f4efe3;
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  padding: 4px 9px;
+}
+.pd-ficha-filas { padding: 7px 9px; display: flex; flex-direction: column; gap: 3px; }
+.pd-ficha-fila { font-size: 10.5px; line-height: 1.32; }
+.pd-secciones { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.pd-seccion h3 {
+  margin: 0 0 4px;
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.pd-seccion + .pd-seccion { margin-top: 6px; }
+
+/* ---- Pie: tres notas con miniatura ---- */
+.pd-pie {
+  flex: 0 0 158px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--regla);
+}
+.pd-pie-nota {
+  display: grid;
+  grid-template-columns: 1fr 92px;
+  gap: 10px;
+  padding: 0 12px;
+  min-width: 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.4);
+}
+.pd-pie-nota:first-child { padding-left: 0; border-left: none; }
+.pd-pie-nota:last-child { padding-right: 0; }
+.pd-pie-txt { min-width: 0; height: 136px; overflow: hidden; display: flex; flex-direction: column; }
+.pd-pie-txt h4 {
+  margin: 0 0 4px;
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.18;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.pd-pie-txt p { font-size: 11px; line-height: 1.35; text-align: left; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.pd-pagina { font-size: 10px; letter-spacing: 0.8px; flex-shrink: 0; }
+.pd-mini {
+  height: 92px;
+  overflow: hidden;
+  background: #d8cfbc;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  align-self: center;
+}
+.pd-mini-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.5s ease;
+  filter: grayscale(0.2) sepia(0.15); }
+.pd-mini-img.cargada { opacity: 1; }
+.pd-mini.sin-foto { background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.05) 0 5px, transparent 5px 10px), #dfd6c4; }
+
+.pd-fin {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+  font-size: 9.5px;
+  font-variant: small-caps;
+  color: var(--suave);
+}
+
+/* Enlaces: discretos, como en papel (subrayado al pasar). */
+.pd-enlace { cursor: pointer; }
+.pd-enlace:hover h3, .pd-enlace:hover h4, h2.pd-enlace:hover, .pd-enlace:hover .pd-par-tit { text-decoration: underline; }
+.pd-enlace:focus-visible { outline: 2px solid #92400e; outline-offset: 2px; }
+
+/* ---- Recorte en el chat ---- */
+.pd-recorte {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  text-align: left;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  background: #ece4d2;
+  color: #1b1813;
+  cursor: pointer;
+  font-family: 'Libre Baskerville', Georgia, serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: pd-recorte 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pd-recorte:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); }
+.pd-recorte:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+.pd-recorte-cab {
+  font-family: 'UnifrakturMaguntia', 'Old English Text MT', serif;
+  font-size: 18px;
+  line-height: 1;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+  padding-bottom: 4px;
+}
+.pd-recorte-tit {
+  font-family: 'Oswald', 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.pd-recorte-pie {
+  font-size: 10px;
+  font-style: italic;
+  color: #4b4439;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes pd-recorte { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-fondo, .pd-marco, .pd-foto-img, .pd-mini-img, .pd-recorte { transition: none !important; animation: none !important; }
+}
+
+/* ============================================================================
+   «EL DIARIO DE JARVIS» — diseño propio de las noticias del día
+   Diario de referencia moderno: papel claro, mancheta con secciones, portada a
+   dos columnas, tres notas con foto y «Más titulares» a dos columnas.
+   ============================================================================ */
+.pd-hoja.dj {
+  --tinta: #121212;
+  --suave: #555049;
+  --regla: #1d1d1d;
+  --acento: #b3121b;
+  background: #f7f4ee;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+  background-size: 4px 4px;
+  padding: 22px 32px 16px;
+  font-family: Georgia, 'Times New Roman', serif;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+}
+.dj-sup {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--suave);
+  padding-bottom: 6px;
+}
+.dj-sup-c { font-weight: 700; color: var(--tinta); }
+.dj-sup-d { text-align: right; }
+.dj-cab { text-align: center; border-top: 4px solid var(--regla); border-bottom: 1px solid var(--regla); padding: 10px 0 8px; }
+.dj-nombre {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 66px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  color: var(--tinta);
+}
+.dj-lema { margin-top: 6px; font-size: 12px; font-style: italic; color: var(--suave); }
+.dj-nav {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  padding: 7px 0;
+  border-bottom: 3px solid var(--regla);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+.dj-nav .activa { color: var(--acento); border-bottom: 2px solid var(--acento); padding-bottom: 1px; }
+
+.dj-portada {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 22px;
+  padding: 16px 0 14px;
+  border-bottom: 1px solid var(--regla);
+  height: 430px;
+  flex-shrink: 0;
+}
+.dj-foto { height: 100%; }
+.dj-foto .pd-foto-img { filter: saturate(0.9) contrast(1.04); }
+.dj-portada-txt { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.dj-ante {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--acento);
+  margin-bottom: 8px;
+}
+.dj-titular { margin: 0 0 12px; font-size: 46px; font-weight: 700; line-height: 1.06; letter-spacing: -0.5px; color: var(--tinta); }
+.dj-entradilla {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #262320;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dj-medio { display: block; margin-top: auto; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; color: var(--suave); }
+
+.dj-fila {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 3px double var(--regla);
+  flex: 0 0 auto;
+}
+.dj-nota { min-width: 0; display: flex; flex-direction: column; }
+.dj-nota + .dj-nota { border-left: 1px solid rgba(0, 0, 0, 0.25); padding-left: 20px; }
+.dj-mini { height: 118px; align-self: stretch; margin-bottom: 8px; }
+.dj-nota h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dj-nota p {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #2f2b27;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dj-mas { flex: 1 1 auto; min-height: 0; overflow: hidden; padding-top: 10px; }
+.dj-mas-tit {
+  margin: 0 0 8px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.dj-lista { margin: 0; padding: 0 0 0 20px; columns: 2; column-gap: 28px; column-rule: 1px solid rgba(0, 0, 0, 0.2); }
+.dj-lista li { break-inside: avoid; margin-bottom: 10px; font-size: 14.5px; line-height: 1.3; }
+.dj-lista li b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dj-lista .dj-medio { margin-top: 2px; }
+.dj-fin { border-top: 1px solid var(--regla); }
+.pd-hoja.dj .pd-enlace:hover h3, .pd-hoja.dj .pd-enlace:hover b, .pd-hoja.dj h2.pd-enlace:hover { text-decoration: underline; }
+.pd-recorte-cab.dj-recorte { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 16px; }

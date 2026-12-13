@@ -1,0 +1,9 @@
+{
+  "voz": "Charon",
+  "llaves_desde": null,
+  "tratamientos": ["señor", "jefe"],
+  "atencion": { "escucha_continua": true, "ventana_s": 10.0 },
+  "relleno": { "activo": true },
+  "procesos_fondo": { "recordatorios": true, "sismos": false },
+  "gmail": null
+}

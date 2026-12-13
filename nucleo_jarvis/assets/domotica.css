@@ -1,0 +1,77 @@
+/* ============ Domótica — enchufes CozyLife (estética HUD; variables --hud-* de modales.css) ============
+   Marcado de las tarjetas generado en domotica.js. */
+
+.panel-domotica { width: min(820px, 96vw); max-height: 92vh; display: flex; flex-direction: column; }
+.panel-domotica .panel-cuerpo { overflow-y: auto; }
+
+.dom-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Barra superior: buscar / agregar por IP / refrescar */
+.dom-barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dom-barra .hud-btn { margin-top: 0; }
+.dom-ip { display: flex; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.dom-ip input { flex: 1; min-width: 0; padding: 9px 11px; font: inherit; font-size: 12.5px; font-family: var(--hud-mono); }
+.dom-ip .hud-btn { width: auto; white-space: nowrap; }
+
+.dom-msg { min-height: 18px; margin: 10px 0 4px; font-size: 12px; color: var(--hud-sub); }
+.dom-msg.ok { color: #86efac; }
+.dom-msg.error { color: #fca5a5; }
+
+.dom-tit {
+  display: flex; align-items: center; gap: 8px; margin: 14px 0 10px;
+  font-family: var(--hud-mono); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--hud-cian);
+}
+.dom-n { color: var(--hud-sub); font-weight: 400; }
+
+.dom-lista { display: flex; flex-direction: column; gap: 9px; }
+
+/* Tarjeta de equipo */
+.dom-eq {
+  display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 14px;
+  padding: 12px 14px; border-radius: 11px; border: 1px solid var(--hud-borde); background: rgba(0, 0, 0, .32);
+  transition: border-color .15s, box-shadow .15s;
+}
+.dom-eq.on { border-color: rgba(52, 211, 153, .45); box-shadow: inset 3px 0 0 #34d399; }
+.dom-eq.fuera { opacity: .72; }
+.dom-eq-ico {
+  width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--hud-borde); background: rgba(102,112,133, .05); color: var(--hud-sub);
+}
+.dom-eq.on .dom-eq-ico { color: #34d399; border-color: rgba(52, 211, 153, .45); background: rgba(52, 211, 153, .1);
+  box-shadow: 0 0 14px rgba(52, 211, 153, .22); }
+.dom-eq-ico svg { width: 21px; height: 21px; }
+.dom-eq-info { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.dom-eq-nombre { font-size: 14px; font-weight: 600; color: var(--hud-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dom-eq-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--hud-sub); }
+.dom-eq-meta code { font-family: var(--hud-mono); font-size: 10.5px; color: #8fb3c1; }
+.dom-punto { width: 7px; height: 7px; border-radius: 50%; background: #64748b; display: inline-block; }
+.dom-punto.vivo { background: var(--hud-verde); box-shadow: 0 0 6px var(--hud-verde); }
+.dom-eq-acc { display: flex; align-items: center; gap: 7px; }
+.dom-eq-acc .hud-btn-ico.peligro:hover { color: #fca5a5; border-color: #ef4444; }
+.dom-eq-acc .hud-btn { width: auto; margin-top: 0; padding: 7px 12px; }
+
+/* Interruptor compacto (reutiliza .hud-switch-pista) */
+.dom-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 11px;
+  font-family: var(--hud-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--hud-sub); }
+.dom-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.dom-switch input:checked + .hud-switch-pista { background: rgba(52, 211, 153, .35); border-color: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, .3); }
+.dom-switch input:checked + .hud-switch-pista::after { transform: translateX(17px); background: #fff; }
+.dom-switch input:focus-visible + .hud-switch-pista { outline: 2px solid var(--hud-cian-f); outline-offset: 2px; }
+.dom-switch input:disabled + .hud-switch-pista { opacity: .45; cursor: default; }
+.dom-switch.ocupado .hud-switch-pista { animation: hud-latido 1s ease-in-out infinite; }
+
+/* Formulario en línea (editar / agregar) */
+.dom-form { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 4px; }
+.dom-form label { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: var(--hud-sub);
+  font-family: var(--hud-mono); letter-spacing: .06em; text-transform: uppercase; }
+.dom-form input, .dom-form select { padding: 8px 10px; font: inherit; font-size: 12.5px; text-transform: none; letter-spacing: 0;
+  font-family: inherit; }
+.dom-form-bot { display: flex; gap: 6px; }
+.dom-form-bot .hud-btn { width: auto; margin-top: 0; padding: 8px 12px; }
+
+@media (max-width: 640px) {
+  .dom-eq { grid-template-columns: 38px 1fr; }
+  .dom-eq-acc { grid-column: 1 / -1; justify-content: flex-end; }
+  .dom-form { grid-template-columns: 1fr; }
+}

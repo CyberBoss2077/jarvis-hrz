@@ -1,0 +1,283 @@
+/* ============ MODALES HUD — mismo lenguaje visual que Teléfono y WhatsApp ============
+   Se carga DESPUÉS de las demás hojas. Unifica todas las ventanas emergentes
+   (.overlay > .panel) con la estética cian sobre negro de telefono.css /
+   whatsapp.css. Teléfono y WhatsApp ya tienen la suya y quedan fuera.
+
+   La mayor parte del trabajo lo hacen las variables: dentro de un modal se
+   redefinen --surface, --border, --text… y todos los componentes que ya las
+   usaban (campos, tarjetas, botones) pasan a la paleta HUD sin tocarlos uno a uno. */
+
+.overlay {
+  background: radial-gradient(1200px 700px at 50% 40%, rgba(102,112,133, .05), transparent 70%), rgba(0, 4, 8, .74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.overlay > .panel {
+  --hud-borde: rgba(102,112,133, .18);
+  --hud-borde-f: rgba(102,112,133, .45);
+  --hud-cian: #667085;
+  --hud-cian-f: #667085;
+  --hud-texto: #e6f6fb;
+  --hud-sub: #7d9aa8;
+  --hud-fondo: #050d14;
+  --hud-cab: #07141f;
+  --hud-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --hud-verde: #22c55e;
+  --hud-ambar: #f59e0b;
+  --hud-rojo: #ef4444;
+
+  /* Paleta base reasignada dentro del modal */
+  --surface: rgba(0, 0, 0, .32);
+  --surface-hover: rgba(102,112,133, .07);
+  --surface-active: rgba(102,112,133, .12);
+  --border: rgba(102,112,133, .16);
+  --border-light: rgba(102,112,133, .28);
+  --border-bright: rgba(102,112,133, .45);
+  --text: #e6f6fb;
+  --text-secondary: #8fb0bd;
+  --text-muted: #5f7d8a;
+  --accent: #667085;
+  --panel: #050d14;
+}
+
+.overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro) {
+  position: relative;
+  color: var(--hud-texto);
+  background: radial-gradient(900px 500px at 75% -20%, rgba(102,112,133, .08), transparent 60%), var(--hud-fondo);
+  border: 1px solid var(--hud-borde-f);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(102,112,133, .05), 0 0 40px rgba(102,112,133, .12), inset 0 0 60px rgba(102,112,133, .03);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Esquinas tipo HUD (como WhatsApp) */
+.overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro)::before,
+.overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro)::after {
+  content: ''; position: absolute; width: 20px; height: 20px; pointer-events: none; z-index: 3;
+}
+.overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro)::before {
+  top: 6px; left: 6px; border-top: 2px solid var(--hud-cian-f); border-left: 2px solid var(--hud-cian-f); border-top-left-radius: 8px;
+}
+.overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro)::after {
+  bottom: 6px; right: 6px; border-bottom: 2px solid var(--hud-cian-f); border-right: 2px solid var(--hud-cian-f); border-bottom-right-radius: 8px;
+}
+
+/* ---- Cabecera ---- */
+.overlay > .panel .panel-cabecera {
+  gap: 12px;
+  padding: 14px 18px 14px 24px;
+  border-bottom: 1px solid var(--hud-borde-f);
+  background: linear-gradient(90deg, rgba(102,112,133, .08), transparent 60%), var(--hud-cab);
+}
+.overlay > .panel .panel-cabecera h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--hud-texto);
+  line-height: 1.25;
+}
+.overlay > .panel .panel-cabecera p,
+.overlay > .panel .cab-textos p,
+.overlay > .panel .cab-textos span.cab-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--hud-sub);
+}
+
+/* Marca: icono + título + subtítulo */
+.overlay > .panel .cab-integracion { gap: 12px; }
+.overlay > .panel .cab-icono,
+.overlay > .panel .guia-cabecera-icono {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--hud-cian-f);
+  background: rgba(102,112,133, .1);
+  border: 1px solid var(--hud-borde-f);
+  box-shadow: 0 0 14px rgba(102,112,133, .12);
+}
+.overlay > .panel .cab-icono svg { width: 19px; height: 19px; }
+.overlay > .panel .cab-icono.cfg-icon-peligro {
+  color: #f87171; background: rgba(239, 68, 68, .1); border-color: rgba(239, 68, 68, .45); box-shadow: 0 0 14px rgba(239, 68, 68, .15);
+}
+
+/* Botón cerrar (igual que .tel-cerrar) */
+.overlay > .panel .panel-cerrar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid var(--hud-borde);
+  background: rgba(0, 0, 0, .35);
+  color: var(--hud-sub);
+  font-size: 18px;
+  transition: color .15s, border-color .15s, box-shadow .15s;
+}
+.overlay > .panel .panel-cerrar svg { width: 15px; height: 15px; }
+.overlay > .panel .panel-cerrar:hover {
+  color: var(--hud-cian-f);
+  border-color: var(--hud-cian);
+  background: rgba(0, 0, 0, .35);
+  box-shadow: 0 0 10px rgba(102,112,133, .2);
+}
+
+/* ---- Cuerpo ---- */
+.overlay > .panel .panel-cuerpo { padding: 22px 26px 24px; }
+.overlay > .panel .panel-cuerpo::-webkit-scrollbar,
+.overlay > .panel .cfg-contenido::-webkit-scrollbar { width: 6px; }
+.overlay > .panel .panel-cuerpo::-webkit-scrollbar-thumb,
+.overlay > .panel .cfg-contenido::-webkit-scrollbar-thumb { background: rgba(102,112,133, .2); border-radius: 100px; }
+.overlay > .panel .panel-cuerpo::-webkit-scrollbar-thumb:hover { background: rgba(102,112,133, .38); }
+.overlay > .panel .panel-cuerpo::-webkit-scrollbar-track { background: transparent; }
+
+/* Títulos de sección: monoespaciada, cian, espaciada (como «CÓMO SE USA») */
+.overlay > .panel .seccion-titulo,
+.overlay > .panel .cfg-menu-titulo,
+.overlay > .panel .guia-indice-titulo,
+.overlay > .panel .hud-titulo {
+  font-family: var(--hud-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hud-cian);
+}
+.overlay > .panel .grupo-config > label { color: var(--hud-sub); }
+.overlay > .panel .seccion-integracion .grupo-config label { color: var(--hud-texto); }
+.overlay > .panel .nota-campo,
+.overlay > .panel .gm-texto { color: var(--hud-sub); }
+.overlay > .panel .nota-campo b,
+.overlay > .panel .gm-texto b { color: var(--hud-cian-f); font-weight: 600; }
+
+/* ---- Campos ---- */
+.overlay > .panel input[type="text"],
+.overlay > .panel input[type="email"],
+.overlay > .panel input[type="password"],
+.overlay > .panel input[type="number"],
+.overlay > .panel input[type="date"],
+.overlay > .panel input[type="time"],
+.overlay > .panel input[type="search"],
+.overlay > .panel input:not([type]),
+.overlay > .panel select,
+.overlay > .panel textarea {
+  background-color: rgba(0, 0, 0, .45);
+  border: 1px solid var(--hud-borde);
+  color: var(--hud-texto);
+  border-radius: 8px;
+}
+.overlay > .panel input::placeholder,
+.overlay > .panel textarea::placeholder { color: #4f6b78; }
+.overlay > .panel input:focus,
+.overlay > .panel select:focus,
+.overlay > .panel textarea:focus {
+  outline: none;
+  border-color: var(--hud-cian);
+  box-shadow: 0 0 0 3px rgba(102,112,133, .12);
+}
+.overlay > .panel select option { background: var(--hud-cab); color: var(--hud-texto); }
+.overlay > .panel input[type="checkbox"],
+.overlay > .panel input[type="radio"],
+.overlay > .panel input[type="range"] { accent-color: #667085; }
+.overlay > .panel button:focus-visible { outline: 2px solid var(--hud-cian-f); outline-offset: 2px; }
+
+/* ---- Botones ---- */
+/* Secundario: como .tel-btn-sec */
+.overlay > .panel .btn-cancel,
+.overlay > .panel .btn-pequeno,
+.overlay > .panel .btn-ver-guia,
+.overlay > .panel .gm-btn {
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--hud-borde);
+  color: var(--hud-texto);
+  border-radius: 8px;
+}
+.overlay > .panel .btn-cancel:hover,
+.overlay > .panel .btn-pequeno:hover,
+.overlay > .panel .btn-ver-guia:hover,
+.overlay > .panel .gm-btn:hover {
+  background: rgba(0, 0, 0, .35);
+  border-color: var(--hud-cian);
+  color: var(--hud-cian-f);
+}
+/* Primario: como .wa-btn */
+.overlay > .panel .btn-guardar-config,
+.overlay > .panel .gm-btn-azul {
+  background: linear-gradient(180deg, rgba(102,112,133, .28), rgba(102,112,133, .14));
+  color: #e6fdff;
+  border: 1px solid var(--hud-cian) !important;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  box-shadow: 0 0 14px rgba(102,112,133, .22);
+}
+.overlay > .panel .btn-guardar-config:hover,
+.overlay > .panel .gm-btn-azul:hover {
+  opacity: 1;
+  box-shadow: 0 0 22px rgba(102,112,133, .45);
+}
+.overlay > .panel .btn-guardar-config:disabled { opacity: .5; box-shadow: none; cursor: default; }
+.overlay > .panel .btn-delete {
+  background: rgba(239, 68, 68, .14);
+  border: 1px solid rgba(239, 68, 68, .6);
+  color: #fca5a5;
+  border-radius: 8px;
+}
+.overlay > .panel .btn-delete:hover { background: rgba(239, 68, 68, .24); border-color: #ef4444; color: #fff; }
+
+/* ---- Pies de modal ---- */
+.overlay > .panel .footer-integracion,
+.overlay > .panel .panel-config-footer,
+.overlay > .panel .guia-footer,
+.overlay > .panel .api-keys-pie {
+  border-top: 1px solid var(--hud-borde-f);
+  background: linear-gradient(90deg, transparent 40%, rgba(102,112,133, .05)), var(--hud-cab);
+}
+
+/* ---- Estado de integraciones (franja como .tel-conex) ---- */
+.overlay > .panel .estado-integracion {
+  border-radius: 10px;
+  border: 1px solid var(--hud-borde);
+  background: rgba(0, 0, 0, .35);
+}
+.overlay > .panel .seccion-integracion + .seccion-integracion { border-top-color: var(--hud-borde); }
+
+/* ---- Menú lateral de Configuración ---- */
+.overlay > .panel .cfg-menu { border-right-color: var(--hud-borde); background: rgba(0, 0, 0, .22); }
+.overlay > .panel .cfg-menu-item { color: var(--hud-sub); }
+.overlay > .panel .cfg-menu-item:hover { background: rgba(102,112,133, .06); color: var(--hud-texto); }
+.overlay > .panel .cfg-menu-item.activo {
+  background: rgba(102,112,133, .1);
+  color: var(--hud-cian-f);
+  box-shadow: inset 0 0 0 1px rgba(102,112,133, .25);
+}
+.overlay > .panel .cfg-menu-item.activo svg { color: var(--hud-cian-f); }
+.overlay > .panel .cfg-menu-item.activo::before { background: var(--hud-cian-f); box-shadow: 0 0 8px var(--hud-cian-f); }
+.overlay > .panel .cfg-menu-sep { background: var(--hud-borde); }
+
+/* ---- Red neuronal: conserva su lienzo, pero con la cabecera y el cierre HUD ---- */
+.overlay > .panel.panel-cerebro { border-color: var(--hud-borde-f); border-radius: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay, .overlay > .panel { animation: none; }
+}
+
+/* ============ Configuración: menú agrupado y piezas nuevas ============ */
+.overlay > .panel .cfg-menu-lista .cfg-menu-titulo { padding: 0 12px 6px; margin-top: 14px; font-size: 10px; }
+.overlay > .panel .cfg-menu-lista .cfg-menu-titulo:first-child { margin-top: 0; }
+
+/* Tarjetas: misma estética que las del teléfono */
+.overlay > .panel .cfg-card { border-color: var(--hud-borde); background: rgba(0, 0, 0, .28); border-radius: 12px; }
+.overlay > .panel .cfg-card-head { border-bottom-color: var(--hud-borde); }
+.overlay > .panel .cfg-card-icon { color: var(--hud-cian-f); background: rgba(102,112,133, .08); border-color: var(--hud-borde-f); }
+.overlay > .panel .cfg-seccion-head { border-bottom-color: var(--hud-borde); }
+.overlay > .panel .cfg-seccion-titulo { font-family: var(--hud-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--hud-cian); }
+
+/* Proveedores que llegan más adelante: una línea de chips en vez de 8 tarjetas apagadas */
+.ia-proximos { display: flex; flex-wrap: wrap; gap: 6px; }
+.ia-chip {
+  padding: 4px 10px; border-radius: 100px; border: 1px dashed var(--hud-borde); color: var(--hud-sub);
+  font-size: 11.5px; background: rgba(0, 0, 0, .25);
+}
+.overlay > .panel .cfg-seccion[data-seccion="ia"] .cfg-card + .cfg-card { margin-top: 14px; }

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>JARVIS — Setup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #111;
+      color: #eee;
+      padding: 30px;
+      height: 100vh;
+    }
+    h2 { font-size: 17px; margin-bottom: 6px; color: #0ff; }
+    p { font-size: 13px; color: #888; margin-bottom: 20px; }
+    label { display: block; font-size: 13px; color: #aaa; margin-bottom: 4px; margin-top: 14px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #eee;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus { border-color: #0ff; }
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 12px;
+      background: #0078D7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1a8fe0; }
+    .msg { margin-top: 10px; font-size: 12px; color: #f55; text-align: center; }
+  </style>
+</head>
+<body>
+  <h2>¡Bienvenido a JARVIS!</h2>
+  <p>Ingresa tus API keys para continuar. Se guardan localmente.</p>
+
+  <label>Gemini API Key</label>
+  <input type="password" id="gemini" />
+
+  <label>OpenRouter API Key</label>
+  <input type="password" id="openrouter" />
+
+  <button id="btnSave">Guardar y Continuar</button>
+  <div class="msg" id="msg"></div>
+
+  <script>
+    async function init() {
+      if (!window.pywebview) return;
+      const keys = await window.pywebview.api.get_keys();
+      if (keys) {
+        document.getElementById('gemini').value = keys.gemini || '';
+        document.getElementById('openrouter').value = keys.openrouter || '';
+      }
+    }
+
+    document.getElementById('btnSave').addEventListener('click', async function() {
+      const g = document.getElementById('gemini').value.trim();
+      const o = document.getElementById('openrouter').value.trim();
+      const msg = document.getElementById('msg');
+
+      if (!g || !o) {
+        msg.textContent = 'Ambas claves son obligatorias.';
+        return;
+      }
+
+      const result = await window.pywebview.api.save_keys(g, o);
+      if (result && result.ok) {
+        window.close();
+      } else {
+        msg.textContent = result ? result.error : 'Error desconocido';
+      }
+    });
+
+    window.addEventListener('pywebviewready', init);
+    if (window.pywebview) init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[
+    {
+        "name": "create_qr_code",
+        "description": "Crea un código QR a partir de una URL y lo guarda como archivo de imagen PNG.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "url": {
+                    "type": "STRING",
+                    "description": "La URL para generar el código QR"
+                },
+                "file_path": {
+                    "type": "STRING",
+                    "description": "Ruta donde guardar el archivo PNG (opcional, por defecto en Descargas)"
+                }
+            },
+            "required": [
+                "url",
+                "file_path"
+            ]
+        }
+    }
+]

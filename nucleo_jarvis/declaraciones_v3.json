@@ -1,0 +1,2466 @@
+{
+ "jarvis_ui_control": {
+  "name": "jarvis_ui_control",
+  "description": "Control ONLY for JARVIS's own interface window and dashboard widgets. Use ONLY when user explicitly says 'minimize JARVIS', 'hide JARVIS', or wants to control JARVIS widgets.\nDO NOT use this when user says 'minimize' or 'maximize' without mentioning JARVIS — use computer_settings or app_control instead.\nWidgets disponibles: weather (clima), spotify (música), system (sistema), notes (notas), todo (tareas), maps (mapas), image (imágenes), camera (cámara).",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "minimize (minimizar ventana de JARVIS) | restore (restaurar ventana de JARVIS) | show (mostrar widget) | hide (ocultar widget) | hide_all (ocultar todos los widgets) | toggle (alternar widget)"
+    },
+    "widget": {
+     "type": "STRING",
+     "description": "Nombre del widget (solo para show/hide/toggle): weather | spotify | system | notes | todo | maps | image | camera"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "resolver_ejercicio": {
+  "name": "resolver_ejercicio",
+  "description": "Resuelve un EJERCICIO con desarrollo paso a paso y lo ESCRIBE en el chat con las fórmulas renderizadas (fracciones, raíces, integrales, matrices), como en un libro.\nUSALA SIEMPRE, sin preguntar, cuando el usuario pida resolver, calcular, derivar, integrar, factorizar, simplificar, despejar, demostrar o verificar algo de: álgebra, cálculo, trigonometría, geometría, ecuaciones, sistemas de ecuaciones, límites, matrices, probabilidad, estadística, física o química. También cuando pregunte '¿cómo se resuelve esto?', '¿cuánto da?', 'explicame paso a paso' o adjunte una FOTO de un ejercicio (pasá la ruta de la imagen en 'imagen').\nNO uses `openrouter_agent` para esto: esta herramienta da el formato correcto.\nEl resultado completo lo escribe ella misma en el chat. Vos SOLO decís una frase corta con el resultado — NUNCA leas el desarrollo ni los comandos de LaTeX en voz alta.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "enunciado": {
+     "type": "STRING",
+     "description": "El ejercicio completo tal como lo dio el usuario, con todos los datos (ej: 'resolver x^2 + 2x - 8 = 0' o 'derivar f(x) = sen(3x)·ln(x)'). Si viene de una foto, podés dejarlo vacío."
+    },
+    "imagen": {
+     "type": "STRING",
+     "description": "Ruta del archivo de imagen con el ejercicio, si el usuario adjuntó una foto o captura."
+    },
+    "materia": {
+     "type": "STRING",
+     "description": "matemáticas | álgebra | cálculo | trigonometría | física | química | estadística"
+    },
+    "nivel": {
+     "type": "STRING",
+     "description": "primaria | secundaria | preparatoria | universidad (opcional)"
+    },
+    "indicacion": {
+     "type": "STRING",
+     "description": "Pedido extra del usuario: 'solo el resultado', 'por sustitución', 'sin calculadora', 'explicalo fácil'."
+    }
+   },
+   "required": [
+    "enunciado"
+   ]
+  }
+ },
+ "open_app": {
+  "name": "open_app",
+  "description": "Opens any application on the computer. Use this whenever the user asks to open, launch, or start any app, website, or program. Always call this tool  never just say you opened it.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "app_name": {
+     "type": "STRING",
+     "description": "Exact name of the application (e.g. 'WhatsApp', 'Chrome', 'Spotify')"
+    }
+   },
+   "required": [
+    "app_name"
+   ]
+  }
+ },
+ "app_control": {
+  "name": "app_control",
+  "description": "ÚNICA herramienta para ventanas y aplicaciones: cerrar, matar, minimizar, maximizar, restaurar, enfocar, cambiar de ventana, pantalla completa o listar apps abiertas. Llamala de verdad; nunca digas que lo hiciste sin llamarla.\napp_name es OPCIONAL: si el usuario dice 'minimizá la ventana', 'maximizá', 'restaurala' sin nombrar una app, llamá sin app_name y actúa sobre la ventana que tiene delante. No preguntes cuál es. Para restaurar, la herramienta RECUERDA cuál minimizó: nunca pidas el nombre.\n'cerrá Word' → close | app colgada → kill | 'pasame a Chrome' → focus | 'alt tab' → switch_window | 'minimizá todo'/'mostrame el escritorio' → minimize_all | fullscreen / exit_fullscreen.\nNO uses computer_settings ni computer_control para minimizar o maximizar ventanas.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "close | kill | minimize | maximize | restore | minimize_all | focus | switch_window | fullscreen | exit_fullscreen | list"
+    },
+    "app_name": {
+     "type": "STRING",
+     "description": "Nombre de la app (ej. 'Word', 'Spotify', 'Chrome'). OPCIONAL: déjalo vacío para minimize/maximize/restore y se actuará sobre la ventana actual del usuario. No hace falta para list, switch_window ni minimize_all."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "web_search": {
+  "name": "web_search",
+  "description": "Busca en la web información actual: personas, hechos, precios, versiones, definiciones, noticias, comparativas. Devuelve una respuesta YA REDACTADA y lista para decir en voz alta. Úsala una sola vez por pregunta y responde con lo que te devuelva. NO llames después a openrouter_agent ni a otra herramienta para lo mismo: el resultado de web_search ya es la respuesta final. Si devuelve que no encontró nada, dilo al usuario en una frase; no te quedes callado.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "query": {
+     "type": "STRING",
+     "description": "Search query"
+    },
+    "mode": {
+     "type": "STRING",
+     "description": "search (default) or compare"
+    },
+    "items": {
+     "type": "ARRAY",
+     "items": {
+      "type": "STRING"
+     },
+     "description": "Items to compare"
+    },
+    "aspect": {
+     "type": "STRING",
+     "description": "price | specs | reviews"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  }
+ },
+ "weather_report": {
+  "name": "weather_report",
+  "description": "Gives the weather report to user",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "city": {
+     "type": "STRING",
+     "description": "City name"
+    }
+   },
+   "required": [
+    "city"
+   ]
+  }
+ },
+ "whatsapp": {
+  "name": "whatsapp",
+  "description": "Integración completa con WhatsApp. SIEMPRE usar para CUALQUIER pedido de WhatsApp: enviar mensajes, enviar imágenes/archivos, leer conversaciones, ver mensajes sin leer, guardar/listar contactos con su número de teléfono. Para enviar, primero verificar si el contacto está guardado con su teléfono. Si no está, pedir el número al usuario o usar add_contact primero.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "send | send_image | read | unread | add_contact | list_contacts | delete_contact"
+    },
+    "receiver": {
+     "type": "STRING",
+     "description": "Nombre del contacto o número de teléfono con código de país (ej: 5491155551234)"
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Texto del mensaje a enviar"
+    },
+    "image_path": {
+     "type": "STRING",
+     "description": "Ruta de la imagen para send_image"
+    },
+    "caption": {
+     "type": "STRING",
+     "description": "Descripción de la imagen (opcional)"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Cantidad de mensajes a leer (default: 10)"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre del contacto para add_contact/delete_contact"
+    },
+    "phone": {
+     "type": "STRING",
+     "description": "Número de teléfono con código de país (ej: 5491155551234) para add_contact"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "send_message": {
+  "name": "send_message",
+  "description": "Sends a text message via Telegram (bot configurado) or Discord (webhook). For WhatsApp use the 'whatsapp' tool; for e-mail use 'gmail_control'. Signal y Messenger NO están soportados: dilo al usuario.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "receiver": {
+     "type": "STRING",
+     "description": "Telegram: id numérico del chat (o 'yo' para el dueño). Discord: URL del webhook."
+    },
+    "message_text": {
+     "type": "STRING",
+     "description": "The message to send"
+    },
+    "platform": {
+     "type": "STRING",
+     "description": "telegram | discord"
+    }
+   },
+   "required": [
+    "receiver",
+    "message_text",
+    "platform"
+   ]
+  }
+ },
+ "reminder": {
+  "name": "reminder",
+  "description": "Atajo de 'recordatorios' (action=add) con fecha y hora exactas. Prefiere 'recordatorios'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "date": {
+     "type": "STRING",
+     "description": "Date in YYYY-MM-DD format"
+    },
+    "time": {
+     "type": "STRING",
+     "description": "Time in HH:MM format (24h)"
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Reminder message text"
+    }
+   },
+   "required": [
+    "date",
+    "time",
+    "message"
+   ]
+  }
+ },
+ "youtube_video": {
+  "name": "youtube_video",
+  "description": "Controls YouTube. Use for: playing videos, summarizing a video's content, getting video info, or showing trending videos. IMPORTANT: for action='play' you MUST provide 'query' with what to play (e.g. the song/video name). NEVER call play with an empty query; if you don't know what to play, ask the user first.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "play | summarize | get_info | trending (default: play)"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "REQUIRED for play/summarize/get_info: what to search or play on YouTube, e.g. 'Back in Black AC/DC'. Extract it from the user's request."
+    },
+    "save": {
+     "type": "BOOLEAN",
+     "description": "Save summary to Notepad (summarize only)"
+    },
+    "region": {
+     "type": "STRING",
+     "description": "Country code for trending e.g. TR, US"
+    },
+    "url": {
+     "type": "STRING",
+     "description": "Video URL for summarize/get_info (optional if query is given)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "screen_process": {
+  "name": "screen_process",
+  "description": "Mira la pantalla o la cámara del usuario. [AUDITORÍA] Si la vista en vivo ya está activa, NO hace falta: ya te llegan las imágenes, responde directamente mirándolas. Al usarla se activa la vista en vivo (angle='camera' para la cámara) y recibes la imagen al instante; después RESPONDE tú mismo en voz alta lo que ves.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "angle": {
+     "type": "STRING",
+     "description": "'screen' to capture display, 'camera' for webcam. Default: 'screen'"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "The question or instruction about the captured image"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  }
+ },
+ "computer_settings": {
+  "name": "computer_settings",
+  "description": "Ajustes del sistema: volumen, brillo, modo oscuro, WiFi, reiniciar, apagar, bloquear pantalla, vaciar la papelera, limpiar temporales y espacio en disco. Úsala para ajustes del equipo, no para ventanas. Para MINIMIZAR, MAXIMIZAR o RESTAURAR ventanas usa app_control, no esta. Para escribir texto en pantalla usa computer_control (o code_agent si es código).",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "The action to perform"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Natural language description of what to do"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Optional value: volume level, text to type, etc."
+    }
+   },
+   "required": []
+  }
+ },
+ "browser_control": {
+  "name": "browser_control",
+  "description": "Controla el navegador activo del usuario (Chrome, Edge, Firefox, etc.) sin abrir uno nuevo. Usa esta herramienta cuando el usuario te pida interactuar con la web. Acciones soportadas: navegar a una URL, buscar en Google, abrir o cerrar pestañas, scrollear, y controlar reproducción de medios en el navegador (YouTube, etc.). Para play/pause/siguiente/anterior en YouTube u otro video en el navegador, usar action='media_play_pause', 'media_next', 'media_prev'. Para saber qué se está reproduciendo, usar action='media_info'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "Acciones permitidas: go_to | search | new_tab | close_tab | scroll | media_play_pause | media_next | media_prev | media_info | media_fullscreen | media_mute"
+    },
+    "amount": {
+     "type": "INTEGER",
+     "description": "Cantidad de scroll (1=poco, 5=normal, 15=mucho). Por defecto 5."
+    },
+    "url": {
+     "type": "STRING",
+     "description": "URL para las acciones go_to o new_tab"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Término de búsqueda para la acción search"
+    },
+    "direction": {
+     "type": "STRING",
+     "description": "Dirección de scroll: up | down | end (hasta el final) | home (hasta arriba)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "code_agent": {
+  "name": "code_agent",
+  "description": "AGENTE DE CÓDIGO CON VISIÓN Y ACCIÓN. Lee el ejercicio que hay en la pantalla (web tipo LeetCode/AdventJS/HackerRank o VS Code), lo resuelve y lo TECLEA en el editor con ediciones MÍNIMAS, respetando el estilo del archivo. Compila y verifica antes y después de escribir.\nDECIDÍ PRIMERO DÓNDE VA LA SOLUCIÓN, porque teclear PISA lo que el usuario tenga:\nA) EN EL EDITOR (solo si lo dijo así: 'resolvelo', 'completalo aquí', 'corregí el error del editor') → action='solve' y después action='apply'.\nB) EN UN ARCHIVO, o solo LEER/EXPLICAR → action='solve' con target='file': lee y resuelve sin teclear nada. Después creás el archivo con code_helper o file_controller. NUNCA llames a 'apply' en este caso. Son B: 'creá un archivo con la solución', 'guardala en el escritorio', y también 'mirá el ejercicio de la pantalla' sin decir dónde escribirlo (pedir que MIRES no es pedir que ESCRIBAS).\nREGLA: si nombró un archivo, una carpeta o el escritorio, el editor NO se toca. Si no queda claro, usá target='file' y preguntá una vez.\nNo uses screen_process (solo describe), ni code_helper (guarda en Descargas), ni computer_control type (no maneja la indentación) para esto.\nFLUJO del caso A: 'solve' devuelve un PLAN; contalo en 2-3 frases e INMEDIATAMENTE llamá a 'apply'. No pidas permiso ni esperes confirmación. Al contar el plan decí lo que la herramienta dice que va a hacer (si cambia unas líneas, no digas que reescribe todo).\nOtras acciones: 'read' cuenta qué hay en pantalla; 'explain' resuelve y explica sin escribir; 'fix' corrige el error visible (también en dos pasos); 'write' teclea un código que ya tenés.\nREGLAS: una llamada a la vez, esperando su resultado. Mientras escribe no uses computer_control ni visual_click. Nunca le pidas al usuario que escriba o corrija el código él mismo; si falla, contale qué pasó en una frase y ofrecé reintentar. Si el resultado empieza por [ESCRITO_OK] el trabajo YA está hecho: confirmá en una frase, no leas el código en voz alta y no vuelvas a llamar. Si empieza por [NO_HABLAR], seguí la instrucción que trae dentro.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "solve (paso 1: analiza y devuelve el plan) | apply (paso 2: teclea el plan) | read | explain | fix | write"
+    },
+    "target": {
+     "type": "STRING",
+     "description": "DÓNDE va la solución. 'editor' (por defecto) si el usuario la quiere tecleada en el editor que tiene delante. 'file' si la quiere en un archivo, o si solo pidió mirar/leer el ejercicio: con 'file' la herramienta lee y resuelve pero NO teclea nada. Ante la duda, 'file'."
+    },
+    "instruction": {
+     "type": "STRING",
+     "description": "Matiz del usuario: 'sin usar filter', 'con recursividad', 'optimízalo', 'en TypeScript'"
+    },
+    "code": {
+     "type": "STRING",
+     "description": "Solo para action='write': el código exacto a escribir en el editor"
+    },
+    "speed": {
+     "type": "STRING",
+     "description": "Ritmo del tecleado: lento | normal (default) | rapido | instantaneo. Usa 'rapido' o 'instantaneo' solo si el usuario pide prisa."
+    }
+   },
+   "required": []
+  }
+ },
+ "visual_click": {
+  "name": "visual_click",
+  "description": "Utiliza Visión Espacial para encontrar y hacer clic en un elemento de la pantalla. IMPORTANTE: La descripción debe ser lo más específica y visual posible. Incluir ubicación relativa (arriba, abajo, esquina, centro, barra lateral), color, forma, texto visible, y contexto de la app. BUENO: 'el botón azul Send en la esquina inferior derecha del chat de WhatsApp' BUENO: 'la X de cerrar en la esquina superior derecha de la ventana de Chrome' BUENO: 'el ícono de Spotify en la barra de tareas de Windows en la parte inferior' MALO: 'botón enviar' (demasiado vago) MALO: 'Inicio' (sin contexto visual)",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "element_description": {
+     "type": "STRING",
+     "description": "Descripción DETALLADA y VISUAL del elemento. Incluir: 1) Qué es (botón, ícono, link, tab, campo de texto) 2) Texto visible o etiqueta 3) Ubicación en pantalla (arriba/abajo/izquierda/derecha/centro, en qué app/ventana) 4) Color o forma si es relevante. Ejemplo: 'the close X button in the top-right corner of the Brave browser window'"
+    }
+   },
+   "required": [
+    "element_description"
+   ]
+  }
+ },
+ "sleep_mode": {
+  "name": "sleep_mode",
+  "description": "Entra en REPOSO. Usar SOLO cuando el usuario pida EXPLÍCITAMENTE reposo o dejar de escuchar ('entrá en reposo', 'modo reposo', 'duérmete', 'no me escuches', 'no me molestes por un rato'). NUNCA para 'para', 'detente', 'basta', 'silencio', 'cállate' o 'espera': eso solo significa que dejes de hablar AHORA y escuches lo siguiente; ahí no llames ninguna herramienta, calla y espera. Corta la transmisión a la nube y silencia todo lo proactivo. El micrófono SIGUE oyendo en local: con que diga 'JARVIS' volvés, sin tocar el teclado; también lo rompen sus alarmas y recordatorios. Es la ÚNICA forma correcta de 'apagarte' por voz: nunca uses comandos que desactiven el micrófono del sistema.\nENTRAR EN REPOSO ES MUDO: después de llamarla NO digas absolutamente nada, ni despedida ni confirmación, ni por voz ni por texto. Un pitido lo confirma. Callate.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {}
+  }
+ },
+ "file_controller": {
+  "name": "file_controller",
+  "description": "Archivos y carpetas del PC: find, list, create_file, create_folder, delete (papelera), move, copy, rename, read, write, edit, info, largest, disk_usage. Usala SIEMPRE para esto; NUNCA la terminal ('find', 'dir', 'ls').\naction='find' con name (y path opcional como 'desktop') busca recursivo y difuso, ignorando acentos y mayúsculas; si no hay match exacto sugiere parecidos en vez de fallar. move/copy/delete/rename/read encuentran el archivo solos si no das la ruta. Atajos de path: desktop/escritorio, downloads/descargas, documents/documentos, home, '~'. find, delete, move, copy y *_many funcionan con archivos Y carpetas.\nPara varios elementos de un tema a la vez usá move_many/copy_many/delete_many con name=tema (no hagas bucles ni uses agent_task). *_many solo toca el nivel DIRECTO de la carpeta y coincidencias claras; si hay más de 6 los lista y pide confirm=true.\nPara mover algo a una carpeta, pasá la carpeta en destination.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "find | list | create_file | create_folder | delete (papelera) | move | copy | rename | read | write | edit | largest | disk_usage | info | move_many | copy_many | delete_many"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "File/folder path or shortcut: desktop, downloads, documents, home"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Destination path for move/copy"
+    },
+    "new_name": {
+     "type": "STRING",
+     "description": "New name for rename"
+    },
+    "content": {
+     "type": "STRING",
+     "description": "Content for create_file/write"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "File name to search for"
+    },
+    "extension": {
+     "type": "STRING",
+     "description": "File extension to search (e.g. .pdf)"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Number of results for largest"
+    },
+    "old_text": {
+     "type": "STRING",
+     "description": "Texto a reemplazar (para edit)"
+    },
+    "new_text": {
+     "type": "STRING",
+     "description": "Nuevo texto o contenido (para edit)"
+    },
+    "mode": {
+     "type": "STRING",
+     "description": "replace | append | prepend | overwrite (para edit)"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true para confirmar eliminaciones"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "desktop_control": {
+  "name": "desktop_control",
+  "description": "Controls the desktop: wallpaper, organize, clean, list, stats. When the user says to use a file from a directory (e.g. 'el archivo X del escritorio'), use search_name + search_path to auto-find the file before applying the action.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "wallpaper | wallpaper_url | organize | clean | list | stats | task"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Image path for wallpaper"
+    },
+    "url": {
+     "type": "STRING",
+     "description": "Image URL for wallpaper_url"
+    },
+    "mode": {
+     "type": "STRING",
+     "description": "by_type or by_date for organize"
+    },
+    "task": {
+     "type": "STRING",
+     "description": "Natural language desktop task"
+    },
+    "search_name": {
+     "type": "STRING",
+     "description": "Filename to search for in a directory (auto-finds full path)"
+    },
+    "search_path": {
+     "type": "STRING",
+     "description": "Directory to search: desktop, downloads, documents, pictures, home (default: desktop)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "code_helper": {
+  "name": "code_helper",
+  "description": "Writes, edits, explains, runs, or builds code files. Use action='show' when the user only wants to SEE the code in chat (says 'dame', 'muéstrame', 'pásame el código'). Use action='write' when the user wants to CREATE/SAVE a file (says 'creá', 'guardá', 'creame el archivo'). If the user says WHERE to save it ('en el escritorio', 'en documentos', a full path), you MUST pass that location in output_path. The tool returns RUTA_ABSOLUTA: reuse that exact path (quoted) with terminal_agent to run the file. Never guess or rebuild the path.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "show (only display, no save) | write | edit | explain | run | build | auto (default: auto)"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "What the code should do or what change to make"
+    },
+    "language": {
+     "type": "STRING",
+     "description": "Programming language, FULL NAME: 'python', 'javascript', 'java', 'csharp', 'rust'. The file extension is derived from this, so a Python exercise is saved as .py, NEVER as .txt. Infer it from the code if the user did not say it ('def'/'print()' -> python, 'function'/'const' -> javascript). Default: python."
+    },
+    "output_path": {
+     "type": "STRING",
+     "description": "Where to save the file. Accepts absolute paths, '~/Desktop/x.py', or folder aliases like 'desktop/x.py', 'escritorio/x.py', 'documentos/x.py', 'descargas/x.py'. If the user names a folder ('en el escritorio'), ALWAYS set it here. Include the extension the user asked for ('solucion.py'): it takes priority over 'language'. Omit only when the location does not matter."
+    },
+    "file_path": {
+     "type": "STRING",
+     "description": "Path to existing file for edit/explain/run/build"
+    },
+    "code": {
+     "type": "STRING",
+     "description": "Raw code string for explain"
+    },
+    "args": {
+     "type": "STRING",
+     "description": "CLI arguments for run/build"
+    },
+    "timeout": {
+     "type": "INTEGER",
+     "description": "Execution timeout in seconds (default: 30)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "dev_agent": {
+  "name": "dev_agent",
+  "description": "Builds complete multi-file projects from scratch: plans, writes files, installs deps, opens VSCode, runs and fixes errors.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "description": {
+     "type": "STRING",
+     "description": "What the project should do"
+    },
+    "language": {
+     "type": "STRING",
+     "description": "Programming language (default: python)"
+    },
+    "project_name": {
+     "type": "STRING",
+     "description": "Optional project folder name"
+    },
+    "timeout": {
+     "type": "INTEGER",
+     "description": "Run timeout in seconds (default: 30)"
+    }
+   },
+   "required": [
+    "description"
+   ]
+  }
+ },
+ "agent_task": {
+  "name": "agent_task",
+  "description": "Executes complex multi-step tasks requiring multiple different tools. Examples: 'research X and save to file', 'find and organize files'. DO NOT use for single commands. NEVER use for Steam/Epic  use game_updater.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "goal": {
+     "type": "STRING",
+     "description": "Complete description of what to accomplish"
+    },
+    "priority": {
+     "type": "STRING",
+     "description": "low | normal | high (default: normal)"
+    }
+   },
+   "required": [
+    "goal"
+   ]
+  }
+ },
+ "computer_control": {
+  "name": "computer_control",
+  "description": "Control directo del ordenador: escribir, clic, atajos de teclado, SCROLL, mover el ratón, capturas y buscar elementos en pantalla. USAR SIEMPRE para scroll cuando el usuario diga: 'baja', 'sube', 'desliza', 'scrollea', 'bajá un poco', 'sube arriba', 'baja hasta el final', 've al principio', 'sigue bajando', 'muéstrame más abajo'. Para eso: action='scroll' con direction=down|up|end|home y amount (1 poco, 5 normal, 15 mucho). El scroll se aplica a la ventana que el usuario tenía delante, no a la de JARVIS. BLOQUEOS DEL TECLADO: action='caps_lock' o 'num_lock' con state='on'|'off'|'status' (sin state, conmuta). Úsalo cuando el usuario pida activar o apagar el Bloq Mayús, o cuando necesites escribir en MAYÚSCULAS sostenidas. No hace falta usarlo antes de escribir texto normal ni código: action='type' y code_agent ya apagan el Bloq Mayús por su cuenta mientras teclean y lo dejan como estaba al terminar.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "type | smart_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | screen_find | screen_click | random_data | user_data | caps_lock | num_lock"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "Text to type or paste"
+    },
+    "state": {
+     "type": "STRING",
+     "description": "Solo para caps_lock/num_lock: on | off | status. Si se omite, conmuta."
+    },
+    "x": {
+     "type": "INTEGER",
+     "description": "X coordinate"
+    },
+    "y": {
+     "type": "INTEGER",
+     "description": "Y coordinate"
+    },
+    "keys": {
+     "type": "STRING",
+     "description": "Key combination e.g. 'ctrl+c'"
+    },
+    "key": {
+     "type": "STRING",
+     "description": "Single key e.g. 'enter'"
+    },
+    "direction": {
+     "type": "STRING",
+     "description": "up | down | left | right | end (hasta el final) | home (hasta arriba) | page_down | page_up"
+    },
+    "amount": {
+     "type": "INTEGER",
+     "description": "Cantidad de scroll: 1=poco, 5=normal (default), 15=mucho"
+    },
+    "seconds": {
+     "type": "NUMBER",
+     "description": "Seconds to wait"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Window title for focus_window"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Element description for screen_find/screen_click"
+    },
+    "type": {
+     "type": "STRING",
+     "description": "Data type for random_data"
+    },
+    "field": {
+     "type": "STRING",
+     "description": "Field for user_data: name|email|city"
+    },
+    "clear_first": {
+     "type": "BOOLEAN",
+     "description": "Clear field before typing (default: true)"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Save path for screenshot"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "game_updater": {
+  "name": "game_updater",
+  "description": "THE ONLY tool for ANY Steam or Epic Games request. Use for: installing, downloading, updating games, listing installed games, checking download status, scheduling updates. ALWAYS call directly for any Steam/Epic/game request. NEVER use agent_task, browser_control, or web_search for Steam/Epic.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "update | install | list | download_status | schedule | cancel_schedule | schedule_status (default: update)"
+    },
+    "platform": {
+     "type": "STRING",
+     "description": "steam | epic | both (default: both)"
+    },
+    "game_name": {
+     "type": "STRING",
+     "description": "Game name (partial match supported)"
+    },
+    "app_id": {
+     "type": "STRING",
+     "description": "Steam AppID for install (optional)"
+    },
+    "hour": {
+     "type": "INTEGER",
+     "description": "Hour for scheduled update 0-23 (default: 3)"
+    },
+    "minute": {
+     "type": "INTEGER",
+     "description": "Minute for scheduled update 0-59 (default: 0)"
+    },
+    "shutdown_when_done": {
+     "type": "BOOLEAN",
+     "description": "Shut down PC when download finishes"
+    }
+   },
+   "required": []
+  }
+ },
+ "flight_finder": {
+  "name": "flight_finder",
+  "description": "Searches Google Flights and speaks the best options.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "origin": {
+     "type": "STRING",
+     "description": "Departure city or airport code"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Arrival city or airport code"
+    },
+    "date": {
+     "type": "STRING",
+     "description": "Departure date (any format)"
+    },
+    "return_date": {
+     "type": "STRING",
+     "description": "Return date for round trips"
+    },
+    "passengers": {
+     "type": "INTEGER",
+     "description": "Number of passengers (default: 1)"
+    },
+    "cabin": {
+     "type": "STRING",
+     "description": "economy | premium | business | first"
+    },
+    "save": {
+     "type": "BOOLEAN",
+     "description": "Save results to Notepad"
+    }
+   },
+   "required": [
+    "origin",
+    "destination",
+    "date"
+   ]
+  }
+ },
+ "shutdown_jarvis": {
+  "name": "shutdown_jarvis",
+  "description": "Shuts down the assistant completely. Call this when the user expresses intent to end the conversation, close the assistant, say goodbye, or stop Jarvis. The user can say this in ANY language.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {}
+  }
+ },
+ "ask_user": {
+  "name": "ask_user",
+  "description": "Abre un cuadro de texto para que el usuario ESCRIBA un dato y espera su respuesta.\nUSALA solo si el dato se dicta mal por voz y sin él no podés seguir: URLs, correos, claves, códigos, números de serie, rutas y nombres exactos, textos largos que quiere redactar él, o cuando dice 'dejame escribirlo' / 'te lo paso'.\nNO la uses si el dato es corto y se entiende hablando (un nombre, una ciudad): preguntá por voz. Abrir el cuadro para cualquier cosa resulta molesto.\nLo que escriba te llega como resultado; seguí con la acción sin volver a preguntar. Si canceló, no insistas: decile que quedó pendiente.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "question": {
+     "type": "STRING",
+     "description": "La pregunta, corta y directa, en español. Ej: '¿Qué dirección web querés convertir en QR?'"
+    },
+    "hint": {
+     "type": "STRING",
+     "description": "Aclaración opcional de una línea, debajo de la pregunta. Ej: 'Pegala tal cual, con https:// incluido.'"
+    },
+    "placeholder": {
+     "type": "STRING",
+     "description": "Ejemplo de lo que se espera, dentro del campo vacío."
+    },
+    "multiline": {
+     "type": "BOOLEAN",
+     "description": "true si se espera un texto largo de varias líneas (un mensaje, un correo). false para un dato de una línea."
+    }
+   },
+   "required": [
+    "question"
+   ]
+  }
+ },
+ "create_qr_code": {
+  "name": "create_qr_code",
+  "description": "Genera un código QR en PNG, con corrección de errores alta. Usala para 'hacé un QR de...', 'pasame esto a QR'.\nEl contenido puede ser una URL, texto, 'tel:+34...', 'mailto:...', una ubicación o una red WiFi ('WIFI:S:nombre;T:WPA;P:clave;;'). Un dominio suelto recibe https:// solo.\nSi el usuario dice dónde guardarlo, pasá file_path ('~/Desktop/nombre.png', '~/Downloads/nombre.png') con un nombre descriptivo; si no, dejalo vacío (va al Escritorio). Si te falta el contenido, pedíselo con ask_user.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "url": {
+     "type": "STRING",
+     "description": "Contenido del QR: la URL, el texto, el teléfono o los datos de la red WiFi."
+    },
+    "file_path": {
+     "type": "STRING",
+     "description": "Ruta donde guardar la imagen, p. ej. '~/Desktop/mi_qr.png'. Opcional: si se omite, se guarda en el Escritorio."
+    },
+    "size": {
+     "type": "INTEGER",
+     "description": "Lado en píxeles (por defecto 900). Para imprimir, 1200 o más."
+    },
+    "fill_color": {
+     "type": "STRING",
+     "description": "Color del código: 'negro' (por defecto), 'azul', 'verde' o hex '#1A3C6E'. Si no contrasta con el fondo se usa negro, porque si no el QR no se puede escanear."
+    },
+    "back_color": {
+     "type": "STRING",
+     "description": "Color del fondo: 'blanco' por defecto."
+    }
+   },
+   "required": [
+    "url"
+   ]
+  }
+ },
+ "file_processor": {
+  "name": "file_processor",
+  "description": "Processes any file that the user has uploaded or dropped onto the interface. Use this when the user refers to an uploaded file and wants an action on it. Supports: images (describe/ocr/resize/compress/convert), PDFs (summarize/extract_text/to_word), Word docs & text files (summarize/fix/reformat/translate), CSV/Excel (analyze/stats/filter/sort/convert), JSON/XML (validate/format/analyze), code files (explain/review/fix/optimize/run/document/test), audio (transcribe/trim/convert/info), video (trim/extract_audio/extract_frame/compress/transcribe/info), archives (list/extract), presentations (summarize/extract_text). ALWAYS call this tool when a file has been uploaded and the user gives a command about it. If the user's command is ambiguous, pick the most logical action for that file type.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "file_path": {
+     "type": "STRING",
+     "description": "Full path to the uploaded file. Leave empty to use the currently uploaded file."
+    },
+    "action": {
+     "type": "STRING",
+     "description": "What to do with the file. Examples by type:\nimage: describe | ocr | resize | compress | convert | info\npdf: summarize | extract_text | to_word | info\ndocx/txt: summarize | fix | reformat | translate_hint | word_count | to_bullet\ncsv/excel: analyze | stats | filter | sort | convert | info\njson: validate | format | analyze | to_csv\ncode: explain | review | fix | optimize | run | document | test\naudio: transcribe | trim | convert | info\nvideo: trim | extract_audio | extract_frame | compress | transcribe | info | convert\narchive: list | extract\npptx: summarize | extract_text | analyze"
+    },
+    "instruction": {
+     "type": "STRING",
+     "description": "Free-form instruction if action doesn't cover it. E.g. 'translate this to Turkish', 'find all email addresses'"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "Target format for conversion. E.g. 'mp3', 'pdf', 'csv', 'png'"
+    },
+    "width": {
+     "type": "INTEGER",
+     "description": "Target width for image resize"
+    },
+    "height": {
+     "type": "INTEGER",
+     "description": "Target height for image resize"
+    },
+    "scale": {
+     "type": "NUMBER",
+     "description": "Scale factor for image resize (e.g. 0.5)"
+    },
+    "quality": {
+     "type": "INTEGER",
+     "description": "Quality 1-100 for image/video compress"
+    },
+    "start": {
+     "type": "STRING",
+     "description": "Start time for trim: seconds or HH:MM:SS"
+    },
+    "end": {
+     "type": "STRING",
+     "description": "End time for trim: seconds or HH:MM:SS"
+    },
+    "timestamp": {
+     "type": "STRING",
+     "description": "Timestamp for video frame extraction HH:MM:SS"
+    },
+    "column": {
+     "type": "STRING",
+     "description": "Column name for CSV filter/sort"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Filter value for CSV filter"
+    },
+    "condition": {
+     "type": "STRING",
+     "description": "Filter condition: equals|contains|gt|lt"
+    },
+    "ascending": {
+     "type": "BOOLEAN",
+     "description": "Sort order for CSV sort (default: true)"
+    },
+    "save": {
+     "type": "BOOLEAN",
+     "description": "Save result to file (default: true)"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Output folder for archive extract"
+    }
+   },
+   "required": []
+  }
+ },
+ "google_calendar": {
+  "name": "google_calendar",
+  "description": "Manages the user's Google Calendar: create, list, edit, or delete events. Use for ANY request about calendar events, appointments, reminders with dates, scheduling meetings, or checking what's coming up. ALWAYS call this tool for calendar requests  never simulate. For 'list': shows upcoming events. For 'create': needs summary and start (end defaults to +1h). For 'edit'/'delete': needs event_id (get it from 'list' first).",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "list | create | edit | delete"
+    },
+    "summary": {
+     "type": "STRING",
+     "description": "Event title/name"
+    },
+    "start": {
+     "type": "STRING",
+     "description": "Start date/time: ISO, YYYY-MM-DD HH:MM, or DD/MM/YYYY HH:MM"
+    },
+    "end": {
+     "type": "STRING",
+     "description": "End date/time (optional  defaults to start + 1 hour)"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Event notes or description"
+    },
+    "location": {
+     "type": "STRING",
+     "description": "Event location"
+    },
+    "event_id": {
+     "type": "STRING",
+     "description": "Event ID (first 8 chars from list) for edit/delete"
+    },
+    "days_ahead": {
+     "type": "INTEGER",
+     "description": "Days to look ahead for list (default: 7)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "spotify_control": {
+  "name": "spotify_control",
+  "description": "Música: reproducir algo concreto, pausar, reanudar, siguiente, anterior y volumen. SIEMPRE llamar esta herramienta para CUALQUIER pedido de música.\nSi te dice «poné música» o «poné algo» SIN decir qué, llamala con action='play' y SIN query: ella reanuda o repite lo último que escuchó. NO preguntes qué quiere escuchar si no hace falta.\nRecuerda lo último que se reprodujo, así que 'lo de siempre' o 'lo de anoche' se resuelven con action='play' sin query.\nNo puede leer qué suena ahora mismo ni manejar playlists, aleatorio o favoritos: eso necesita la cuenta de Spotify conectada.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "play | pause | resume | toggle | next | previous | volume | current | search"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Búsqueda para play/search: canción, artista, álbum o playlist"
+    },
+    "type": {
+     "type": "STRING",
+     "description": "track | album | playlist | artist (default: track)"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Valor para volume (0-100), shuffle (true/false), repeat (off/track/context)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "rgb_control": {
+  "name": "rgb_control",
+  "description": "Controla las luces RGB de periféricos y componentes de la PC (teclado, mouse, GPU, RAM, etc.). Requiere OpenRGB corriendo con servidor SDK activado. Usar para: cambiar color, apagar, brillo, efectos, arco iris.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "set_color | off | brightness | effect | rainbow | list"
+    },
+    "color": {
+     "type": "STRING",
+     "description": "Color: nombre (rojo, azul, verde, blanco…) o hex #RRGGBB"
+    },
+    "brightness": {
+     "type": "INTEGER",
+     "description": "Brillo 0-100 (default: 100)"
+    },
+    "device": {
+     "type": "STRING",
+     "description": "Filtro por nombre de dispositivo (opcional, aplica a todos si se omite)"
+    },
+    "effect": {
+     "type": "STRING",
+     "description": "Nombre del efecto para la acción effect"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "scheduler": {
+  "name": "scheduler",
+  "description": "Crea, lista, elimina o ejecuta automatizaciones programadas (tareas recurrentes). Ejemplos: backup diario, notificaciones, scripts automáticos. Usar para CUALQUIER pedido de 'todos los días a las X', 'cada semana', 'automatizar'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "list | create | delete | enable | disable | run_now"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre descriptivo de la tarea"
+    },
+    "frequency": {
+     "type": "STRING",
+     "description": "daily | weekly | interval | once"
+    },
+    "hour": {
+     "type": "INTEGER",
+     "description": "Hora de ejecución (0-23)"
+    },
+    "minute": {
+     "type": "INTEGER",
+     "description": "Minuto de ejecución (0-59)"
+    },
+    "weekday": {
+     "type": "STRING",
+     "description": "Día de la semana para frequency=weekly"
+    },
+    "interval_minutes": {
+     "type": "INTEGER",
+     "description": "Intervalo en minutos para frequency=interval"
+    },
+    "task_action": {
+     "type": "STRING",
+     "description": "backup | file_controller | notify | custom_script | browser_control"
+    },
+    "task_parameters": {
+     "type": "OBJECT",
+     "description": "Parámetros de la tarea (source, destination para backup, etc.)"
+    },
+    "task_id": {
+     "type": "STRING",
+     "description": "ID de la tarea (primeros 6 chars) para delete/enable/disable/run_now"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "google_drive": {
+  "name": "google_drive",
+  "description": "Gestiona Google Drive. Usar para cualquier pedido sobre Google Drive. Para 'abre Google Drive' o 'muéstrame mi Drive' usa action='open' (abre Drive en el navegador). Para buscar dentro de Drive usa action='search' con 'query'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "open (abrir Drive en el navegador) | search | upload | download | create_folder | delete | share | info"
+    },
+    "folder_id": {
+     "type": "STRING",
+     "description": "ID de la carpeta (default: root)"
+    },
+    "file_id": {
+     "type": "STRING",
+     "description": "ID del archivo para download/delete/share/info"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Ruta local para upload"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre de la nueva carpeta"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Término de búsqueda"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Carpeta local de destino para download"
+    },
+    "email": {
+     "type": "STRING",
+     "description": "Email para compartir"
+    },
+    "role": {
+     "type": "STRING",
+     "description": "reader | writer | commenter"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true para confirmar eliminación"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "gmail_control": {
+  "name": "gmail_control",
+  "description": "Gestiona Gmail: abrir en navegador, leer bandeja, leer correo, enviar, responder, buscar, archivar, eliminar. SIEMPRE usar para cualquier pedido sobre correo electrónico o Gmail. Si el usuario dice 'ABRE/ABRIR mi correo', 'muéstrame Gmail' o 'abre Gmail', usa action='open' (abre Gmail en el navegador). Si dice 'léeme/revisa/qué correos tengo', usa action='inbox'. ENVIAR A UNA PERSONA POR NOMBRE ('envíale a Jorge Andrés que...'): usa action='send' con to='Jorge Andrés' directamente; el sistema busca su dirección en la libreta y el historial. NO uses search ni inbox para averiguar direcciones. Si la respuesta pide confirmar o dar el correo, pregúntale al usuario UNA vez y luego llama a send con esa dirección. Si el usuario dicta una dirección para alguien, guárdala con save_contact.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "open (abrir Gmail en el navegador) | inbox | unread | read | send | reply | search | contacts (buscar la dirección de alguien por nombre) | save_contact (guardar nombre + dirección que dio el usuario: name + to) | mark_read | archive | delete"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Solo save_contact: nombre del contacto (ej. 'Jorge Andrés')"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Cantidad de correos a listar/buscar (default: 5)"
+    },
+    "message_id": {
+     "type": "STRING",
+     "description": "Número del correo en la última lista mostrada ('1', '2'...) o 'último', para read/reply/archive/delete/mark_read"
+    },
+    "to": {
+     "type": "STRING",
+     "description": "Destinatario(s) para send: dirección de correo o NOMBRE del contacto; varios separados por coma"
+    },
+    "cc": {
+     "type": "STRING",
+     "description": "Copia (opcional): direcciones o nombres separados por coma"
+    },
+    "subject": {
+     "type": "STRING",
+     "description": "Asunto para send"
+    },
+    "body": {
+     "type": "STRING",
+     "description": "Cuerpo del correo para send/reply"
+    },
+    "attachment": {
+     "type": "STRING",
+     "description": "Ruta completa de un archivo a adjuntar (opcional, solo send)"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "search: sintaxis de Gmail ('from:juan', 'subject:factura', 'reunión'). contacts: nombre de la persona"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true para confirmar eliminación"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "google_maps": {
+  "name": "google_maps",
+  "description": "Muestra rutas, busca lugares cercanos y marca ubicaciones en Google Maps. La ubicación del usuario ya está guardada en el sistema, SIEMPRE se usa como origen/referencia. NO necesitas preguntar la ubicación del usuario. ACCIONES:\n• directions: ruta a un lugar ESPECÍFICO (dirección exacta, nombre con ubicación conocida)\n• directions_nearest: ruta al MÁS CERCANO de un tipo (ej: 'al D1 más cercano', 'a la farmacia más cerca'). SIEMPRE usar esta acción cuando el usuario diga 'más cercano', 'que me quede más cerca', 'el que esté más cerca'\n• search/nearby/explore: mostrar TODOS los de un tipo marcados en el mapa con pins\n• place: mostrar un lugar específico con marcador\nFLUJO TÍPICO: usuario pide buscar -> se muestran todos -> usuario pide ruta al más cercano -> usar directions_nearest",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "directions (ruta a lugar específico) | directions_nearest (ruta al MÁS CERCANO de un tipo) | search (buscar todos cerca) | nearby (lo más cercano con pins) | explore (explorar zona) | place (mostrar lugar)"
+    },
+    "origin": {
+     "type": "STRING",
+     "description": "Punto de partida (opcional, usa ubicación guardada por defecto)"
+    },
+    "destination": {
+     "type": "STRING",
+     "description": "Destino específico para directions (dirección exacta o nombre del lugar)"
+    },
+    "mode": {
+     "type": "STRING",
+     "description": "car | walk | bike | transit. Default: car"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Qué buscar o a qué tipo ir: nombre (D1, Éxito), categoría (farmacias, bancos, restaurantes)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "rules_engine": {
+  "name": "rules_engine",
+  "description": "Motor de automatizaciones y alertas inteligentes. USAR SIEMPRE cuando el usuario pida: 'cuando diga X hacé Y', 'cada vez que diga X', 'si digo X abrí/poné/hacé Y', 'quiero que cuando diga X...'. Soporta: phrase triggers (frase -> acción), time triggers (hora -> acción), alertas. Listar, crear, eliminar, habilitar/deshabilitar automaciones. CONDITION types: phrase (frase del usuario), time (hora del día), file_exists, always. ACTION types: open_app, spotify_play, browser, smart_home, composite (múltiples), notify, speak, run_script.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "list | list_phrases | create | delete | enable | disable | trigger | alert"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre de la automatización"
+    },
+    "rule_id": {
+     "type": "STRING",
+     "description": "ID de la regla para delete/enable/disable/trigger"
+    },
+    "condition": {
+     "type": "OBJECT",
+     "description": "Condición. phrase: {type:phrase, trigger:'texto exacto', match:contains|exact|startswith}. time: {type:time, hour:8, minute:0, days:[monday,...]}. file_exists: {type:file_exists, path:'...'}. always: {type:always}"
+    },
+    "action_def": {
+     "type": "OBJECT",
+     "description": "Acción a ejecutar. open_app: {type:open_app, app_name:'Spotify'}. spotify_play: {type:spotify_play, query:'Back in Black AC/DC'}. browser: {type:browser, url:'https://...'}. smart_home: {type:smart_home, device:'living', action:'on'}. composite: {type:composite, actions:[{...},{...}]}. notify: {type:notify, message:'...'}. speak: {type:speak, message:'...'}. run_script: {type:run_script, command:'...'}."
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Mensaje para action=alert"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "user_profile": {
+  "name": "user_profile",
+  "description": "Perfil dinámico del usuario  hábitos, preferencias, historial de uso. Ver perfil, configurar preferencias, ver hábitos aprendidos, guardar notas personales. JARVIS aprende automáticamente los patrones del usuario.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "view | set_preference | set_name | add_note | notes | habits | reset"
+    },
+    "key": {
+     "type": "STRING",
+     "description": "Clave de preferencia (ej: idioma, tema, ciudad)"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Valor de la preferencia"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre del usuario"
+    },
+    "note": {
+     "type": "STRING",
+     "description": "Nota personal a guardar"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "goals": {
+  "name": "goals",
+  "description": "Sistema de objetivos persistentes a largo plazo. Crear metas, trackear progreso, marcar pasos completados. Usar para: metas personales, proyectos, hábitos, objetivos con deadline. SIEMPRE usar para pedidos de 'quiero lograr X', 'mi objetivo es', 'meta de'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "list | create | update_progress | complete | complete_step | add_step | delete | detail"
+    },
+    "goal_id": {
+     "type": "STRING",
+     "description": "ID del objetivo para update/complete/delete/detail"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Título del objetivo"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Descripción detallada"
+    },
+    "deadline": {
+     "type": "STRING",
+     "description": "Fecha límite ISO (YYYY-MM-DD)"
+    },
+    "progress": {
+     "type": "INTEGER",
+     "description": "Progreso 0-100"
+    },
+    "steps": {
+     "type": "ARRAY",
+     "items": {
+      "type": "STRING"
+     },
+     "description": "Lista de pasos del objetivo"
+    },
+    "step": {
+     "type": "STRING",
+     "description": "Texto del nuevo paso (add_step)"
+    },
+    "step_index": {
+     "type": "INTEGER",
+     "description": "Índice del paso a completar (0-based)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "tareas": {
+  "name": "tareas",
+  "description": "Gestor de tareas (to-do): crear, listar, editar, completar o eliminar pendientes. Al listar vienen de la más próxima a la más lejana.\nNO calcules la fecha: pasá 'date' TAL CUAL lo dijo el usuario ('hoy', 'mañana', 'lunes', 'en 3 dias'). La FECHA es OBLIGATORIA para add: si no la mencionó, preguntale para qué día. La hora es opcional.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "list | add | edit | complete | delete"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Descripción de la tarea (obligatorio para add). Para edit/complete/delete sirve para identificar la tarea."
+    },
+    "new_description": {
+     "type": "STRING",
+     "description": "Solo para edit: nueva descripción de la tarea."
+    },
+    "date": {
+     "type": "STRING",
+     "description": "Fecha en lenguaje natural tal cual la dijo el usuario: 'hoy', 'mañana', 'lunes', 'en 3 dias', etc. OBLIGATORIA para add. No calcular la fecha."
+    },
+    "time": {
+     "type": "STRING",
+     "description": "OPCIONAL. Hora en formato HH:MM 24h."
+    },
+    "task_id": {
+     "type": "STRING",
+     "description": "ID de la tarea para edit/complete/delete (opcional)."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "recordatorios": {
+  "name": "recordatorios",
+  "description": "Recordatorios y alarmas que JARVIS dispara solo en el momento indicado. Usar para 'recuérdame...', 'avísame mañana a las 10', 'pon una alarma', 'qué recordatorios tengo', 'cancela el de X'.\nkind=reminder: al sonar avisa el mensaje. kind=alarm ('alarma'): tono más largo. En ambos, 'action_prompt' es OPCIONAL e indica qué hacer al dispararse (decir la hora, leer noticias, abrir apps, poner YouTube); vacío si solo quiere el aviso. Ej: 'alarma a las 7 y decime la hora y las noticias de deportes' → kind=alarm, action_prompt='decime la hora y leeme las noticias de deportes'.\nDIFERENCIA con 'tareas': esto se DISPARA a una hora exacta; las tareas son un to-do.\nNO calcules la fecha/hora: pasá 'when' TAL CUAL lo dijo el usuario ('en 5 minutos', 'mañana a las 10', 'el lunes a las 8'). El sistema lo convierte.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "list | add | edit | delete"
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Descripción corta (obligatorio para add). Para reminder es lo que se avisa; para alarm es un título corto. En edit/delete identifica el elemento."
+    },
+    "new_message": {
+     "type": "STRING",
+     "description": "Solo para edit: nuevo texto."
+    },
+    "when": {
+     "type": "STRING",
+     "description": "Momento en lenguaje natural tal cual lo dijo el usuario: 'en 5 minutos', 'mañana a las 10', 'hoy a las 9 de la noche', 'el lunes a las 8'. Obligatorio para add. No calcular."
+    },
+    "time": {
+     "type": "STRING",
+     "description": "OPCIONAL. Hora suelta en formato HH:MM 24h si el usuario la dio aparte."
+    },
+    "kind": {
+     "type": "STRING",
+     "description": "reminder (por defecto) | alarm. Usa 'alarm' si el usuario dice 'alarma'."
+    },
+    "action_prompt": {
+     "type": "STRING",
+     "description": "OPCIONAL (alarmas y recordatorios): instrucción de qué debe hacer JARVIS al dispararse (decir la hora, leer noticias de un tema, abrir apps, reproducir YouTube, etc.). Redáctala como una orden clara. Vacío si el usuario solo quiere el aviso."
+    },
+    "recurrence": {
+     "type": "STRING",
+     "description": "none (por defecto) | daily | weekly | weekdays. Usa 'daily' si dice 'cada día'; 'weekdays' si dice días concretos ('lunes y miércoles', 'entre semana', 'fines de semana')."
+    },
+    "weekdays": {
+     "type": "STRING",
+     "description": "Solo si recurrence=weekdays: días a repetir separados por coma ('lunes,miercoles,viernes') o expresiones como 'entre semana' / 'fin de semana' / 'todos los días'."
+    },
+    "id": {
+     "type": "STRING",
+     "description": "ID para edit/delete (opcional)."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "sismos": {
+  "name": "sismos",
+  "description": "Sismos y terremotos en tiempo real (USGS) según la ubicación del usuario. Usar para '¿tembló?', '¿qué sismos hubo cerca?', 'terremotos en el mundo', 'avisame si tiembla de magnitud 5 en adelante', 'desactivá las alertas', 'probá la alerta de sismos'.\nEl panel registra todos los sismos, pero JARVIS solo AVISA en voz alta los que pasan el umbral configurado. Acciones: check (cerca, por defecto) | world | config (umbrales) | test (con 'level') | on | off | status.\nSi el usuario dice 'avisame cuando haya un sismo de magnitud 5 o más' → action=config con min_magnitude=5 y enabled=true. Al detectar uno sobre el umbral, JARVIS avisa solo.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "check | world | config | test | on | off | status"
+    },
+    "min_magnitude": {
+     "type": "NUMBER",
+     "description": "Magnitud mínima (para config: umbral desde el que JARVIS avisa en voz alta; para check/world: filtro de la consulta)."
+    },
+    "radius_km": {
+     "type": "INTEGER",
+     "description": "Radio de vigilancia en km alrededor del usuario (por defecto 500)."
+    },
+    "global_magnitude": {
+     "type": "NUMBER",
+     "description": "Solo para config: magnitud mínima para avisar de terremotos en cualquier parte del mundo. 0 desactiva estos avisos."
+    },
+    "enabled": {
+     "type": "BOOLEAN",
+     "description": "Solo para config: true activa los avisos por voz, false los desactiva."
+    },
+    "level": {
+     "type": "STRING",
+     "description": "Solo para test: leve | moderado | fuerte | severo. Por defecto moderado."
+    },
+    "days": {
+     "type": "INTEGER",
+     "description": "Días hacia atrás a consultar (por defecto 7 para check, 3 para world)."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "git_control": {
+  "name": "git_control",
+  "description": "Control TOTAL de Git y GitHub. Usar para CUALQUIER pedido de repositorios, commits, branches, pull requests, clonar, crear repos, eliminar repos, etc.\nACCIONES LOCALES: clone, init, status, add, commit, push, pull, log, diff, branches, checkout, create_branch, merge, stash, remote.\nACCIONES GITHUB API: list_repos, create_repo, delete_repo, create_pr, list_prs, repo_info, list_issues, create_issue, list_files, read_file, edit_file, delete_file.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "clone|init|status|add|commit|push|pull|log|diff|branches|checkout|create_branch|merge|stash|remote|list_repos|create_repo|delete_repo|create_pr|list_prs|repo_info|list_issues|create_issue|list_files|read_file|edit_file|delete_file"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Ruta al repositorio Git local (carpeta)"
+    },
+    "repo": {
+     "type": "STRING",
+     "description": "Repo en formato 'user/repo' o URL para clone/GitHub API"
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Mensaje del commit o body del issue/PR"
+    },
+    "branch": {
+     "type": "STRING",
+     "description": "Nombre de la rama"
+    },
+    "files": {
+     "type": "STRING",
+     "description": "Archivos para add (default: '.' = todos)"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Titulo para PR o Issue"
+    },
+    "head": {
+     "type": "STRING",
+     "description": "Branch origen del PR"
+    },
+    "base": {
+     "type": "STRING",
+     "description": "Branch destino del PR (default: main)"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre del repo a crear"
+    },
+    "private": {
+     "type": "BOOLEAN",
+     "description": "Si el repo es privado (default: true)"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Descripcion del repo/issue"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Cantidad de items para log/list"
+    },
+    "sub_action": {
+     "type": "STRING",
+     "description": "Subcomando para stash: save|pop|list"
+    },
+    "url": {
+     "type": "STRING",
+     "description": "URL para remote add"
+    },
+    "file_path": {
+     "type": "STRING",
+     "description": "Ruta del archivo dentro del repo para list_files/read_file/edit_file/delete_file"
+    },
+    "content": {
+     "type": "STRING",
+     "description": "Contenido del archivo para edit_file (crear o actualizar)"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true para confirmar eliminacion de repo"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "codebase": {
+  "name": "codebase",
+  "description": "Indexación y búsqueda inteligente de proyectos de código. Indexar proyectos, buscar en archivos, encontrar símbolos (funciones/clases), generar documentación automática, búsqueda avanzada de código. Usar para: 'buscar en mi proyecto', 'dónde está la función X', 'generar docs', 'indexar mi código'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "index | list | info | search | find_symbol | generate_docs | remove"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Ruta del proyecto a indexar"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre del proyecto (default: nombre de carpeta)"
+    },
+    "project": {
+     "type": "STRING",
+     "description": "Nombre del proyecto para info/search/find_symbol"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Texto a buscar en el código"
+    },
+    "symbol": {
+     "type": "STRING",
+     "description": "Nombre de función/clase a buscar"
+    },
+    "file_path": {
+     "type": "STRING",
+     "description": "Ruta del archivo para generate_docs"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "knowledge_base": {
+  "name": "knowledge_base",
+  "description": "Segundo cerebro / base de conocimiento personal. Guardar notas, ideas, snippets de código, referencias, hechos, preguntas. Buscar en el conocimiento guardado, exportar. Usar para: 'recordá que...', 'guardá esta idea', 'anotá este código', 'buscar en mis notas'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "add/save/store | search/find | list | get/read/view | update | delete | stats | export"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Título de la entrada"
+    },
+    "content": {
+     "type": "STRING",
+     "description": "Contenido o texto a guardar"
+    },
+    "type": {
+     "type": "STRING",
+     "description": "note | idea | snippet | reference | fact | task | question"
+    },
+    "tags": {
+     "type": "STRING",
+     "description": "Tags separados por coma (ej: python, jarvis, idea)"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Búsqueda en la base de conocimiento"
+    },
+    "entry_id": {
+     "type": "STRING",
+     "description": "ID de la entrada para get/update/delete"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Ruta para exportar (action=export)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "social_media": {
+  "name": "social_media",
+  "description": "Controla redes sociales: Twitter/X, Instagram, TikTok y LinkedIn. Twitter: publicar tweets, ver timeline, buscar, like, retweet, ver perfil. Instagram: publicar fotos, subir historias, enviar DMs, ver feed, like, comentar. TikTok: subir videos, ver perfil/stats, tendencias. LinkedIn: publicar posts, ver perfil, ver feed, enviar mensajes. SIEMPRE usar para cualquier pedido de redes sociales. Para WhatsApp usar la herramienta 'whatsapp'. Usá action=setup para ver cómo configurar las credenciales.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "platform": {
+     "type": "STRING",
+     "description": "twitter | instagram | tiktok | linkedin | setup"
+    },
+    "action": {
+     "type": "STRING",
+     "description": "Twitter: tweet, delete_tweet, like, retweet, timeline, search_tweets, my_tweets, profile | Instagram: post/upload_photo, story, send_dm, feed, profile, like, comment | TikTok: upload/publicar, profile/perfil, trending | LinkedIn: post/publicar, profile/perfil, send_message/mensaje, feed"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "Texto del tweet/post/comentario/mensaje"
+    },
+    "content": {
+     "type": "STRING",
+     "description": "Contenido del post (LinkedIn/TikTok)"
+    },
+    "tweet_id": {
+     "type": "STRING",
+     "description": "ID del tweet para like/retweet/delete"
+    },
+    "media_id": {
+     "type": "STRING",
+     "description": "ID del post de Instagram para like/comment"
+    },
+    "username": {
+     "type": "STRING",
+     "description": "Usuario para DM/perfil (Instagram, TikTok, LinkedIn)"
+    },
+    "receiver": {
+     "type": "STRING",
+     "description": "Destinatario del DM de Instagram"
+    },
+    "image_path": {
+     "type": "STRING",
+     "description": "Ruta imagen para Instagram/LinkedIn"
+    },
+    "video_path": {
+     "type": "STRING",
+     "description": "Ruta del video para TikTok"
+    },
+    "caption": {
+     "type": "STRING",
+     "description": "Descripción/caption de la foto o video"
+    },
+    "query": {
+     "type": "STRING",
+     "description": "Búsqueda de tweets"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Cantidad de resultados (default: 5)"
+    }
+   },
+   "required": [
+    "platform",
+    "action"
+   ]
+  }
+ },
+ "windows_settings": {
+  "name": "windows_settings",
+  "description": "Control TOTAL de la configuración de Windows: pantalla y brillo, audio y dispositivos, red/WiFi/Bluetooth/DNS/proxy, energía y batería, info del sistema y fecha/hora, personalización (fondo, tema, barra de tareas), apps y desinstalación, seguridad (Defender, firewall, UAC, usuarios), mouse y teclado, discos, temporales y papelera, servicios y procesos, privacidad, registro, accesibilidad y abrir paneles de Configuración. Llamala SIEMPRE para cualquier pedido de ajuste o control del sistema; las acciones concretas están en el parámetro 'action'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "Acción, por categoría (cualquier categoría acepta además 'open' para abrir su panel):\ndisplay: get/set_brightness, get/set_resolution, set_refresh_rate, get/set_scaling, night_light_on/off, hdr_on/off, set_orientation, list_monitors\naudio: get/set_volume, mute, unmute, toggle_mute, list_devices, set_device, get/set_mic_volume\nnetwork: list_wifi, connect_wifi, disconnect_wifi, wifi_on/off, get_ip, set_dns, flush_dns, airplane_on/off, bluetooth_on/off, set_proxy, disable_proxy\npower: get/set_plan, list_plans, sleep, hibernate, battery_status, set_sleep_timeout, set_screen_timeout, fast_startup_on/off\nsystem: info, get/set_hostname, get/set_datetime, set_timezone, restart, shutdown, lock, get/set/delete_env\npersonalization: get/set_wallpaper, dark_mode, light_mode, transparency_on/off, taskbar_position, screensaver\napps: list, uninstall, startup_apps, set_default\nsecurity: defender_scan, defender_status, firewall_on/off, firewall_status, uac_level, bitlocker_status, list_users, add_user\ninput: get/set_mouse_speed, swap_buttons, get/set_keyboard_speed, list_languages, add_language\nstorage: list_drives, disk_usage, cleanup, empty_trash, clean_temp, defrag, chkdsk\nservices: list, start, stop, restart, status, list_processes, kill_process\nprivacy: camera_on/off, mic_on/off, location_on/off, telemetry_level, notifications_on/off, clipboard_history_on/off\nregistry: read, write, delete, export\naccessibility: magnifier_on/off, narrator_on/off, high_contrast_on/off, osk_on\nopen_settings: nombre del panel (display, sound, wifi, bluetooth, apps…)"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Valor para la acción (ej: 80 para brillo, 'Dark' para tema, SSID para wifi, etc.)"
+    },
+    "value2": {
+     "type": "STRING",
+     "description": "Segundo valor cuando se necesitan dos parámetros (ej: contraseña de WiFi, valor de registro)"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre del servicio, proceso, usuario, app, o variable de entorno"
+    },
+    "hive": {
+     "type": "STRING",
+     "description": "Para registry: HKLM | HKCU | HKCR | HKU | HKCC"
+    },
+    "key": {
+     "type": "STRING",
+     "description": "Para registry: ruta de la clave del registro"
+    },
+    "reg_name": {
+     "type": "STRING",
+     "description": "Para registry: nombre del valor del registro"
+    },
+    "reg_type": {
+     "type": "STRING",
+     "description": "Para registry: REG_SZ | REG_DWORD | REG_BINARY | REG_EXPAND_SZ"
+    },
+    "path": {
+     "type": "STRING",
+     "description": "Ruta de archivo (para wallpaper, export registry, etc.)"
+    },
+    "monitor": {
+     "type": "INTEGER",
+     "description": "Índice del monitor (0, 1, 2…)"
+    },
+    "width": {
+     "type": "INTEGER",
+     "description": "Ancho de resolución"
+    },
+    "height": {
+     "type": "INTEGER",
+     "description": "Alto de resolución"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "save_memory": {
+  "name": "save_memory",
+  "description": "Save an important personal fact about the user to long-term memory. Call this silently whenever the user reveals something worth remembering: name, age, city, job, preferences, hobbies, relationships, projects, or future plans. Do NOT call for: weather, reminders, searches, or one-time commands. Do NOT announce that you are saving  just call it silently. Values must be in English regardless of the conversation language.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "category": {
+     "type": "STRING",
+     "description": "identity  name, age, birthday, city, job, language, nationality | preferences  favorite food/color/music/film/game/sport, hobbies | projects  active projects, goals, things being built | relationships  friends, family, partner, colleagues | wishes  future plans, things to buy, travel dreams | notes  habits, schedule, anything else worth remembering"
+    },
+    "key": {
+     "type": "STRING",
+     "description": "Short snake_case key (e.g. name, favorite_food, sister_name)"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Concise value in English (e.g. Fatih, pizza, older sister)"
+    }
+   },
+   "required": [
+    "category",
+    "key",
+    "value"
+   ]
+  }
+ },
+ "image_generation": {
+  "name": "image_generation",
+  "description": "Genera imágenes con inteligencia artificial a partir de una descripción en texto. Usa Pollinations.ai (gratis, open-source, sin API key) o Gemini. SIEMPRE llamar cuando el usuario pide 'generame una imagen', 'crea una foto de', 'dibujame', 'haceme una imagen', 'quiero una foto de', o 'mostrame', etc. Después de generar, la imagen se muestra automáticamente en el widget de JARVIS.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "prompt": {
+     "type": "STRING",
+     "description": "Descripción detallada de la imagen a generar"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Cantidad de imágenes (1-4, default: 1)"
+    },
+    "aspect_ratio": {
+     "type": "STRING",
+     "description": "Relación de aspecto: 1:1 | 4:3 | 3:4 | 16:9 | 9:16 (default: 1:1)"
+    },
+    "save_path": {
+     "type": "STRING",
+     "description": "Carpeta de guardado (default: ~/Pictures/JARVIS_Generadas)"
+    }
+   },
+   "required": [
+    "prompt"
+   ]
+  }
+ },
+ "smart_home": {
+  "name": "smart_home",
+  "description": "Controla las luces y dispositivos inteligentes del hogar a través de Home Assistant (Tuya, Hue, LIFX, Yeelight, etc. deben estar integrados en Home Assistant). SIEMPRE llamar para: encender/apagar luces, cambiar color, brillo, temperatura de color, activar escenas, consultar estado. Si no hay dispositivos configurados, usar action=setup para ver instrucciones.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "on | off | toggle | color | brightness | temperature | scene | status | list | setup"
+    },
+    "device": {
+     "type": "STRING",
+     "description": "Nombre o sala del dispositivo (ej: 'sala', 'cuarto', 'lampara principal'). Omitir = todos."
+    },
+    "color": {
+     "type": "STRING",
+     "description": "Color: nombre (rojo, azul, blanco, cálido…) o hex #RRGGBB"
+    },
+    "value": {
+     "type": "INTEGER",
+     "description": "Valor numérico para brightness (1-100) o temperatura Kelvin (1700-9000)"
+    },
+    "brightness": {
+     "type": "INTEGER",
+     "description": "Brillo 1-100 (alternativa a value)"
+    },
+    "scene": {
+     "type": "STRING",
+     "description": "Nombre de la escena: relajar, leer, trabajar, noche, fiesta"
+    },
+    "protocol": {
+     "type": "STRING",
+     "description": "tuya | hue | lifx | yeelight. Omitir = usa el configurado por defecto."
+    },
+    "group": {
+     "type": "STRING",
+     "description": "Nombre del grupo/sala en Philips Hue"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "system_monitor": {
+  "name": "system_monitor",
+  "description": "Monitorea el rendimiento del sistema en tiempo real: CPU, RAM, GPU, discos, red, temperatura, batería, procesos activos, uptime. Usar para: '¿cómo está la PC?', 'qué proceso consume más', 'temperatura del CPU', 'cuánta RAM libre tengo', 'matar proceso X', 'resumen de rendimiento'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "cpu | ram | disk | network | gpu | temperature | battery | uptime | processes | kill | report"
+    },
+    "sort_by": {
+     "type": "STRING",
+     "description": "Para processes: cpu (default) | ram"
+    },
+    "count": {
+     "type": "INTEGER",
+     "description": "Para processes: cantidad a mostrar (default: 10)"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Para kill: nombre o PID del proceso"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "document_creator": {
+  "name": "document_creator",
+  "description": "Crea el ARCHIVO real (pdf/word/excel/presentation/text) con diseño profesional automático (portada, títulos azules, tablas con bandas, cajas, numeración) y lo abre desde el Escritorio. Usala SIEMPRE que pidan crear/generar/guardar un documento, informe, carta, ensayo, guía, manual, planilla o lista. Redactás vos el 'content' completo; nunca uses openrouter_agent ni la terminal para esto. No repitas el 'title' dentro de 'content': el cuerpo empieza en la primera sección real.\nEXTENSIÓN OBLIGATORIA: mínimo 900 palabras; 1800-2800 y ≥6 secciones '#' para un informe (resumen ejecutivo, contexto, descripción técnica, análisis, hallazgos, recomendaciones, conclusión), párrafos de 4-7 oraciones, 1-2 TABLAS con datos, viñetas y una caja '>'. Ampliá cada dato del usuario (causas, estado, implicancias, próximos pasos). Nunca entregues media página; ante la duda, más largo.\nMARKDOWN en 'content': '# ' sección, '## ' subsección, '### ' subtítulo, '- ' viñeta, '1. ' lista, '> ' caja destacada, '---' separador, tablas markdown, **negrita**, *cursiva*, `código`. Línea en blanco entre párrafos. Código SIEMPRE en ```lenguaje ... ``` (nunca como párrafo suelto ni una línea 'bash' huérfana).\nEXCEL: 'sheets' es un JSON con datos REALES, p.ej. [{\"name\":\"Hoja1\",\"headers\":[\"A\",\"B\"],\"rows\":[[\"v1\",\"v2\"]]}]. Nunca vacío ni la palabra literal \"sheets\".\nPRESENTATION: deck 16:9 guardado como PDF. Cada '# ' abre una diapositiva NUEVA; mínimo 7 diapositivas, título claro y 3-5 viñetas cortas cada una. Sin emojis. Dentro de ```lang``` va SOLO código, nunca explicaciones ni '##'.\nPreferí action='pdf' para algo profesional o imprimible.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "pdf | word | excel (necesita 'sheets') | presentation (deck 16:9 en PDF, un '# ' por diapositiva) | text"
+    },
+    "title": {
+     "type": "STRING",
+     "description": "Título del documento, también usado como nombre de archivo."
+    },
+    "subtitle": {
+     "type": "STRING",
+     "description": "Opcional: subtítulo bajo el título en la portada (autor, propósito, período). Para pdf/word/text."
+    },
+    "content": {
+     "type": "STRING",
+     "description": "Cuerpo completo en markdown, con el formato descrito en la herramienta."
+    },
+    "sheets": {
+     "type": "STRING",
+     "description": "Solo para excel. JSON en forma de STRING: array de hojas con 'name', 'headers' y 'rows'. Ej: [{\"name\":\"Compras\",\"headers\":[\"Producto\",\"Cantidad\"],\"rows\":[[\"Leche\",\"2\"],[\"Pan\",\"1\"]]}]. Nunca pidas los datos al usuario: si no dio detalles, inventá 8-15 filas realistas. Nunca vacío, ni '[]', ni la palabra literal 'sheets'."
+    },
+    "save_path": {
+     "type": "STRING",
+     "description": "Opcional: ruta de guardado. Por defecto, el Escritorio."
+    }
+   },
+   "required": [
+    "action",
+    "title"
+   ]
+  }
+ },
+ "tiktok_analyzer": {
+  "name": "tiktok_analyzer",
+  "description": "Analiza un perfil público de TikTok dado su URL. Extrae el nombre, bio, seguidores, y para cada video reciente: vistas, likes, comentarios y guardados. Siempre usar cuando el usuario pida analizar un perfil de TikTok o consultar estadísticas de videos de TikTok.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "profile_url": {
+     "type": "STRING",
+     "description": "URL completa del perfil de TikTok (ej: https://www.tiktok.com/@usuario)"
+    },
+    "max_videos": {
+     "type": "INTEGER",
+     "description": "Cantidad máxima de videos a analizar (default: 8)"
+    }
+   },
+   "required": [
+    "profile_url"
+   ]
+  }
+ },
+ "arca_invoice": {
+  "name": "arca_invoice",
+  "description": "Genera comprobantes digitales electrónicos válidos ante ARCA (ex AFIP). Para Argentina. Soporta Factura A, B, C, Nota de Crédito, Nota de Débito. Puede operar offline (comprobante local) o conectarse con ARCA si hay certificado. SIEMPRE usar cuando el usuario pida: 'generame una factura', 'haceme un comprobante', 'necesito una factura A/B/C', 'emití una nota de crédito', o similar. Usar action='listar' para mostrar los tipos disponibles.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "generar | listar | historial"
+    },
+    "tipo": {
+     "type": "INTEGER",
+     "description": "1=Factura A, 5=Factura C (default), 6=Factura B, 3=NC A, 8=NC B, etc. Usá action=listar para ver todos."
+    },
+    "razon_social": {
+     "type": "STRING",
+     "description": "Razón social del receptor (obligatorio para Factura A/B)"
+    },
+    "cuit_receptor": {
+     "type": "STRING",
+     "description": "CUIT del receptor (obligatorio para Factura A/B)"
+    },
+    "domicilio": {
+     "type": "STRING",
+     "description": "Domicilio del receptor (opcional)"
+    },
+    "detalle": {
+     "type": "ARRAY",
+     "items": {
+      "type": "OBJECT",
+      "properties": {
+       "descripcion": {
+        "type": "STRING"
+       },
+       "precio": {
+        "type": "NUMBER"
+       },
+       "cantidad": {
+        "type": "INTEGER"
+       }
+      }
+     },
+     "description": "Lista de productos/servicios: [{'descripcion':'...', 'precio':0.0, 'cantidad':1}]"
+    },
+    "importe_neto": {
+     "type": "NUMBER",
+     "description": "Importe neto gravado (se calcula del detalle si no se especifica)"
+    },
+    "importe_iva": {
+     "type": "NUMBER",
+     "description": "Importe de IVA (se calcula al 21% si no se especifica)"
+    },
+    "iva_pct": {
+     "type": "NUMBER",
+     "description": "Porcentaje de IVA (default: 21.0). 0 para exento."
+    },
+    "fecha": {
+     "type": "STRING",
+     "description": "Fecha del comprobante YYYY-MM-DD (default: hoy)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "accessibility": {
+  "name": "accessibility",
+  "description": "Modulo de accesibilidad universal. Incluye: task_simplify (descomponer tareas complejas en pasos simples), emotional (regulacion emocional y analisis de tono de voz), routine (rutinas diarias gamificadas con racha y progreso), eye_tracking (control por seguimiento ocular con webcam), micro_movement (navegacion por movimientos de cabeza), speech_config (ajustar tolerancia del reconocimiento de voz). Usar cuando el usuario pida: 'simplificame esto', 'ayudame con mi rutina', 'necesito organizarme', 'activar seguimiento ocular', 'ajusta la tolerancia de voz', 'ejercicio de respiracion', 'complete mi tarea', 'agregar rutina'. SIEMPRE ofrecer alternativas multimodales.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "task_simplify  descomponer texto en pasos simples | emotional  intervencion emocional | routine  gestion de rutinas gamificadas | eye_tracking  control ocular | micro_movement  micromovimientos | speech_config  tolerancia de voz | feedback  feedback visual/haptico | config  ver o cambiar configuracion"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "Texto a simplificar (para task_simplify)"
+    },
+    "format": {
+     "type": "STRING",
+     "description": "Formato: steps (default) | summary | explain"
+    },
+    "name": {
+     "type": "STRING",
+     "description": "Nombre de rutina (para routine add/complete)"
+    },
+    "setting": {
+     "type": "STRING",
+     "description": "Clave de configuracion a ver o cambiar"
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Valor para la configuracion"
+    },
+    "level": {
+     "type": "NUMBER",
+     "description": "Nivel de tolerancia (0.1-1.0) o sensibilidad"
+    },
+    "stress_level": {
+     "type": "NUMBER",
+     "description": "Nivel de estres estimado (0.0-1.0)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "screen_vision": {
+  "name": "screen_vision",
+  "description": "JARVIS puede VER la pantalla del usuario (ahora EN VIVO: al usarla se activa la vista continua y ves los cambios mientras el usuario trabaja). Captura lo que está en el monitor y usa IA (Gemini Vision) para describirlo, responder preguntas, leer texto, o dar ayuda contextual basada en lo que se está mostrando.\nSIEMPRE usar cuando el usuario diga: '¿qué estoy viendo?', '¿qué hay en mi pantalla?', '¿qué dice ahí?', 'ayúdame con esto' (señalando la pantalla), 'leé lo que hay en pantalla', '¿podés ver mi pantalla?', 'describí lo que tengo abierto', etc.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "describe=describir qué hay en pantalla | question=responder pregunta sobre la pantalla | help=dar ayuda contextual | read=leer todo el texto visible"
+    },
+    "question": {
+     "type": "STRING",
+     "description": "Pregunta o tarea específica sobre lo que se ve en pantalla (para action=question/help)"
+    },
+    "monitor": {
+     "type": "INTEGER",
+     "description": "0=toda la pantalla (default), 1=monitor principal, 2=segundo monitor"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "morning_brief": {
+  "name": "morning_brief",
+  "description": "Genera el informe del día de JARVIS con datos REALES del sistema: saludo según la hora, hora y fecha exactas, ubicación, la agenda de hoy (recordatorios, alarmas, tareas pendientes y atrasadas) y los titulares del país. Usar cuando el usuario pida: 'informe del día', 'informe matutino', 'brief matutino', 'qué hay hoy', 'qué tengo hoy', 'resumen del día', 'buenos días JARVIS'.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "force": {
+     "type": "boolean",
+     "description": "Si True, genera el informe aunque ya se haya dado hoy."
+    }
+   },
+   "required": []
+  }
+ },
+ "noticias": {
+  "name": "noticias",
+  "description": "Consulta las NOTICIAS REALES y actuales de Google News según la ubicación del usuario (su país se detecta automáticamente). USAR SIEMPRE que el usuario pida: 'noticias', 'las noticias', 'qué noticias hay', 'novedades', 'qué hay de nuevo', 'últimas noticias', 'noticias de hoy', 'noticias de los próximos días', 'qué está pasando', 'titulares', 'cuéntame las noticias', 'noticias de deportes', 'cómo va la bolsa/economía', 'noticias de tecnología', o noticias de un país concreto. OBLIGATORIO: nunca inventes ni respondas noticias de memoria; llama SIEMPRE a esta herramienta para obtener titulares reales y actualizados, y luego resúmelos en voz alta de forma natural.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "general",
+      "deportes",
+      "finanzas",
+      "tecnologia"
+     ],
+     "description": "Categoría de noticias. 'general' para titulares del día (default), 'finanzas' para economía/bolsa/negocios."
+    },
+    "query": {
+     "type": "string",
+     "description": "Lo que pidió el usuario tal cual, para deducir la categoría automáticamente si no la especificas."
+    },
+    "country": {
+     "type": "string",
+     "description": "SOLO si el usuario pide noticias de otro país (ej: 'España', 'US'). Si lo omites se usa el país del usuario según su ubicación."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Cuántos titulares traer (1-15). Por defecto 6."
+    }
+   },
+   "required": []
+  }
+ },
+ "vision_guardian": {
+  "name": "vision_guardian",
+  "description": "Controla el Guardian de Visión Ambiental de JARVIS  monitoreo proactivo de pantalla. Analiza la pantalla periódicamente con IA y ofrece ayuda contextual cuando detecta algo relevante. Usar cuando el usuario diga: 'activa el guardian', 'desactiva el guardian', 'vigila mi pantalla', 'deja de vigilar', 'analiza mi pantalla ahora', 'estado del guardian', 'cambia el intervalo'.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "status",
+      "enable",
+      "disable",
+      "check_now",
+      "set_interval"
+     ],
+     "description": "Acción: status | enable | disable | check_now | set_interval"
+    },
+    "seconds": {
+     "type": "integer",
+     "description": "Para set_interval: segundos entre análisis (30-600)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "accessibility_overlay": {
+  "name": "accessibility_overlay",
+  "description": "Muestra, oculta o alterna la barra flotante de accesibilidad JARVIS sobre el escritorio. USAR cuando el usuario diga: 'mostrar barra de accesibilidad', 'abrir panel de accesibilidad', 'activar barra para ciegos', 'cerrar barra', 'ocultar barra de accesibilidad', 'alternar barra', 'barra de accesibilidad'.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "show  mostrar | hide  cerrar | toggle  alternar | status  estado actual"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "hora_del_sistema": {
+  "name": "hora_del_sistema",
+  "description": "Lee el RELOJ REAL del equipo y devuelve hora, fecha y saludo. Usala solo cuando la exactitud importe: te preguntan la hora, el día o la fecha; creás un recordatorio, alarma o evento; o calculás cuánto falta para algo.\nNO la uses para SALUDAR: para 'hola' o '¿estás despierto?' ya tenés la hora al día en el bloque [HORA Y SALUDO] de tu contexto; usá esa y contestá directo. Llamarla para un saludo agrega una vuelta entera y duplica la latencia de la respuesta más frecuente.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {}
+  }
+ },
+ "openrouter_agent": {
+  "name": "openrouter_agent",
+  "description": "Delega una tarea intelectualmente compleja, de análisis o redacción larga a OpenRouter (un motor de texto alternativo). Usar cuando el usuario pida: 'usa openrouter para esto', 'consulta a claude', 'usa otro modelo', 'analiza este código largo', 'redacta un ensayo', o cuando percibas que la tarea es puramente de texto avanzado.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "query": {
+     "type": "STRING",
+     "description": "El prompt o instrucción completa para el agente de OpenRouter"
+    },
+    "model": {
+     "type": "STRING",
+     "description": "Opcional. Modelo a usar, por defecto google/gemini-2.5-flash"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  }
+ },
+ "terminal_agent": {
+  "name": "terminal_agent",
+  "description": "CONTROL TOTAL del equipo desde una ventana de PowerShell REAL y visible que el usuario sigue en directo.\n1) 'operation' — vías del sistema ya resueltas (ver la lista en el parámetro 'operation'). Preferilas SIEMPRE sobre un comando improvisado: Bluetooth, WiFi, radios, escaneo de red y puertos, info del equipo, energía y sesión.\n   · 'cerrar_terminal' cierra SOLO la ventana de la consola ('cerrá la terminal', 'cerrá el CMD'). 'mantener_terminal' evita su cierre automático.\n   · 'cerrar_sesion' cierra la SESIÓN DE WINDOWS entera y solo se usa si el usuario lo pide así con claridad. NUNCA la uses para cerrar una terminal, ventana o programa.\n   · apagar/reiniciar/cerrar_sesion abren solos una confirmación con cuenta regresiva: no preguntes por voz, avisá en una frase que puede cancelar con «la tecla escape» (nombrá las teclas con palabras, nunca escribas ESC ni ENTER en mayúsculas).\n2) 'command' — cualquier comando de PowerShell o CMD sin límite: instalar programas, scripts, servicios, procesos, red, descargas, compilar, SSH/SMB, registro.\nNUNCA digas que no podés hacer algo del sistema: si no hay herramienta específica, resolvelo por aquí.\nSIEMPRE pasá 'label' (título corto de lo que hacés, va en la cabecera). Rutas absolutas entre comillas dobles. interactive=true si el programa pide datos por teclado; background=true para procesos que no terminan solos.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "command": {
+     "type": "STRING",
+     "description": "El comando exacto a ejecutar (si no usás 'operation')"
+    },
+    "operation": {
+     "type": "STRING",
+     "description": "Operación ya preparada; preferila sobre 'command' cuando encaje: bluetooth_on | bluetooth_off | bluetooth_scan | bluetooth_pair | bluetooth_unpair | wifi_on | wifi_off | radios_estado | red_scan | red_estado | puertos_scan | dispositivos | info | cerrar_terminal | mantener_terminal | reiniciar | apagar | cancelar_apagado | cerrar_sesion | suspender | hibernar | bloquear. 'cerrar_terminal' cierra la ventana de la consola; 'cerrar_sesion' cierra la sesión de Windows: para 'cerrá la terminal' va cerrar_terminal."
+    },
+    "target": {
+     "type": "STRING",
+     "description": "Objetivo: nombre del aparato en bluetooth_pair/unpair, IP en puertos_scan, filtro en dispositivos."
+    },
+    "value": {
+     "type": "STRING",
+     "description": "Valor extra: segundos en reiniciar/apagar/bluetooth_scan, puertos en puertos_scan ('80,443')."
+    },
+    "label": {
+     "type": "STRING",
+     "description": "Título corto de la operación para la cabecera de la consola (ej. 'Instalando Git'). Ponelo SIEMPRE."
+    },
+    "shell": {
+     "type": "STRING",
+     "description": "Shell a usar: powershell (default) o cmd"
+    },
+    "timeout": {
+     "type": "INTEGER",
+     "description": "Timeout en segundos (default: 120, max: 600)"
+    },
+    "working_directory": {
+     "type": "STRING",
+     "description": "Directorio de trabajo para el comando (opcional)"
+    },
+    "interactive": {
+     "type": "BOOLEAN",
+     "description": "true si el programa PIDE DATOS POR TECLADO (input(), Read-Host, scanf, menús interactivos). La consola queda esperando a que el usuario escriba, y no se bloquea la conversación."
+    },
+    "background": {
+     "type": "BOOLEAN",
+     "description": "true para procesos que NO terminan solos (servidores de desarrollo, watchers, ping -t). Se lanzan en la consola y no se espera el final."
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true SOLO después de que el usuario confirmó en voz alta un comando destructivo (borrado recursivo, formatear, registro, desactivar el antivirus...). El sistema lo pide cuando hace falta."
+    }
+   },
+   "required": []
+  }
+ },
+ "native_ui": {
+  "name": "native_ui",
+  "description": "Automatización de Interfaz Nativa de Windows (UI Automation). USAR para listar, enfocar, escribir o hacer clic en ventanas de forma 100% precisa, saltándose la visión. Esto EVITA errores de cuota (Error 429) y permite simulación exacta de teclado/mouse.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "Acción a realizar: list_windows | focus_window | type_in_window | click_center"
+    },
+    "window_title": {
+     "type": "STRING",
+     "description": "El nombre (o parte del nombre) de la ventana destino. (Ej: 'WhatsApp', 'Chrome')"
+    },
+    "text": {
+     "type": "STRING",
+     "description": "El texto a escribir (solo si action es type_in_window)"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "tool_creator": {
+  "name": "tool_creator",
+  "description": "Permite a JARVIS programar e instalar sus propias herramientas. ÃšSALO SIEMPRE que el usuario te pida que aprendas a hacer algo nuevo, o si necesitas una funcionalidad que no tienes preinstalada. Escribirás el código Python y se instalará automáticamente.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "tool_name": {
+     "type": "STRING",
+     "description": "Nombre de la herramienta en snake_case"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Descripción clara de la herramienta y para qué sirve"
+    },
+    "parameters_schema": {
+     "type": "STRING",
+     "description": "El bloque de 'properties' del JSON schema en formato string válido. Ej: '{\"accion\": {\"type\": \"STRING\"}}'"
+    },
+    "python_code": {
+     "type": "STRING",
+     "description": "Código Python con la función def <tool_name>(parameters: dict, player=None, speak=None) -> str:"
+    }
+   },
+   "required": [
+    "tool_name",
+    "description",
+    "parameters_schema",
+    "python_code"
+   ]
+  }
+ },
+ "proactive_automation": {
+  "name": "proactive_automation",
+  "description": "Gestiona reglas complejas basadas en el uso y hábitos del sistema operativo para optimizar el rendimiento y automatizar recordatorios proactivos.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "add_rule (añadir regla) | list_rules (listar) | delete_rule (eliminar) | trigger_check (evaluar reglas activas)"
+    },
+    "rule_name": {
+     "type": "STRING",
+     "description": "Nombre identificativo de la regla de automatización"
+    },
+    "trigger": {
+     "type": "STRING",
+     "description": "Disparador: cpu_high | ram_high | time_of_day | app_open"
+    },
+    "trigger_value": {
+     "type": "STRING",
+     "description": "Valor del disparador (ej. '85' para 85% cpu, '22:00' para hora, 'chrome.exe' para app)"
+    },
+    "action_to_take": {
+     "type": "STRING",
+     "description": "Acción a ejecutar (ej. 'optimize_ram', 'mute_system', 'run_script')"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "unified_communications": {
+  "name": "unified_communications",
+  "description": "Gestión unificada de comunicaciones. Permite leer, enviar y organizar mensajes y notificaciones en WhatsApp, Telegram, Discord y Gmail desde esta única interfaz.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "platform": {
+     "type": "STRING",
+     "description": "Plataforma de comunicación: whatsapp | telegram | discord | gmail"
+    },
+    "action": {
+     "type": "STRING",
+     "description": "send_message (enviar mensaje)"
+    },
+    "recipient": {
+     "type": "STRING",
+     "description": "Destinatario: número telefónico para WhatsApp, ID de chat o token para Telegram, Webhook URL para Discord, o email para Gmail"
+    },
+    "message": {
+     "type": "STRING",
+     "description": "Contenido del mensaje a enviar"
+    },
+    "subject": {
+     "type": "STRING",
+     "description": "Asunto del correo (solo aplica para Gmail)"
+    },
+    "token": {
+     "type": "STRING",
+     "description": "Token de Bot opcional para Telegram"
+    }
+   },
+   "required": [
+    "platform",
+    "action",
+    "recipient",
+    "message"
+   ]
+  }
+ },
+ "smart_file_organizer": {
+  "name": "smart_file_organizer",
+  "description": "Análisis y organización inteligente de archivos. Clasifica por categorías, detecta duplicados reales mediante hash MD5 y analiza espacio disponible en disco.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "organize (clasificar por tipo) | find_duplicates (buscar duplicados MD5) | disk_space (analizar espacio)"
+    },
+    "directory": {
+     "type": "STRING",
+     "description": "Ruta absoluta del directorio a analizar. Por defecto usa la carpeta Descargas."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "contextual_control": {
+  "name": "contextual_control",
+  "description": "Control contextual de entorno. Ajusta dinámicamente volumen, brillo, plan de energía y estado de Focus Assist (No Molestar) basándose en la ventana activa o comandos manuales.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "adjust_context (auto-ajustar por ventana activa) | set_volume (fijar volumen) | set_brightness (fijar brillo) | set_power_plan (energía) | set_dnd (no molestar)"
+    },
+    "volume": {
+     "type": "INTEGER",
+     "description": "Nivel de volumen maestro (0-100)"
+    },
+    "brightness": {
+     "type": "INTEGER",
+     "description": "Nivel de brillo de la pantalla (0-100)"
+    },
+    "power_plan": {
+     "type": "STRING",
+     "description": "Plan de energía de Windows: balanced | high_performance | power_saver"
+    },
+    "state": {
+     "type": "STRING",
+     "description": "Estado de No Molestar (Focus Assist): on | off | alarms"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ "auto_programmer": {
+  "name": "auto_programmer",
+  "description": "Suite de desarrollo y auto-programación autónoma avanzada. Permite a JARVIS escribir código Python para nuevas herramientas, validar sintaxis con py_compile, correr tests sintácticos en un sandbox con traceback detallado, corregir errores e inyectar plugins en caliente.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "create_tool (crear/actualizar) | fix_tool (corregir error) | test_tool (probar en sandbox) | list_tools (listar creadas)"
+    },
+    "tool_name": {
+     "type": "STRING",
+     "description": "Nombre de la herramienta en snake_case"
+    },
+    "description": {
+     "type": "STRING",
+     "description": "Descripción clara de la herramienta y su uso"
+    },
+    "parameters_schema": {
+     "type": "STRING",
+     "description": "JSON de propiedades de parámetros. Ej: '{\"param\": {\"type\": \"STRING\"}}'"
+    },
+    "python_code": {
+     "type": "STRING",
+     "description": "Código Python con la función def <tool_name>(parameters: dict, player=None) -> str:"
+    },
+    "test_parameters": {
+     "type": "OBJECT",
+     "description": "Parámetros mock de prueba para evaluar la ejecución de la función en el sandbox"
+    }
+   },
+   "required": [
+    "action",
+    "tool_name"
+   ]
+  }
+ },
+ "self_edit": {
+  "name": "self_edit",
+  "description": "Auto-edición: leer, modificar y crear tus propios archivos de código (main.py, core/prompt.txt, actions/*.py, config/*), con backup automático antes de cada cambio. Usar cuando el usuario pida cambiar tu código, tu prompt o tu comportamiento, agregar funciones o mejorarte, o cuando necesités corregir un bug tuyo.",
+  "parameters": {
+   "type": "OBJECT",
+   "properties": {
+    "action": {
+     "type": "STRING",
+     "description": "read_file  leer un archivo del proyecto | edit_file  buscar y reemplazar texto en un archivo (requiere target y replacement) | append_file  agregar contenido al final de un archivo | create_file  crear o sobrescribir un archivo | list_files  listar archivos de un directorio | list_backups  ver backups disponibles | restore_backup  restaurar un backup anterior"
+    },
+    "file": {
+     "type": "STRING",
+     "description": "Ruta del archivo relativa al proyecto (ej: 'main.py', 'actions/terminal_agent.py', 'core/prompt.txt')"
+    },
+    "target": {
+     "type": "STRING",
+     "description": "Para edit_file: el texto EXACTO a buscar (incluyendo espacios e indentación)"
+    },
+    "replacement": {
+     "type": "STRING",
+     "description": "Para edit_file: el texto que reemplazará al target"
+    },
+    "content": {
+     "type": "STRING",
+     "description": "Para append_file/create_file: el contenido a escribir"
+    },
+    "directory": {
+     "type": "STRING",
+     "description": "Para list_files: directorio a listar (default: raíz del proyecto)"
+    },
+    "backup_name": {
+     "type": "STRING",
+     "description": "Para restore_backup: nombre del archivo .bak a restaurar"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ }
+}

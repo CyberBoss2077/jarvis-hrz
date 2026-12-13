@@ -1,0 +1,6 @@
+{
+  "gemini_api_keys": [
+    "PEGA_AQUI_TU_LLAVE_DE_GEMINI",
+    "(opcional) otra llave: el programa rota entre ellas si una se queda sin cupo"
+  ]
+}

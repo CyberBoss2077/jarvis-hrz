@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "JARVIS-HRZ",
+  "short_name": "JARVIS",
+  "description": "Tu asistente JARVIS desde el teléfono: háblale o escríbele, mira tu PC y contrólalo.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#03080d",
+  "theme_color": "#03080d",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Hablar con JARVIS", "short_name": "Voz", "url": "/?abrir=voz", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Escribirle a JARVIS", "short_name": "Chat", "url": "/?abrir=chat", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Ver mi PC", "short_name": "Mi PC", "url": "/?abrir=panel", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": { "title": "titulo", "text": "texto", "url": "enlace" }
+  }
+}

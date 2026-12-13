@@ -1,0 +1,22 @@
+# --- Runtime y binarios ---
+JARVIS-HRZ.exe
+_internal/
+datos/
+__pycache__/
+*.pyc
+*.log
+
+# --- SECRETOS Y DATOS PERSONALES: nunca subir ---
+config/llaves.json
+config/llaves.json.bak
+nucleo_jarvis/config/session.json
+nucleo_jarvis/config/api_keys.json
+nucleo_jarvis/config/habitos.json
+nucleo_jarvis/config/.webview/
+*.pem
+*.key
+
+# --- Blobs pesados: la app los descarga sola ---
+motor/vendor/stockfish_dl/sf.zip
+motor/vendor/stockfish_dl/*.exe
+nucleo_jarvis/config/vosk_model/
