@@ -47,14 +47,39 @@ Si vienes de la versión de pago: los archivos de Firebase (`firebase_plan.py`,
 
 ## Cómo usarlo
 
-La forma práctica hoy: **sobre una instalación de 4.0.2**. El código de la app se
-carga desde el disco, al lado del `.exe`, así que basta con copiar `motor/`,
-`memoria/` y `nucleo_jarvis/` encima de la carpeta instalada
-(`%LOCALAPPDATA%\Programs\JARVIS-HRZ`). No hace falta recompilar: editas un `.py`,
-abres el `.exe`, y el cambio ya está.
+### Desde el código (sin el .exe)
 
-Arrancar **solo desde este repo** todavía no se puede: el script de entrada va
-dentro del `.exe` y aquí no hay `requirements.txt`. Está en la lista de pendientes.
+```bash
+git clone https://github.com/CyberBoss2077/jarvis-hrz.git
+cd jarvis-hrz
+pip install -r requirements.txt
+playwright install chromium          # solo si vas a usar WhatsApp
+copy config\llaves.example.json config\llaves.json    # y pon tu clave de Gemini
+python main.py
+```
+
+Necesitas **Python 3.11 o superior** y **Windows**. El asistente controla el PC
+(ventanas, teclado, volumen, apps), así que buena parte de las herramientas son
+de Windows; en Linux o macOS arranca hasta el motor y ahí se queda.
+
+En el primer arranque se descarga solo el modelo de voz Vosk (~40 MB), para
+reconocer la palabra de activación sin enviar audio a ningún sitio.
+
+### Sobre una instalación existente de 4.0.2
+
+El código se carga desde el disco, al lado del `.exe`, así que basta con copiar
+`motor/`, `memoria/` y `nucleo_jarvis/` encima de la carpeta instalada. No hace
+falta recompilar: editas un `.py`, abres el `.exe`, y el cambio ya está.
+
+Hay un script que lo hace y respeta tus credenciales:
+
+```bash
+.\actualizar.ps1
+```
+
+**No hagas `git pull` dentro de la carpeta de la app**: `config/motor.json` está
+versionado, y el del repo viene vacío. Te borraría las contraseñas de aplicación
+de Gmail y el token de Telegram.
 
 ## Pendientes
 

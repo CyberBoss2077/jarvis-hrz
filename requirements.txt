@@ -1,0 +1,69 @@
+# Dependencias de VIERNES.
+#
+# Instalar con:   pip install -r requirements.txt
+#
+# Las versiones NO van clavadas a proposito: este proyecto se mueve rapido y
+# fijarlas obliga a tocar este archivo en cada actualizacion de cualquier
+# libreria. Si una version nueva rompe algo, clava esa sola con ==.
+#
+# Todos los nombres se comprobaron contra PyPI. Python 3.11 o superior.
+
+# ---- Interfaz ----
+pywebview                  # la ventana; en Windows necesita WebView2 instalado
+
+# ---- Modelo y voz ----
+google-genai               # Gemini Live: la conversacion
+edge-tts                   # voz de respaldo
+sounddevice                # microfono y altavoces
+numpy
+scipy
+vosk                       # palabra de activacion, en local; el modelo se baja solo
+
+# ---- Google (Gmail, Calendar, Drive) ----
+google-auth
+google-auth-oauthlib
+google-api-python-client
+
+# ---- Pantalla, camara y control del equipo ----
+mss                        # capturas de pantalla
+opencv-python              # camara y vision
+pillow
+pyautogui                  # raton y teclado
+pygetwindow
+pyperclip
+psutil
+send2trash
+
+# ---- Documentos ----
+python-docx
+python-pptx
+openpyxl
+reportlab
+fonttools
+qrcode
+docx2pdf                   # solo Windows: necesita Microsoft Word instalado
+
+# ---- Red y herramientas ----
+requests
+aiohttp
+cryptography               # certificado del servidor del telefono
+ddgs                       # busqueda web
+duckduckgo-search          # el nombre anterior de ddgs; algunos modulos aun lo importan
+youtube-transcript-api
+imageio-ffmpeg
+python-dateutil
+tzlocal
+playwright                 # WhatsApp Web; tras instalar: playwright install chromium
+
+# ---- Solo Windows ----
+# Control de volumen por aplicacion y automatizacion de ventanas nativas.
+# El marcador evita que pip falle al instalar en Linux o macOS.
+comtypes;      sys_platform == "win32"
+pycaw;         sys_platform == "win32"
+uiautomation;  sys_platform == "win32"
+
+# ---- Opcional ----
+# Cancelacion de eco acustico. motor/audio_io.py la importa dentro de un try y
+# sigue sin ella, asi que no instalarla no rompe nada: solo se nota si usas
+# altavoces en vez de auriculares.
+aec-audio-processing
