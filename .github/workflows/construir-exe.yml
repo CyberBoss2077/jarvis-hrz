@@ -67,14 +67,29 @@ jobs:
           if (-not (Test-Path "dist/VIERNES/nucleo_jarvis/assets/interfaz.html")) { throw "Falta el codigo de la app" }
           "{0:N0} MB" -f ((Get-ChildItem dist/VIERNES -Recurse | Measure-Object Length -Sum).Sum / 1MB)
 
-      - name: Comprimir
-        run: Compress-Archive -Path "dist/VIERNES/*" -DestinationPath "VIERNES-windows.zip"
+      - name: Construir el instalador
+        # Inno Setup viene en la imagen de windows-latest; si algun dia deja de
+        # venir, se instala solo. Es el mismo empaquetador que usaba la version
+        # original (ver LEEME-COPIA.md).
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "instalador.iss"
+          if (-not (Test-Path "salida/VIERNES-Instalador.exe")) { throw "No se genero el instalador" }
+          "Instalador: {0:N0} MB" -f ((Get-Item salida/VIERNES-Instalador.exe).Length / 1MB)
+
+      - name: Comprimir (alternativa portable, sin instalar)
+        run: Compress-Archive -Path "dist/VIERNES/*" -DestinationPath "VIERNES-windows-portable.zip"
 
       # Queda descargable desde la propia ejecucion, con etiqueta o sin ella.
       - uses: actions/upload-artifact@v4
         with:
           name: VIERNES-windows
-          path: VIERNES-windows.zip
+          path: |
+            salida/VIERNES-Instalador.exe
+            VIERNES-windows-portable.zip
           retention-days: 30
 
       # Se publica como Release si se lanzo con una etiqueta, o si en el boton
@@ -88,9 +103,28 @@ jobs:
         with:
           tag_name: ${{ inputs.version || github.ref_name }}
           name: ${{ inputs.version || github.ref_name }}
-          files: VIERNES-windows.zip
+          files: |
+            salida/VIERNES-Instalador.exe
+            VIERNES-windows-portable.zip
           body: |
-            Descarga `VIERNES-windows.zip`, descomprimelo y ejecuta `VIERNES.exe`.
+            ## Instalar
+
+            Descarga **`VIERNES-Instalador.exe`** (el primero de la lista de abajo)
+            y abrelo. Eso es todo.
+
+            > Los dos archivos llamados **"Source code"** son el codigo fuente que
+            > GitHub adjunta solo. **No sirven para instalar**: ignoralos.
+
+            Windows dira que es de un editor desconocido: *Mas informacion* >
+            *Ejecutar de todas formas*. Pasa con cualquier programa sin firma de
+            pago. No pide permisos de administrador.
+
+            En el primer arranque te pedira una clave de Gemini, que es gratis:
+            la sacas en https://aistudio.google.com/apikey
 
             Necesita Windows 10 u 11 con WebView2 (ya viene en Windows 11).
-            En el primer arranque te pedira tu clave de Gemini.
+
+            ## Alternativa portable
+
+            `VIERNES-windows-portable.zip`, si prefieres no instalar nada.
+            Descomprimelo **entero** y ejecuta `VIERNES.exe` de dentro.

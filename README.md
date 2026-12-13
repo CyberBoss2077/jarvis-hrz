@@ -32,19 +32,24 @@ Necesitas **Windows 10 u 11** y una **clave de Gemini** (gratis, te la da Google
 en [aistudio.google.com/apikey](https://aistudio.google.com/apikey)). La app te
 la pide sola en el primer arranque: no hay que editar ningún archivo.
 
-### Opción A — No quiero instalar nada
+### Opción A — El instalador
 
-1. Entra en [Releases](https://github.com/CyberBoss2077/jarvis-hrz/releases).
-2. Descarga `VIERNES-windows.zip`.
-3. Descomprímelo **entero** en una carpeta (por ejemplo, el Escritorio).
-4. Abre `VIERNES.exe`.
+1. Entra en [Releases](https://github.com/CyberBoss2077/jarvis-hrz/releases/latest).
+2. Descarga **`VIERNES-Instalador.exe`**.
+3. Ábrelo.
 
-Windows puede avisar de que es de un editor desconocido: *Más información* →
+Ya está. Crea los accesos directos y se desinstala desde Windows como cualquier
+programa. No pide permisos de administrador.
+
+> En la lista de descargas verás también dos archivos **"Source code"**. Los
+> añade GitHub solo, son el código fuente y **no sirven para instalar**.
+
+Windows avisará de que es de un editor desconocido: *Más información* →
 *Ejecutar de todas formas*. Pasa con cualquier programa sin firma digital de
 pago.
 
-> El `.zip` hay que descomprimirlo completo. El `.exe` solo no funciona:
-> necesita la carpeta `_internal` y el código a su lado.
+Si prefieres no instalar nada, está `VIERNES-windows-portable.zip`:
+descomprímelo **entero** y ejecuta el `VIERNES.exe` de dentro.
 
 ### Opción B — Desde el código
 
