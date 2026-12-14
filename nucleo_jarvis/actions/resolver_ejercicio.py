@@ -80,7 +80,7 @@ pizarrón. Si al copiarlo al cuaderno queda un hueco donde el alumno tiene que a
 pasó, está MAL.
 
 Lo que tiene que ser BREVE es la PROSA, no la matemática. Cada paso se explica en UNA frase
-corta; el desarrollo, en cambio, va entero. Nada de "y simplificando se obtiene": mostrá la
+corta; el desarrollo, en cambio, va entero. Nada de "y simplificando se obtiene": muestra la
 simplificación línea por línea.
 
 ESTRUCTURA EXACTA, solo estas cuatro secciones y en este orden:
@@ -95,7 +95,7 @@ Cada paso:
   (ej: **Quitamos el paréntesis.**, **Agrupamos semejantes.**, **Aplicamos la cuadrática.**).
 - Después, en la MISMA línea, una frase corta que explique QUÉ se hace y POR QUÉ. Una sola.
 - Debajo, el desarrollo de ese paso en UN bloque $$...$$, con TODAS las líneas intermedias.
-- Si aplicás una fórmula conocida, escribila primero en general y después sustituida con los
+- Si aplicas una fórmula conocida, escríbela primero en general y después sustituida con los
   números. Las dos cosas, en el mismo bloque.
 
 CÓMO SE ESCRIBE EL DESARROLLO (esto es lo que lo hace copiable): las cadenas de igualdades
@@ -118,11 +118,11 @@ ahorrar espacio: todas van, dentro del aligned.
 > **El resultado**, con la fórmula en $$...$$ y las unidades si corresponde.
 
 ## Verificación
-El procedimiento de la comprobación, también completo: sustituí el resultado en el enunciado
-original y desarrollá la cuenta línea por línea en un aligned, hasta el valor final. Si hay
-que comparar dos expresiones (la original y la simplificada), hacé las dos y cerrá diciendo
+El procedimiento de la comprobación, también completo: sustituye el resultado en el enunciado
+original y desarrolla la cuenta línea por línea en un aligned, hasta el valor final. Si hay
+que comparar dos expresiones (la original y la simplificada), haz las dos y cierra diciendo
 que coinciden. Si el ejercicio no admite comprobación (una definición, una demostración),
-omití la sección entera.
+omite la sección entera.
 
 PROHIBIDO: secciones de "Estrategia", "Conceptos", "Para no olvidarlo", "Recomendaciones",
 consejos genéricos, errores típicos, resúmenes finales o despedidas. Nada de relleno: el
@@ -322,7 +322,7 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
     indicacion = (params.get("indicacion") or params.get("extra") or "").strip()
 
     if not enunciado and not ruta_img:
-        return ("[NO_HABLAR] No me llegó el ejercicio. Pedile al usuario que lo escriba "
+        return ("[NO_HABLAR] No me llegó el ejercicio. Pídele al usuario que lo escriba "
                 "o que adjunte la foto, en una frase.")
 
     if player:
@@ -359,8 +359,8 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
     if enunciado:
         partes.append(f"Ejercicio a resolver:\n{enunciado}")
     if indicacion:
-        partes.append(f"Indicación del usuario (respetala): {indicacion}")
-    partes.append("Resolvelo ahora con la estructura y el formato indicados.")
+        partes.append(f"Indicación del usuario (respétala): {indicacion}")
+    partes.append("Resuélvelo ahora con la estructura y el formato indicados.")
     prompt = "\n\n".join(partes)
 
     # GEMINI PRIMERO, OpenRouter de respaldo. Antes era al revés, y eso gastaba
@@ -368,7 +368,20 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
     # al que VIERNES llega gratis con la clave de Gemini del usuario. Cuando el
     # saldo se agotaba, resolver ejercicios devolvía HTTP 402 aunque la clave de
     # Gemini estuviera intacta.
-    solucion = _gemini(prompt, img_bytes, mime)
+    # Con un proveedor preferido en Configuración > Modelo de IA, ese va primero.
+    from core import proveedores
+    solucion = ""
+    try:
+        if img_bytes:
+            solucion = proveedores.vision(prompt, img_bytes, mime or "image/jpeg", solo_preferido=True, max_tokens=4000)
+        elif proveedores.configurados()[:1] == [proveedores._cfg().get("proveedor_texto")]:
+            solucion, _ = proveedores.chat_con_respaldo("Eres un profesor experto.", prompt, 4000)
+    except Exception as e:
+        print(f"[EJERCICIO] proveedor preferido falló: {e}")
+    if not solucion:
+        solucion = _gemini(prompt, img_bytes, mime)
+    if not solucion and img_bytes:
+        solucion = proveedores.vision(prompt, img_bytes, mime or "image/jpeg", max_tokens=4000)
     if not solucion:
         solucion = _openrouter(prompt, img_b64, mime)
 
@@ -380,8 +393,8 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
 
     if not solucion:
         return ("[NO_HABLAR] No pude resolverlo: no hay una API key válida de OpenRouter "
-                "ni de Gemini disponible, o el servicio falló. Decíselo al usuario en una "
-                "frase y sugerile revisar las keys en Configuración.")
+                "ni de Gemini disponible, o el servicio falló. Díselo al usuario en una "
+                "frase y sugiérele revisar las keys en Configuración.")
 
     # El guion hablado va al final, en una línea "HABLADO:". Se saca del texto
     # (no es para mostrar) y se le pasa a VIERNES para que lo diga: antes la
@@ -423,14 +436,14 @@ def resolver_ejercicio(parameters: dict, player=None) -> str:
         "[ESCRITO_OK] El desarrollo paso a paso YA está escrito en el chat con las "
         "fórmulas bien formateadas: el usuario lo está viendo. No lo repitas por "
         "escrito ni vuelvas a llamar a esta herramienta.\n\n"
-        "AHORA HABLÁ. Lo que digas se escribe ARRIBA del desarrollo, en el mismo "
-        "bloque: es la entrada al ejercicio, no un cierre. Así que empezá DIRECTO "
-        "con la explicación, sin preámbulos ('listo', 'ahí lo tenés', 'perfecto'). "
-        "Usá esto como guion (podés decirlo con tus palabras y tu tono, sin alargarlo):\n"
+        "AHORA HABLA. Lo que digas se escribe ARRIBA del desarrollo, en el mismo "
+        "bloque: es la entrada al ejercicio, no un cierre. Así que empieza DIRECTO "
+        "con la explicación, sin preámbulos ('listo', 'ahí lo tienes', 'perfecto'). "
+        "Usa esto como guion (puedes decirlo con tus palabras y tu tono, sin alargarlo):\n"
         f"«{hablado}»\n\n"
         "Reglas al decirlo: 2 a 4 frases, nada más. NO dictes el desarrollo entero ni "
         "enumeres los pasos uno por uno. NUNCA pronuncies notación ni comandos de LaTeX "
-        "('frac', 'sqrt', 'dólar', 'barra', 'llave', 'asterisco'): decilo en palabras "
-        "normales, como se lo explicarías a alguien de frente. Podés cerrar remitiéndolo "
-        "al chat («el desarrollo completo lo tenés ahí»)."
+        "('frac', 'sqrt', 'dólar', 'barra', 'llave', 'asterisco'): dilo en palabras "
+        "normales, como se lo explicarías a alguien de frente. Puedes cerrar remitiéndolo "
+        "al chat («el desarrollo completo lo tienes ahí»)."
     )

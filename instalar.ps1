@@ -115,7 +115,8 @@ Bien "Listas"
 # ventana negra, igual que con un .exe normal.
 if (-not $SinAccesos) {
     Paso "Creando accesos directos"
-    $icono = Join-Path $CARPETA "nucleo_jarvis\assets\img\logo-IA.ico"
+    # Nombre propio para los accesos: Windows guarda en caché el ícono por ruta y no vería el cambio.
+    $icono = Join-Path $CARPETA "nucleo_jarvis\assets\img\viernes.ico"
     $shell = New-Object -ComObject WScript.Shell
     # GetFolderPath da el escritorio real aunque OneDrive lo haya movido.
     foreach ($sitio in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {

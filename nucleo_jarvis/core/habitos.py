@@ -1,14 +1,14 @@
-"""core/habitos.py — Lo que VIERNES aprende de cómo usás el equipo.
+"""core/habitos.py — Lo que VIERNES aprende de cómo usas el equipo.
 
 Qué es y qué NO es
 ------------------
-Es un modelo ESTADÍSTICO: cuenta qué hacés, a qué hora y qué día, y con eso
-responde tres preguntas concretas — qué solés hacer a esta hora, qué usás más, y
+Es un modelo ESTADÍSTICO: cuenta qué haces, a qué hora y qué día, y con eso
+responde tres preguntas concretas — qué sueles hacer a esta hora, qué usas más, y
 qué fue lo último de cada cosa. No es una red neuronal, y es a propósito: con los
 datos de una sola persona una red no tendría de dónde aprender, tardaría en
 entrenar y, lo peor, no se podría explicar por qué sugiere algo. Un histograma
 por franja horaria acierta desde el tercer dato, cuesta microsegundos y siempre
-se puede justificar. Para «VIERNES ya sabe que a esta hora abrís el editor» es
+se puede justificar. Para «VIERNES ya sabe que a esta hora abres el editor» es
 exactamente la herramienta correcta.
 
 La regla que lo hace útil en vez de molesto
@@ -90,7 +90,7 @@ def _migrar(datos: dict) -> dict:
 
     v1 guardaba `ultimos` como texto plano ("magia álvaro soler") y no anotaba en
     QUÉ se reprodujo. Eso causaba un fallo muy concreto: se pedía una canción y
-    sonaba en YouTube, después se pedía «poné algo de música» y salía por
+    sonaba en YouTube, después se pedía «pon algo de música» y salía por
     Spotify, porque el medio no se había guardado en ninguna parte. Al migrar el
     medio queda desconocido —no se puede adivinar hacia atrás—, pero la
     estructura ya lo admite y la próxima reproducción lo anota.
@@ -267,7 +267,7 @@ def registrar(tipo: str, detalle: str = "", medio: str = "",
     "spotify_control").
 
     El `medio` es la corrección de un fallo real: se pedía una canción, sonaba en
-    YouTube, y al pedir «poné algo de música» salía por Spotify. Repetir «lo de
+    YouTube, y al pedir «pon algo de música» salía por Spotify. Repetir «lo de
     antes» no es solo repetir el QUÉ, es repetirlo por el MISMO SITIO; si no, no
     es lo de antes.
     """
@@ -355,7 +355,7 @@ def ultimo(tipo: str) -> str:
 # trabajar», «trabajemos» y «quiero trabajar un rato» caigan en la misma casilla
 # en vez de crear tres entradas con una sola observación cada una.
 _VACIAS = {
-    "viernes", "por", "favor", "quiero", "quieres", "puedes", "podes", "podés",
+    "viernes", "por", "favor", "quiero", "quieres", "puedes", "podes", "puedes",
     "vamos", "vamo", "voy", "ir", "dale", "venga", "ahora", "ya", "un", "una",
     "unos", "unas", "poco", "poquito", "algo", "algun", "alguna", "el", "la",
     "los", "las", "de", "del", "al", "a", "y", "o", "que", "qué", "me", "mi",
@@ -372,9 +372,9 @@ _VACIAS = {
     "podrias", "podrías", "podria", "podría", "podrian", "podrían",
     "cosas", "algunas", "algunos", "poner", "ponerme", "pondrias", "pondrías",
     "quisiera", "gustaria", "gustaría", "seria", "sería", "estaria", "estaría",
-    "creo", "pienso", "digo", "dime", "decime", "dale", "oiga", "escucha",
-    "ayudame", "ayúdame", "ayuda", "porfa", "acaso", "tambien", "también",
-    "entonces", "pues", "osea", "mira", "mirá", "bien", "mejor", "otra", "otro",
+    "creo", "pienso", "digo", "dime", "dime", "dale", "oiga", "escucha",
+    "ayúdame", "ayúdame", "ayuda", "porfa", "acaso", "tambien", "también",
+    "entonces", "pues", "osea", "mira", "mira", "bien", "mejor", "otra", "otro",
     # Cierres y acuses de recibo. No son intenciones: son el final de una. Se
     # detectó probando «gracias, nada más», que generaba la clave «nada» y habría
     # quedado asociada a lo último que se hubiera ejecutado en ese turno.
@@ -649,7 +649,7 @@ def resumen_para_prompt(cuando: datetime | None = None) -> str:
                           f"{_franja(ahora.hour)} acabó haciendo:")
             for f in frases:
                 certeza = ("es su costumbre" if f["seguro"]
-                           else "solo lo hizo así una vez o dos: proponelo, no lo des por hecho")
+                           else "solo lo hizo así una vez o dos: proponlo, no lo des por hecho")
                 lineas.append(f"  · «{f['ejemplo']}» → {f['accion']} "
                               f"({f['veces']}x, {certeza})")
 
@@ -659,10 +659,10 @@ def resumen_para_prompt(cuando: datetime | None = None) -> str:
             # una búsqueda web y una lectura larga metidas en cada saludo.
             "CÓMO USARLO: SOLO para completar lo que te pida a medias («lo de "
             "siempre», «ponme lo de antes»). NUNCA llames una herramienta por tu "
-            "cuenta por esto: a un saludo o a una pregunta, respondé solo a eso. Repetir «lo de antes» es repetir el QUÉ y también el MEDIO "
-            "(la misma herramienta). Decí en una frase corta POR QUÉ elegís eso "
+            "cuenta por esto: a un saludo o a una pregunta, responde solo a eso. Repetir «lo de antes» es repetir el QUÉ y también el MEDIO "
+            "(la misma herramienta). Di en una frase corta POR QUÉ eliges eso "
             "(«te pongo lo último que escuchamos») para que sepa de dónde salió. "
-            "No recites este bloque, no digas que llevás la cuenta, no des cifras "
+            "No recites este bloque, no digas que llevas la cuenta, no des cifras "
             "y no afirmes nada que no esté acá."
         )
         return "\n".join(lineas) + "\n"
@@ -686,11 +686,11 @@ def como_texto() -> str:
         partes = [f"Llevo {n} costumbres observadas en {sesiones} sesiones."]
         ahora = costumbres_ahora()
         if ahora:
-            partes.append("A esta hora solés: "
+            partes.append("A esta hora sueles: "
                           + ", ".join(_frase(c) for c in ahora) + ".")
         top = mas_usado()
         if top:
-            partes.append("Lo que más hacés: "
+            partes.append("Lo que más haces: "
                           + ", ".join(f"{_frase(t)} ({t['total']} veces)" for t in top) + ".")
         return " ".join(partes)
     except Exception:
@@ -698,7 +698,7 @@ def como_texto() -> str:
 
 
 def olvidar_todo() -> str:
-    """Borra lo aprendido. El usuario tiene que poder decir «olvidá mis hábitos»."""
+    """Borra lo aprendido. El usuario tiene que poder decir «olvida mis hábitos»."""
     global _estado, _sucio
     try:
         with _lock:

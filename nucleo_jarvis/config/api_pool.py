@@ -42,10 +42,14 @@ def _config_path() -> Path:
 _FIELDS = {
     "gemini":     ("gemini_api_keys", "gemini_api_key"),
     "openrouter": ("openrouter_api_keys", "openrouter_api_key"),
+    # Proveedores con API compatible con OpenAI (core/proveedores.py).
+    # En "local" cada entrada es la dirección del servidor, no una clave.
+    **{p: (f"{p}_api_keys", f"{p}_api_key")
+       for p in ("openai", "xai", "deepseek", "groq", "mistral", "anthropic", "cohere", "local")},
 }
 
 # Índice de la clave activa por proveedor. Avanza al rotar.
-_active: dict[str, int] = {"gemini": 0, "openrouter": 0}
+_active: dict[str, int] = {p: 0 for p in _FIELDS}
 _lock = threading.Lock()
 
 

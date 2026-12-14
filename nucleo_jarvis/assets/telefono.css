@@ -1,19 +1,19 @@
 /* ============ Teléfono — emparejar VIERNES con el móvil (prefijo tel-) ============ */
 .panel-telefono {
-  --t-borde: rgba(102,112,133, .18); --t-borde-f: rgba(102,112,133, .45); --t-cian: #667085; --t-cian-f: #667085;
-  --t-texto: #e6f6fb; --t-sub: #7d9aa8; --t-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --t-borde: rgba(142, 142, 147, .18); --t-borde-f: rgba(142, 142, 147, .45); --t-cian: #8e8e93; --t-cian-f: #8e8e93;
+  --t-texto: #e3e3e3; --t-sub: #9b9b9f; --t-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   width: min(980px, 96vw); max-height: 92vh; padding: 0 !important; overflow: hidden auto; color: var(--t-texto);
-  background: radial-gradient(900px 500px at 75% -20%, rgba(102,112,133, .08), transparent 60%), #050d14;
-  border: 1px solid var(--t-borde-f); border-radius: 14px; box-shadow: 0 0 40px rgba(102,112,133, .12);
+  background: radial-gradient(900px 500px at 75% -20%, rgba(142, 142, 147, .08), transparent 60%), #131314;
+  border: 1px solid var(--t-borde-f); border-radius: 14px; box-shadow: 0 0 40px rgba(142, 142, 147, .12);
 }
 .panel-telefono [hidden] { display: none !important; }
 .panel-telefono button:focus-visible, .panel-telefono input:focus-visible { outline: 2px solid var(--t-cian-f); outline-offset: 2px; }
 .tel-badge { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; }
 .tel-cab { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 14px 22px; border-bottom: 1px solid var(--t-borde-f);
-  background: linear-gradient(90deg, rgba(102,112,133, .08), transparent 60%), #07141f; }
+  background: linear-gradient(90deg, rgba(142, 142, 147, .08), transparent 60%), #1b1b1c; }
 .tel-marca { display: flex; align-items: center; gap: 12px; }
 .tel-logo { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: var(--t-cian-f);
-  background: rgba(102,112,133, .1); border: 1px solid var(--t-borde-f); }
+  background: rgba(142, 142, 147, .1); border: 1px solid var(--t-borde-f); }
 .tel-logo svg { width: 20px; height: 20px; }
 .tel-marca h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .tel-marca span { font-size: 12px; color: var(--t-sub); }
@@ -30,7 +30,7 @@
 .tel-conex > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .tel-conex b { font-size: 13px; color: var(--t-texto); }
 .tel-conex span { font-size: 11px; color: var(--t-sub); }
-.tel-conex[data-estado="activo"] { border-color: var(--t-cian); background: rgba(102,112,133, .12); box-shadow: 0 0 12px rgba(102,112,133, .2); }
+.tel-conex[data-estado="activo"] { border-color: var(--t-cian); background: rgba(142, 142, 147, .12); box-shadow: 0 0 12px rgba(142, 142, 147, .2); }
 .tel-conex[data-estado="activo"] b { color: var(--t-cian-f); }
 .tel-punto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--t-sub); }
 .tel-conex[data-estado="activo"] .tel-punto { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
@@ -40,11 +40,11 @@
 .tel-conex[data-estado="habilitar"] .tel-punto { background: var(--t-cian-f); animation: tel-late 1.2s ease-in-out infinite; }
 @keyframes tel-late { 50% { opacity: .25; } }
 .tel-qr { position: relative; align-self: center; width: 280px; height: 280px; padding: 12px; border-radius: 12px; background: #fff;
-  box-shadow: 0 0 0 1px var(--t-cian), 0 0 30px rgba(102,112,133, .3); }
+  box-shadow: 0 0 0 1px var(--t-cian), 0 0 30px rgba(142, 142, 147, .3); }
 .tel-qr img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
-.tel-qr-espera { position: absolute; inset: 0; border-radius: 12px; background: #050d14; display: flex; flex-direction: column; align-items: center;
+.tel-qr-espera { position: absolute; inset: 0; border-radius: 12px; background: #131314; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 14px; color: var(--t-sub); font-size: 13px; text-align: center; padding: 20px; }
-.tel-qr-espera i { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(102,112,133, .2); border-top-color: var(--t-cian-f); animation: tel-giro .8s linear infinite; }
+.tel-qr-espera i { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(142, 142, 147, .2); border-top-color: var(--t-cian-f); animation: tel-giro .8s linear infinite; }
 @keyframes tel-giro { to { transform: rotate(360deg); } }
 .tel-url { display: flex; gap: 6px; align-items: center; }
 .tel-url code { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .45); border: 1px solid var(--t-borde);
@@ -53,7 +53,7 @@
   font: inherit; font-size: 12.5px; cursor: pointer; }
 .tel-url button:hover, .tel-btn-sec:hover { border-color: var(--t-cian); color: var(--t-cian-f); }
 /* El paso que espera algo del usuario (iniciar sesión / dar el permiso) se destaca. */
-.tel-btn-sec[data-accion="enlace"] { border-color: var(--t-cian); background: rgba(102,112,133, .14); color: var(--t-cian-f); font-weight: 600; }
+.tel-btn-sec[data-accion="enlace"] { border-color: var(--t-cian); background: rgba(142, 142, 147, .14); color: var(--t-cian-f); font-weight: 600; }
 .tel-enlace-sec { align-self: center; padding: 2px; border: 0; background: none; color: var(--t-sub); font: inherit; font-size: 11.5px;
   text-decoration: underline; cursor: pointer; }
 .tel-enlace-sec:hover { color: var(--t-cian-f); }
@@ -64,7 +64,7 @@
 .tel-pasos { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.75; }
 .tel-pasos b { color: var(--t-cian-f); font-weight: 600; }
 .tel-opcion { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13.5px; cursor: pointer; }
-.tel-opcion input { width: 18px; height: 18px; accent-color: #667085; }
+.tel-opcion input { width: 18px; height: 18px; accent-color: #8e8e93; }
 .tel-disp { display: flex; flex-direction: column; gap: 6px; }
 .tel-dev { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--t-borde); background: rgba(0, 0, 0, .3); }
 .tel-dev .ico { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: var(--t-sub);

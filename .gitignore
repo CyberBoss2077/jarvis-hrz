@@ -29,3 +29,6 @@ motor/vendor/stockfish_dl/*.exe
 nucleo_jarvis/config/vosk_model/
 
 .venv/
+
+# Uso de tokens por modelo (datos personales)
+uso_modelos.json

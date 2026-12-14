@@ -63,7 +63,7 @@ _ROL_NOMBRE = {"usuario": "usted", "jarvis": "yo"}
 # muestran en la vista «Cerebro», aunque estén vacías.
 CATEGORIAS: list[dict] = [
     {"id": "identidad", "nombre": "Sobre ti", "desc": "Tu nombre, edad, ciudad, trabajo, correo…",
-     "ejemplo": "«Me llamo Oscar y vivo en Bogotá»", "fija": True},
+     "ejemplo": "«Me llamo Oscar y vivo en Guadalajara»", "fija": True},
     {"id": "personas", "nombre": "Personas", "desc": "Familia, pareja, amigos, compañeros: quién es quién.",
      "ejemplo": "«Mi hermana se llama Laura»", "fija": True},
     {"id": "fechas", "nombre": "Fechas importantes", "desc": "Cumpleaños, aniversarios y fechas que no debe olvidar.",

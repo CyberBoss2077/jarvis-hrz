@@ -5,16 +5,16 @@ Qué hacía antes y por qué no alcanzaba
 Era un pulsador de teclas multimedia y nada más: `play` era `playpause`, y
 `search`, `resume`, `current`, `playlist`, `like` o un volumen numérico caían en
 un `else` que devolvía "Action 'search' not recognized, sir.". La declaración de
-la herramienta, en cambio, prometía las nueve cosas. Resultado: «poné algo de
+la herramienta, en cambio, prometía las nueve cosas. Resultado: «pon algo de
 música» solo podía traducirse en pulsar play, que únicamente funciona si ya había
 algo abierto y en cola.
 
-Y no recordaba NADA, así que «poné lo de siempre» era imposible de resolver.
+Y no recordaba NADA, así que «pon lo de siempre» era imposible de resolver.
 
 Qué hace ahora
 --------------
 1. Recuerda lo último que se pidió (vía `core/habitos.py`, el mismo sitio donde
-   viven las demás costumbres), así que «poné música» a secas se resuelve solo.
+   viven las demás costumbres), así que «pon música» a secas se resuelve solo.
 2. Reproduce algo concreto abriendo el URI de Spotify y dándole al play.
 
 Límite honesto: sin la API web de Spotify (que necesita autenticación del
@@ -99,7 +99,7 @@ def spotify_control(parameters: dict, player=None) -> str:
             time.sleep(2.5)
             _pulsar("playpause")
             msg = (f"Abrí «{query}» en Spotify y le di al play. "
-                   f"Si no arrancó lo exacto, decime y lo ajusto.")
+                   f"Si no arrancó lo exacto, dime y lo ajusto.")
 
         # ── Reproducir sin decir qué: lo último que escuchó ──────────────────
         elif action in ("play", "resume", "toggle", "pause") and not query:
@@ -108,7 +108,7 @@ def spotify_control(parameters: dict, player=None) -> str:
             medio = ultimo.get("medio", "")
 
             # Si lo último sonó en OTRO sitio, esta no es la herramienta. Antes
-            # pasaba justo esto: la canción se había puesto en YouTube y «poné algo
+            # pasaba justo esto: la canción se había puesto en YouTube y «pon algo
             # de música» la sacaba por Spotify, que no es «lo de antes». Se le
             # devuelve al modelo la instrucción de cambiar de herramienta en vez
             # de pulsar play a ciegas y dar la acción por buena.
@@ -117,9 +117,9 @@ def spotify_control(parameters: dict, player=None) -> str:
                 return (
                     f"Lo último que escuchó fue «{det}», y no sonó en Spotify.\n"
                     + envolver_instrucciones(
-                        f"NO uses esta herramienta para esto. Llamá a `{medio}` con "
+                        f"NO uses esta herramienta para esto. Llama a `{medio}` con "
                         f"query=«{det}», que es por donde lo escuchó la última vez. "
-                        f"Al contestar, decile en una frase que le pones lo último "
+                        f"Al contestar, dile en una frase que le pones lo último "
                         f"que escuchó y por dónde."
                     )
                 )
@@ -162,7 +162,7 @@ def spotify_control(parameters: dict, player=None) -> str:
                     else:
                         msg = "No pude fijar ese volumen."
                 except Exception:
-                    msg = ("Para el volumen decime si lo subo o lo bajo, "
+                    msg = ("Para el volumen dime si lo subo o lo bajo, "
                            "o dame un número.")
 
         elif action == "current":

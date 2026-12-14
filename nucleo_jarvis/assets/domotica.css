@@ -36,7 +36,7 @@
 .dom-eq.fuera { opacity: .72; }
 .dom-eq-ico {
   width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--hud-borde); background: rgba(102,112,133, .05); color: var(--hud-sub);
+  border: 1px solid var(--hud-borde); background: rgba(142, 142, 147, .05); color: var(--hud-sub);
 }
 .dom-eq.on .dom-eq-ico { color: #34d399; border-color: rgba(52, 211, 153, .45); background: rgba(52, 211, 153, .1);
   box-shadow: 0 0 14px rgba(52, 211, 153, .22); }
@@ -45,7 +45,7 @@
 .dom-eq-nombre { font-size: 14px; font-weight: 600; color: var(--hud-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dom-eq-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--hud-sub); }
 .dom-eq-meta code { font-family: var(--hud-mono); font-size: 10.5px; color: #8fb3c1; }
-.dom-punto { width: 7px; height: 7px; border-radius: 50%; background: #64748b; display: inline-block; }
+.dom-punto { width: 7px; height: 7px; border-radius: 50%; background: #787879; display: inline-block; }
 .dom-punto.vivo { background: var(--hud-verde); box-shadow: 0 0 6px var(--hud-verde); }
 .dom-eq-acc { display: flex; align-items: center; gap: 7px; }
 .dom-eq-acc .hud-btn-ico.peligro:hover { color: #fca5a5; border-color: #ef4444; }

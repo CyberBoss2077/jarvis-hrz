@@ -8,18 +8,18 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>VIERNES</title>
-  <link rel="stylesheet" href="interfaz_nueva.css?v=20261126">
-  <link rel="stylesheet" href="cerebro.css">
-  <link rel="stylesheet" href="whatsapp.css">
-  <link rel="stylesheet" href="telefono.css">
+  <link rel="stylesheet" href="interfaz_nueva.css?v=20261213">
+  <link rel="stylesheet" href="cerebro.css?v=20261213">
+  <link rel="stylesheet" href="whatsapp.css?v=20261213">
+  <link rel="stylesheet" href="telefono.css?v=20261213">
   <!-- Periódico de VIERNES (noticias): cabecera gótica, titulares condensados y texto de prensa.
        Sin red, cae a Old English Text MT / Arial Narrow / Georgia, que trae Windows. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Oswald:wght@600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
   <link rel="stylesheet" href="periodico.css">
   <!-- Estética HUD común a todas las ventanas emergentes + paneles de Clima y Sismos. Van al final para ganar la cascada. -->
-  <link rel="stylesheet" href="modales.css?v=20261012">
-  <link rel="stylesheet" href="clima_sismos.css?v=20261012">
-  <link rel="stylesheet" href="domotica.css?v=20261012">
+  <link rel="stylesheet" href="modales.css?v=20261213">
+  <link rel="stylesheet" href="clima_sismos.css?v=20261213">
+  <link rel="stylesheet" href="domotica.css?v=20261213">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <!-- KaTeX: fórmulas matemáticas en las respuestas del chat ($...$ y $$...$$) -->
@@ -150,7 +150,7 @@
       color: #ffffff;
       letter-spacing: 3px;
       text-shadow: 0 0 10px rgba(255, 255, 255, .75);
-      background: rgba(18, 26, 38, 0.5);
+      background: rgba(20, 20, 21, 0.5);
       animation: jhrzArranque 1.6s ease-in-out infinite;
     }
     @keyframes jhrzArranque {
@@ -160,13 +160,13 @@
     /* Fin del arranque: el mismo blanco, pero firme y a plena luz, sin latir.
        Antes era verde y se veía como un color "raro" que no pertenecía a nada:
        ni al tema de la esfera ni al resto del arranque. La confirmación de "ya
-       podés hablar" la da que el rótulo DEJA DE LATIR y gana brillo, que es un
+       puedes hablar" la da que el rótulo DEJA DE LATIR y gana brillo, que es un
        cambio igual de claro y no introduce un color de la nada. */
     body.modo-arranque.arranque-listo .jhrz-estado {
       color: #ffffff;
       text-shadow: 0 0 16px rgba(255, 255, 255, .95),
                    0 0 34px rgba(255, 255, 255, .5);
-      background: rgba(18, 26, 38, 0.5);
+      background: rgba(20, 20, 21, 0.5);
       animation: none;
       opacity: 1;
     }
@@ -358,7 +358,12 @@
       outline: none;
       box-shadow: 0 0 0 3px rgba(255, 92, 122, 0.25);
     }
-  </style>
+    .uso-modelos { display:flex; flex-direction:column; gap:10px; font-size:12.5px; }
+  .uso-prov { border:1px solid var(--border, rgba(255,255,255,.08)); border-radius:10px; padding:10px 12px; }
+  .uso-prov-cab, .uso-detalle { display:flex; justify-content:space-between; gap:12px; }
+  .uso-prov-cab span, .uso-detalle { color:var(--text-muted); }
+  .uso-detalle { padding-top:6px; font-size:12px; }
+</style>
 </head>
 <body>
 
@@ -716,12 +721,12 @@
 
         <div class="cfg-aviso-peligro" style="margin-top:14px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>No se puede deshacer. Para confirmar, escribí
+          <span>No se puede deshacer. Para confirmar, escribe
             <b>RESTABLECER</b> abajo.</span>
         </div>
 
         <div class="grupo-config" style="margin-top:14px;margin-bottom:0;">
-          <input type="text" id="resetConfirmInput" placeholder="Escribí RESTABLECER"
+          <input type="text" id="resetConfirmInput" placeholder="Escribe RESTABLECER"
                  autocomplete="off" spellcheck="false" />
         </div>
       </div>
@@ -821,7 +826,7 @@
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
               <div class="cfg-card-titulos">
                 <h3>Proveedores activos</h3>
-                <p>Abrí cada uno para agregar, ordenar o quitar claves. Si una se agota, VIERNES pasa sola a la siguiente.</p>
+                <p>Abre cada uno para agregar, ordenar o quitar claves. Si una se agota, VIERNES pasa sola a la siguiente.</p>
               </div>
             </div>
             <div class="cfg-card-body">
@@ -847,6 +852,21 @@
                 </span>
                 <svg class="tarjeta-api-flecha" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
+              <!-- Las tarjetas de OpenAI, xAI, DeepSeek, Groq, Mistral y Local las crea el script (_API_EXTRA). -->
+              </div>
+              <div class="grupo-config" style="margin-top:14px;">
+                <label for="cfgProveedorTexto">Proveedor preferido para tareas de texto</label>
+                <select id="cfgProveedorTexto">
+                  <option value="">Automático (el primero con keys)</option>
+                </select>
+                <p style="color:var(--text-muted);font-size:12px;margin:6px 0 0;">Lo usa el agente especialista, la visión y el código. Si falla, VIERNES prueba con los demás y al final con Gemini.</p>
+              </div>
+              <div class="grupo-config" style="margin-top:14px;">
+                <label for="cfgCerebro">Modelo con el que conversa VIERNES</label>
+                <select id="cfgCerebro">
+                  <option value="">Gemini Live (el de siempre, más rápido)</option>
+                </select>
+                <p style="color:var(--text-muted);font-size:12px;margin:6px 0 0;">Si eliges otro, ese modelo piensa las respuestas con la personalidad y la memoria de VIERNES, y Gemini pone la voz y sigue ejecutando las acciones (carpetas, notas, agenda, PDF). Tarda un poco más en contestar.</p>
               </div>
             </div>
           </section>
@@ -854,12 +874,13 @@
             <div class="cfg-card-head">
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
               <div class="cfg-card-titulos">
-                <h3>Próximamente</h3>
-                <p>Proveedores que llegan en próximas versiones.</p>
+                <h3>Uso de los modelos</h3>
+                <p>Tokens y llamadas de los últimos 30 días: qué modelo gastó y en qué.</p>
               </div>
+              <button type="button" class="btn-cancel" id="btnVerUso" style="margin-left:auto;white-space:nowrap;">Ver uso</button>
             </div>
             <div class="cfg-card-body">
-              <div class="ia-proximos"><span class="ia-chip">OpenAI</span><span class="ia-chip">Anthropic</span><span class="ia-chip">Mistral</span><span class="ia-chip">xAI</span><span class="ia-chip">DeepSeek</span><span class="ia-chip">Cohere</span><span class="ia-chip">Groq</span><span class="ia-chip">Modelos locales</span></div>
+              <div id="usoModelos" class="uso-modelos" hidden></div>
             </div>
           </section>
         </section>
@@ -964,7 +985,7 @@
               </span>
               <div class="cfg-card-titulos">
                 <h3>Sonidos de aviso</h3>
-                <p>Elegí cómo suena cada cosa, o dejala en silencio. Incluye los
+                <p>Elige cómo suena cada cosa, o déjala en silencio. Incluye los
                    tonos de entrar y salir de la suspensión.</p>
               </div>
             </div>
@@ -1023,7 +1044,7 @@
                   </label>
                 </div>
                 <small>
-                  Decí «VIERNES» y te escucha. El nombre se reconoce en tu propio equipo:
+                  Di «VIERNES» y te escucha. El nombre se reconoce en tu propio equipo:
                   hasta que no te dirijas a él, no sale audio de la máquina.
                 </small>
               </div>
@@ -1037,7 +1058,7 @@
                   <option value="30">30 segundos</option>
                 </select>
                 <small>
-                  Mientras sigan hablando se alarga solo. Si dejás de dirigirte a él,
+                  Mientras sigan hablando se alarga solo. Si dejas de dirigirte a él,
                   vuelve a esperar tu nombre.
                 </small>
               </div>
@@ -1062,7 +1083,7 @@
               </span>
               <div class="cfg-card-titulos">
                 <h3>Tu ubicación</h3>
-                <p>Elegí el país y después el resto se sugiere solo.</p>
+                <p>Elige el país y después el resto se sugiere solo.</p>
               </div>
             </div>
             <div class="cfg-card-body">
@@ -1073,21 +1094,21 @@
                 <div class="grupo-config">
                   <label for="cfgCountry">País</label>
                   <select id="cfgCountry">
-                    <option value="">Elegí tu país…</option>
+                    <option value="">Elige tu país…</option>
                   </select>
                 </div>
 
                 <div class="grupo-config">
                   <label for="cfgState" id="cfgStateLabel">Estado / Provincia / Región</label>
                   <input type="text" id="cfgState" list="cfgStateList" autocomplete="off"
-                         placeholder="Empezá a escribir…" disabled />
+                         placeholder="Empieza a escribir…" disabled />
                   <datalist id="cfgStateList"></datalist>
                 </div>
 
                 <div class="grupo-config">
                   <label for="cfgCity" id="cfgCityLabel">Ciudad / Municipio</label>
                   <input type="text" id="cfgCity" list="cfgCityList" autocomplete="off"
-                         placeholder="Empezá a escribir…" disabled />
+                         placeholder="Empieza a escribir…" disabled />
                   <datalist id="cfgCityList"></datalist>
                 </div>
 
@@ -1118,7 +1139,7 @@
                 <label for="cfgMapsLink">Pegar link de Google Maps <span class="ubic-opcional">(opcional)</span></label>
                 <input type="text" id="cfgMapsLink" autocomplete="off"
                        placeholder="https://maps.app.goo.gl/…" />
-                <small>Si pegás un link, se completan los campos de arriba solos.</small>
+                <small>Si pegas un link, se completan los campos de arriba solos.</small>
               </div>
             </div>
           </section>
@@ -1154,7 +1175,7 @@
 
               <small>
                 Los estados con significado propio no cambian: <b>naranja</b> cuando
-                procesa y <b>rojo</b> cuando está escribiendo por vos.
+                procesa y <b>rojo</b> cuando está escribiendo por ti.
               </small>
             </div>
           </section>
@@ -1201,7 +1222,7 @@
         <section class="cfg-seccion" data-seccion="trato" hidden>
           <div class="cfg-seccion-head">
             <h3 class="cfg-seccion-titulo">Personalidad y trato</h3>
-            <p class="cfg-seccion-desc">Cómo se dirige VIERNES a vos.</p>
+            <p class="cfg-seccion-desc">Cómo se dirige VIERNES a ti.</p>
           </div>
           <div class="config-grid">
           <section class="cfg-card">
@@ -1227,7 +1248,7 @@
                 </div>
                 <small id="cfgHonorificoNota">
                   VIERNES alterna entre las que agregues para no repetir siempre la misma.
-                  Podés poner hasta 6.
+                  Puedes poner hasta 6.
                 </small>
               </div>
             </div>
@@ -1246,7 +1267,7 @@
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></span>
               <div class="cfg-card-titulos">
                 <h3>Atajos de teclado</h3>
-                <p>Controlá VIERNES sin abrir la ventana.</p>
+                <p>Controla VIERNES sin abrir la ventana.</p>
               </div>
             </div>
             <div class="cfg-card-body">
@@ -1279,7 +1300,7 @@
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 15h6"/></svg></span>
               <div class="cfg-card-titulos">
                 <h3>Segundo plano</h3>
-                <p>Mantené VIERNES activo como widget flotante.</p>
+                <p>Mantén VIERNES activo como widget flotante.</p>
               </div>
             </div>
             <div class="cfg-card-body">
@@ -1412,13 +1433,13 @@
               <div class="cfg-fila">
                 <div class="cfg-fila-top">
                   <label for="cfgResetConvs">Borrar también la memoria y las cuentas vinculadas</label>
-                  <label class="rec-switch" title="Eliminar además lo que VIERNES recuerda de vos, WhatsApp, los teléfonos conectados y Tailscale">
+                  <label class="rec-switch" title="Eliminar además lo que VIERNES recuerda de ti, WhatsApp, los teléfonos conectados y Tailscale">
                     <input type="checkbox" id="cfgResetConvs" />
                     <span class="rec-switch-slider"></span>
                   </label>
                 </div>
                 <small>Borra la memoria de VIERNES (recuerdos y conversaciones), cierra la sesión de WhatsApp y
-                  desconecta los teléfonos y la cuenta de Tailscale. Si lo dejás apagado, todo eso se conserva.</small>
+                  desconecta los teléfonos y la cuenta de Tailscale. Si lo dejas apagado, todo eso se conserva.</small>
               </div>
 
               <button type="button" id="btnResetJarvis" class="btn-peligro btn-reset-jarvis">
@@ -1463,7 +1484,7 @@
         <div class="api-keys-info">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>
-            Podés agregar varias keys. VIERNES usa la primera activa y, si se agota
+            Puedes agregar varias keys. VIERNES usa la primera activa y, si se agota
             o falla, pasa sola a la siguiente.
             <a id="apiKeysEnlace" href="#" class="api-keys-enlace" target="_blank" rel="noopener">Obtener una key</a>
           </div>
@@ -1487,7 +1508,7 @@
           <div id="apiKeysVacio" class="api-keys-vacio hidden">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
             <span>Todavía no hay keys</span>
-            <small>Agregá la primera para que VIERNES pueda conectarse.</small>
+            <small>Agrega la primera para que VIERNES pueda conectarse.</small>
           </div>
         </div>
       </div>
@@ -2153,7 +2174,7 @@
           </span>
           <div class="cab-textos">
             <h2>Bot de Telegram</h2>
-            <p>Hablale a VIERNES desde el celular</p>
+            <p>Háblale a VIERNES desde el celular</p>
           </div>
         </div>
         <div class="panel-acciones">
@@ -2187,7 +2208,7 @@
               </button>
             </div>
             <span class="nota-campo">
-              Abrí Telegram, buscá <b>@BotFather</b>, enviá <b>/newbot</b> y pegá acá el token que te da.
+              Abre Telegram, busca <b>@BotFather</b>, envía <b>/newbot</b> y pega acá el token que te da.
             </span>
           </div>
         </div>
@@ -2203,8 +2224,8 @@
               </button>
             </div>
             <span class="nota-campo">
-              Solo estos chats podrán hablar con el bot. Enviá <b>/id</b> al bot para conocer el tuyo
-              y separá varios con comas. Si lo dejás vacío, cualquiera que encuentre el bot podrá usarlo.
+              Solo estos chats podrán hablar con el bot. Envía <b>/id</b> al bot para conocer el tuyo
+              y separá varios con comas. Si lo dejas vacío, cualquiera que encuentre el bot podrá usarlo.
             </span>
           </div>
         </div>
@@ -2364,7 +2385,7 @@
               </button>
             </div>
             <span class="nota-campo">
-              Generalo en GitHub → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b>.
+              Genéralo en GitHub → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b>.
               Permisos mínimos: Contents y Pull requests en lectura y escritura.
             </span>
           </div>
@@ -3093,6 +3114,111 @@
       }
     };
 
+    // Proveedores compatibles con OpenAI (core/proveedores.py). Sus tarjetas se
+    // crean aquí, con el color del tema, en vez de repetir el HTML seis veces.
+    // En "Modelos locales" cada entrada es la dirección del servidor.
+    const _API_EXTRA = [
+      ['openai', 'OpenAI', 'https://platform.openai.com/api-keys'],
+      ['xai', 'xAI (Grok)', 'https://console.x.ai'],
+      ['deepseek', 'DeepSeek', 'https://platform.deepseek.com/api_keys'],
+      ['groq', 'Groq', 'https://console.groq.com/keys'],
+      ['mistral', 'Mistral', 'https://console.mistral.ai/api-keys'],
+      ['anthropic', 'Anthropic (Claude)', 'https://console.anthropic.com/settings/keys'],
+      ['cohere', 'Cohere', 'https://dashboard.cohere.com/api-keys'],
+      ['local', 'Modelos locales', 'https://ollama.com/download']
+    ];
+    (function _crearTarjetasExtra() {
+      const grid = document.querySelector('.api-grid');
+      const sel = document.getElementById('cfgProveedorTexto');
+      const selCerebro = document.getElementById('cfgCerebro');
+      _API_EXTRA.forEach(([id, nombre, enlace]) => {
+        const local = id === 'local';
+        _API_PROVEEDORES[id] = {
+          titulo: local ? 'Configurar modelos locales (Ollama / LM Studio)' : 'Configurar APIs de ' + nombre,
+          nombre: local ? 'dirección del servidor (ej. localhost:11434 o localhost:1234)' : nombre + ' API Key',
+          resumen: 'resumen_' + id,
+          enlace: enlace,
+          enlaceTexto: local ? 'Descargar Ollama' : 'Obtener una key en ' + nombre,
+          etiqueta: nombre
+        };
+        if (sel) sel.add(new Option(nombre, id));
+        if (selCerebro) selCerebro.add(new Option(nombre, id));
+        if (!grid) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tarjeta-api';
+        b.dataset.abrirApi = id;
+        b.innerHTML =
+          '<span class="tarjeta-api-icono" style="background:var(--jhrz-color-alpha);color:var(--jhrz-color);">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          (local ? '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+                 : '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>') +
+          '</svg></span>' +
+          '<span class="tarjeta-api-texto"><span class="tarjeta-api-titulo"></span>' +
+          '<span class="tarjeta-api-sub" id="resumen_' + id + '">Sin keys configuradas</span></span>' +
+          '<svg class="tarjeta-api-flecha" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+        b.querySelector('.tarjeta-api-titulo').textContent = nombre;
+        grid.appendChild(b);
+      });
+      if (sel) sel.addEventListener('change', async () => {
+        try {
+          const r = await window.pywebview.api.set_text_provider(sel.value);
+          if (r && r.ok) mostrarToast('Proveedor preferido guardado', 'success');
+          else mostrarToast('Error: ' + ((r && r.error) || 'desconocido'), 'error');
+        } catch (e) { mostrarToast('Error: ' + e.message, 'error'); }
+      });
+      if (selCerebro) selCerebro.addEventListener('change', async () => {
+        try {
+          const r = await window.pywebview.api.set_conversation_model(selCerebro.value);
+          if (r && r.ok) mostrarToast(selCerebro.value ? 'VIERNES ahora piensa con ' + selCerebro.selectedOptions[0].text
+                                                       : 'VIERNES vuelve a pensar con Gemini', 'success');
+          else mostrarToast('Error: ' + ((r && r.error) || 'desconocido'), 'error');
+        } catch (e) { mostrarToast('Error: ' + e.message, 'error'); }
+      });
+      const btnUso = document.getElementById('btnVerUso');
+      if (btnUso) btnUso.addEventListener('click', _mostrarUsoModelos);
+    })();
+
+    // Uso de los modelos: tokens y llamadas de los últimos 30 días, por proveedor, modelo y tarea.
+    const _TAREAS_USO = { conversacion: 'Conversación', texto: 'Tareas de texto', vision: 'Visión',
+                          codigo: 'Código', telegram: 'Telegram', agente: 'Agente especialista' };
+    async function _mostrarUsoModelos() {
+      const caja = document.getElementById('usoModelos');
+      if (!caja) return;
+      caja.hidden = false;
+      caja.textContent = 'Cargando...';
+      let r;
+      try { r = await window.pywebview.api.get_model_usage(30); }
+      catch (e) { caja.textContent = 'No pude leer el uso: ' + e.message; return; }
+      const provs = (r && r.proveedores) || [];
+      caja.textContent = '';
+      if (!provs.length) { caja.textContent = 'Todavía no hay uso registrado.'; return; }
+      const fmt = n => Number(n || 0).toLocaleString('es-MX');
+      provs.forEach(p => {
+        const fila = document.createElement('div');
+        fila.className = 'uso-prov';
+        const cab = document.createElement('div');
+        cab.className = 'uso-prov-cab';
+        const nom = document.createElement('strong');
+        nom.textContent = (r.nombres && r.nombres[p.proveedor]) || p.proveedor;
+        const tot = document.createElement('span');
+        tot.textContent = fmt(p.entrada + p.salida) + ' tokens · ' + fmt(p.llamadas) + ' llamadas · hoy ' + fmt(p.hoy);
+        cab.append(nom, tot);
+        fila.appendChild(cab);
+        p.detalle.forEach(d => {
+          const l = document.createElement('div');
+          l.className = 'uso-detalle';
+          const a = document.createElement('span');
+          a.textContent = (_TAREAS_USO[d.tarea] || d.tarea) + ' · ' + d.modelo;
+          const b = document.createElement('span');
+          b.textContent = fmt(d.tokens) + ' tokens · ' + fmt(d.llamadas);
+          l.append(a, b);
+          fila.appendChild(l);
+        });
+        caja.appendChild(fila);
+      });
+    }
+
     // Keys ya guardadas, por proveedor. Se llenan al cargar la configuración.
     let _apiKeysGuardadas = { gemini: [], openrouter: [] };
     // Proveedor abierto ahora mismo en el modal.
@@ -3167,7 +3293,7 @@
 
       const inp = document.createElement('input');
       inp.type = 'password';
-      inp.placeholder = 'Pegá tu ' + meta.nombre;
+      inp.placeholder = 'Pega tu ' + meta.nombre;
       inp.autocomplete = 'off';
       inp.spellcheck = false;
       inp.value = valor || '';
@@ -3319,7 +3445,7 @@
             if (ov) ov.classList.add('hidden');
             mostrarToast(
               nuevas.length
-                ? 'Keys de ' + (prov === 'gemini' ? 'Gemini' : 'OpenRouter') + ' guardadas'
+                ? 'Keys de ' + (_API_PROVEEDORES[prov].etiqueta || (prov === 'gemini' ? 'Gemini' : 'OpenRouter')) + ' guardadas'
                 : 'No quedan keys configuradas',
               'success'
             );
@@ -3372,6 +3498,11 @@
         if (!cfg) return;
         _renderApiKeys('gemini', cfg.gemini_api_keys || (cfg.gemini_api_key ? [cfg.gemini_api_key] : []));
         _renderApiKeys('openrouter', cfg.openrouter_api_keys || (cfg.openrouter_api_key ? [cfg.openrouter_api_key] : []));
+        _API_EXTRA.forEach(([id]) => _renderApiKeys(id, cfg[id + '_api_keys'] || []));
+        const _selProv = document.getElementById('cfgProveedorTexto');
+        if (_selProv) _selProv.value = cfg.proveedor_texto || '';
+        const _selCer = document.getElementById('cfgCerebro');
+        if (_selCer) _selCer.value = cfg.cerebro_conversacion || '';
         if (window._cargarUbicacion) window._cargarUbicacion();
         if (cfg.mic_device != null) document.getElementById('cfgMicDevice').value = String(cfg.mic_device);
         if (cfg.output_device != null) document.getElementById('cfgOutputDevice').value = String(cfg.output_device);
@@ -3436,7 +3567,7 @@
         if (!nota) return;
         if (sel.value === 'auto') {
           nota.textContent = 'VIERNES responde en el mismo idioma en el que le hables, '
-            + 'y cambia si vos cambiás a mitad de conversación.';
+            + 'y cambia si tú cambias a mitad de conversación.';
         } else {
           const nombre = sel.options[sel.selectedIndex].textContent;
           nota.textContent = 'VIERNES responde siempre en ' + nombre
@@ -3989,7 +4120,7 @@
           const r = await api().get_countries();
           paises = (r && r.items) || [];
         } catch (e) { paises = []; }
-        selPais.innerHTML = '<option value="">Elegí tu país…</option>';
+        selPais.innerHTML = '<option value="">Elige tu país…</option>';
         paises.forEach(p => {
           const o = document.createElement('option');
           o.value = p.code; o.textContent = p.name;
@@ -4038,7 +4169,7 @@
           // Sin país no hay nada que guardar. Si además no quedó nada escrito,
           // se interpreta como "no configuré ubicación" y no es un error.
           if (!val(inState) && !val(inCity) && !val(inAddress)) return { ok: true, location: '' };
-          return { error: 'elegí el país' };
+          return { error: 'elige el país' };
         }
         try {
           const r = await api().save_structured_location(
@@ -4055,9 +4186,9 @@
           } else if (r.nivel === 'pais') {
             // Solo el país da coordenadas del centro geográfico: sirve para las
             // noticias, pero no para el clima ni para los sismos cercanos.
-            aviso = 'Solo pude ubicar el país. Agregá el municipio para que el clima y los sismos sean precisos.';
+            aviso = 'Solo pude ubicar el país. Agrega el municipio para que el clima y los sismos sean precisos.';
           } else if (r.nivel === 'estado') {
-            aviso = 'Ubiqué la provincia pero no el municipio. Revisá cómo está escrito.';
+            aviso = 'Ubiqué la provincia pero no el municipio. Revisa cómo está escrito.';
           }
           return {
             ok: true,
@@ -4172,10 +4303,10 @@
                 state: d.region, city: d.city,
               });
             } else {
-              mostrarToast('No se pudo detectar la ubicación. Completala a mano.', 'error');
+              mostrarToast('No se pudo detectar la ubicación. Complétala a mano.', 'error');
             }
           } catch (e) {
-            mostrarToast('No se pudo detectar la ubicación. Completala a mano.', 'error');
+            mostrarToast('No se pudo detectar la ubicación. Complétala a mano.', 'error');
           }
           terminar();
         });
@@ -4841,10 +4972,10 @@
            'Todo operativo. ¿Por dónde arrancamos?']
         : h >= 12 && h < 19
         ? ['Sistemas operativos. ¿En qué trabajamos?',
-           'Todo en orden por acá. ¿Qué necesitás?']
+           'Todo en orden por acá. ¿Qué necesitas?']
         : h >= 19 && h < 24
         ? ['Sistemas operativos. ¿En qué te ayudo?',
-           'Todo listo. Decime qué necesitás.']
+           'Todo listo. Dime qué necesitas.']
         : ['Sistemas operativos, aunque es tarde. ¿En qué te ayudo?',
            'Sigo despierto y todo está en orden. ¿Qué hacemos?'];
       const cierre = cierres[Math.floor(Math.random() * cierres.length)];
@@ -6063,10 +6194,10 @@
         if (!s || !s.ok) { tgSetStatus('#888', 'Estado desconocido.'); _tgSetToggle(null); return; }
         // Sin token no hay bot posible, aunque haya quedado un hilo viejo.
         if (!s.configured) {
-          tgSetStatus('#888', 'No configurado. Pegá tu token para activarlo.');
+          tgSetStatus('#888', 'No configurado. Pega tu token para activarlo.');
           _tgSetToggle(null);
         } else if (s.stale) {
-          tgSetStatus('#eab308', 'El token cambió. Guardá para reiniciar el bot.');
+          tgSetStatus('#eab308', 'El token cambió. Guarda para reiniciar el bot.');
           _tgSetToggle('desactivar');
         } else if (s.running) {
           tgSetStatus('#22c55e', s.username ? `Activo — conectado como @${s.username}` : 'Activo y escuchando mensajes.');
@@ -6755,7 +6886,7 @@
           if (txt) txt.textContent = 'Token guardado, verificando…';
         } else {
           if (dot) dot.style.background = '#888';
-          if (txt) txt.textContent = 'Sin token. Generá uno en GitHub → Settings → Tokens.';
+          if (txt) txt.textContent = 'Sin token. Genera uno en GitHub → Settings → Tokens.';
         }
       } catch (e) {}
     }
@@ -7383,7 +7514,7 @@
           if (cfgOv) cfgOv.classList.add('hidden');
           if (window.mostrarToast) {
             window.mostrarToast(
-              'VIERNES quedó como recién instalado. Reinicialo para empezar de cero.',
+              'VIERNES quedó como recién instalado. Reinícialo para empezar de cero.',
               'success', 'Restablecido'
             );
           }

@@ -262,7 +262,7 @@
           '<h3 class="hud-titulo">Recomendaciones</h3>' +
           (recs ? '<ul class="hud-recs">' + recs + '</ul>' : '<p class="hud-nota">Sin recomendaciones por ahora.</p>') +
           '<button class="hud-btn" id="btnRecalcularClima">' + ICO.recargar + 'Recalcular mi ubicación</button>' +
-          '<p class="hud-nota">Datos de Open-Meteo para la ubicación detectada. Si no es la correcta, recalculala con el GPS del equipo.</p>' +
+          '<p class="hud-nota">Datos de Open-Meteo para la ubicación detectada. Si no es la correcta, recalcúlala con el GPS del equipo.</p>' +
         '</section>' +
       '</div>';
     wireRecalcular();
@@ -541,7 +541,7 @@
               '<span>' + (vigActiva
                 ? ('Revisa cada ' + esc(v.intervalo_s) + ' s y anuncia lo ocurrido en los últimos ' + esc(v.frescura_min) + ' min.' +
                    (v.ultima_revision ? ' Última revisión ' + esc(v.ultima_revision) + '.' : ' Primera revisión en unos segundos.'))
-                : 'Encendela para que VIERNES te avise en voz alta apenas se registre un sismo.') +
+                : 'Enciéndela para que VIERNES te avise en voz alta apenas se registre un sismo.') +
               (v && v.error ? '<em>Último error: ' + esc(v.error) + '</em>' : '') + '</span></div>' +
             '</div>' +
             interruptor('sismoAlertasOn', 'Avisarme en voz alta', 'Tono de emergencia + aviso hablado de VIERNES', vigActiva || (!v && cfg.alertas)) +
@@ -748,7 +748,7 @@
           (d.sensible ? '<span class="aviso">Probablemente se sintió donde estás</span>' : '') +
           (d.tsunami ? '<span class="peligro">Aviso de tsunami</span>' : '') +
         '</div>' +
-        (mag >= 6 && !d.es_prueba ? '<div class="sb-consejo">Alejate de ventanas y objetos que puedan caer. Si estás adentro, quedate protegido hasta que pase.</div>' : '') +
+        (mag >= 6 && !d.es_prueba ? '<div class="sb-consejo">Aléjate de ventanas y objetos que puedan caer. Si estás adentro, quédate protegido hasta que pase.</div>' : '') +
       '</div>' +
       '<div class="sb-acciones">' +
         '<button type="button" class="sb-ver">Ver monitor</button>' +

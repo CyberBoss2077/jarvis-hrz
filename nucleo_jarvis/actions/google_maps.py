@@ -140,7 +140,7 @@ def google_maps(parameters: dict, player=None) -> str:
             origin = user_location
 
         if not origin:
-            return "Error: no tengo tu ubicación guardada. Abrí Configuración y detectá tu ubicación."
+            return "Error: no tengo tu ubicación guardada. Abre Configuración y detecta tu ubicación."
 
         mode_codes = {
             "car": "0", "driving": "0", "auto": "0",
@@ -179,7 +179,7 @@ def google_maps(parameters: dict, player=None) -> str:
         mode = parameters.get("mode", "car")
 
         if not query:
-            return "Error: necesito saber a qué tipo de lugar querés ir (ej: D1, farmacia, banco)."
+            return "Error: necesito saber a qué tipo de lugar quieres ir (ej: D1, farmacia, banco)."
 
         skip_keywords = (
             "", "current location", "mi ubicación", "ubicación actual",

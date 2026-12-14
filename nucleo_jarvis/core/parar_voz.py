@@ -21,7 +21,7 @@ from typing import Callable, Optional
 # Palabras que cortan. "para" sola es muy frecuente en el habla normal de VIERNES
 # ("para usted", "para mañana"), pero aquí solo se evalúa el audio en el que el
 # detector ya notó voz NUEVA encima del eco, así que el riesgo es bajo.
-PARAR = ("para", "párale", "detente", "basta", "cállate", "callate", "silencio", "alto",
+PARAR = ("para", "párale", "detente", "basta", "cállate", "cállate", "silencio", "alto",
          "stop", "espera", "viernes", "biernes", "friday", "fraidei",
          "pare", "espere", "cállese")
 # Palabras que VIERNES dice él mismo todo el rato ("para usted", "espera un momento…"): su eco

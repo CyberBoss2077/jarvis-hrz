@@ -194,7 +194,7 @@ def add_message_bg(conv_id: str, role: str, content: str) -> None:
     """Igual que `add_message`, pero sin bloquear a quien llama.
 
     Para usar en el camino crítico de la respuesta. Si hace falta leer el
-    historial justo después de escribir, usá `add_message` o esperá con
+    historial justo después de escribir, usa `add_message` o espera con
     `flush_messages()`.
     """
     _asegurar_trabajador()

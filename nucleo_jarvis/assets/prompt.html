@@ -21,7 +21,7 @@
     display: flex; flex-direction: column;
     background:
       radial-gradient(120% 140% at 8% 0%, rgba(var(--jc), 0.13) 0%, transparent 60%),
-      linear-gradient(160deg, #061a2c 0%, #04121f 48%, #010a12 100%);
+      linear-gradient(160deg, #1e1f20 0%, #161617 48%, #0e0e0e 100%);
     box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.4);
   }
   #app::before {
@@ -64,7 +64,7 @@
     display: grid; place-items: center;
     border: 0; border-radius: 6px;
     background: transparent;
-    color: rgba(203, 225, 240, 0.55);
+    color: rgba(227, 227, 227, 0.55);
     font-size: 15px; line-height: 1; cursor: pointer;
     transition: background .15s, color .15s;
   }
@@ -79,13 +79,13 @@
   }
   .ayuda {
     font-size: 11px; line-height: 1.4;
-    color: rgba(168, 197, 216, 0.75);
+    color: rgba(200, 200, 202, 0.75);
     margin: 0 0 11px;
   }
 
   .campo {
     width: 100%;
-    background: rgba(3, 16, 27, 0.85);
+    background: rgba(19, 19, 20, 0.85);
     border: 1px solid rgba(var(--jc), 0.28);
     border-radius: 8px;
     color: #eaf6fc;
@@ -98,7 +98,7 @@
     transition: border-color .18s, box-shadow .18s;
     -webkit-user-select: text; user-select: text;
   }
-  .campo::placeholder { color: rgba(146, 178, 199, 0.5); }
+  .campo::placeholder { color: rgba(170, 170, 172, 0.5); }
   .campo:focus {
     border-color: rgba(var(--jc), 0.75);
     box-shadow: 0 0 0 3px rgba(var(--jc), 0.11);
@@ -114,7 +114,7 @@
     margin-top: 11px;
   }
   .atajos {
-    font-size: 10px; color: rgba(146, 178, 199, 0.6);
+    font-size: 10px; color: rgba(170, 170, 172, 0.6);
     margin-right: auto; white-space: nowrap;
   }
   kbd {
@@ -135,11 +135,11 @@
   .btn:hover { background: rgba(var(--jc), 0.16); border-color: rgba(var(--jc), 0.5); }
   .btn:active { transform: translateY(1px); }
   .btn.sec {
-    border-color: rgba(148, 163, 184, 0.28);
+    border-color: rgba(255, 255, 255, 0.14);
     background: transparent;
-    color: rgba(190, 210, 224, 0.8);
+    color: rgba(215, 215, 217, 0.8);
   }
-  .btn.sec:hover { background: rgba(148, 163, 184, 0.12); }
+  .btn.sec:hover { background: rgba(255, 255, 255, 0.08); }
   .btn.pri {
     background: linear-gradient(140deg, rgba(var(--jc), 0.9), rgba(var(--jc), 0.6));
     border-color: transparent;
@@ -156,7 +156,7 @@
       <button class="cerrar" id="btnX" title="Cancelar (Esc)">&#10005;</button>
     </div>
     <div class="cuerpo">
-      <p class="pregunta" id="pregunta">¿Qué querés que use?</p>
+      <p class="pregunta" id="pregunta">¿Qué quieres que use?</p>
       <p class="ayuda" id="ayuda"></p>
       <textarea class="campo" id="campo" rows="3" autofocus spellcheck="false"></textarea>
       <div class="pie">
@@ -202,7 +202,7 @@
 
   /* ---- API que llama Python para configurar la pregunta ---- */
   window.pSetPregunta = function (texto, ayuda, placeholder, multilinea) {
-    _el('pregunta').textContent = texto || '¿Qué necesitás?';
+    _el('pregunta').textContent = texto || '¿Qué necesitas?';
     const a = _el('ayuda');
     a.textContent = ayuda || '';
     a.style.display = ayuda ? 'block' : 'none';

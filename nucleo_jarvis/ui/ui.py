@@ -879,7 +879,8 @@ class _Api:
         """
         try:
             provider = str(provider)
-            if provider not in ("gemini", "openrouter"):
+            from config.api_pool import _FIELDS
+            if provider not in _FIELDS:
                 return {"ok": False, "error": "Proveedor inválido."}
 
             if isinstance(keys, str):
@@ -913,6 +914,46 @@ class _Api:
             print(f"[CONFIG] Error guardando keys de {provider}: {e}")
             return {"ok": False, "error": str(e)}
 
+    def set_text_provider(self, provider):
+        """Proveedor que se prueba primero para el texto ("" = el orden de siempre)."""
+        try:
+            from core.proveedores import PROVEEDORES
+            provider = str(provider or "")
+            if provider and provider not in PROVEEDORES:
+                return {"ok": False, "error": "Proveedor inválido."}
+            cfg = _leer_cfg()
+            cfg["proveedor_texto"] = provider
+            _guardar_cfg(cfg)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def set_conversation_model(self, provider):
+        """Modelo que piensa las respuestas de la conversación ("" = Gemini Live, como siempre)."""
+        try:
+            from core.proveedores import PROVEEDORES
+            provider = str(provider or "")
+            if provider and provider not in PROVEEDORES:
+                return {"ok": False, "error": "Proveedor inválido."}
+            cfg = _leer_cfg()
+            cfg["cerebro_conversacion"] = provider
+            _guardar_cfg(cfg)
+            if self.ui.on_config_saved:      # el motor reconecta la sesión con el modo nuevo
+                self.ui.on_config_saved(cfg)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def get_model_usage(self, dias=30):
+        try:
+            from core import uso_modelos
+            from core.proveedores import NOMBRES
+            r = uso_modelos.resumen(max(1, min(int(dias or 30), 90)))
+            r["nombres"] = NOMBRES
+            return r
+        except Exception as e:
+            return {"proveedores": [], "error": str(e)}
+
     def delete_api_key(self, which, index=None):
         """Elimina API key(s) del archivo de config.
 
@@ -925,11 +966,9 @@ class _Api:
 
             from config.api_pool import get_keys, set_keys, reset as _reset_pool
 
-            proveedores = {
-                "gemini": ["gemini"],
-                "openrouter": ["openrouter"],
-                "all": ["gemini", "openrouter"],
-            }.get(str(which), [])
+            from config.api_pool import _FIELDS
+            proveedores = (list(_FIELDS) if str(which) == "all"
+                           else [str(which)] if str(which) in _FIELDS else [])
 
             if not proveedores:
                 return {"ok": False, "error": "Clave inválida."}
@@ -1168,9 +1207,9 @@ class _Api:
             # Exponer los pools de claves ya normalizados (incluye el formato
             # antiguo de una sola clave) para que la UI liste todas.
             try:
-                from config.api_pool import get_keys
-                cfg["gemini_api_keys"] = get_keys("gemini", cfg)
-                cfg["openrouter_api_keys"] = get_keys("openrouter", cfg)
+                from config.api_pool import get_keys, _FIELDS
+                for _p in _FIELDS:
+                    cfg[f"{_p}_api_keys"] = get_keys(_p, cfg)
             except Exception:
                 pass
             return cfg
@@ -1932,7 +1971,7 @@ class _Api:
             if any(k.startswith("hotkey") for k in cfg):
                 items.append("Atajos de teclado")
             if cfg.get("user_honorifics"):
-                items.append("Forma de dirigirse a vos")
+                items.append("Forma de dirigirse a ti")
             if cfg.get("sphere_theme"):
                 items.append("Color de la esfera")
             if any(k.startswith("sound_") for k in cfg):
@@ -2395,7 +2434,7 @@ class _Api:
         """Elimina una conversación (no permite borrar las de Telegram)."""
         try:
             if str(conv_id) == "chat_telegram":
-                return {"ok": False, "error": "El chat de Telegram no se puede eliminar. Usá limpiar."}
+                return {"ok": False, "error": "El chat de Telegram no se puede eliminar. Usa limpiar."}
             ok = delete_conversation(conv_id)
             return {"ok": ok}
         except Exception as e:
@@ -2948,7 +2987,7 @@ class JarvisUI:
         Con `listo=True` se enseña "LISTO" un momento antes de volver al estado
         normal. Es la parte que de verdad hacía falta: no basta con que
         desaparezca el cartel de carga, tiene que haber una señal afirmativa de
-        "ya podés hablar".
+        "ya puedes hablar".
 
         Con `listo=False` se libera en silencio. Se usa cuando el arranque NO
         terminó bien (falta la clave de Gemini, por ejemplo): ahí decir "LISTO"

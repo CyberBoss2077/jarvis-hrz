@@ -76,7 +76,19 @@ def openrouter_agent(query: str, model: str = "google/gemini-2.5-flash") -> str:
     Delega una tarea de texto compleja a OpenRouter usando el modelo especificado.
     Si una clave está agotada o es inválida, prueba con la siguiente del pool.
     Si OpenRouter no está disponible, se resuelve con Gemini.
+
+    Antes que OpenRouter van los proveedores de Configuración > Modelo de IA
+    (OpenAI, xAI, DeepSeek, Groq, Mistral, Anthropic, Cohere, locales), el preferido primero.
     """
+    try:
+        from core.proveedores import chat_con_respaldo, configurados
+        if configurados():
+            texto, prov = chat_con_respaldo(_SYSTEM_ESPECIALISTA, query, tarea="agente")
+            print(f"[AGENTE] Resuelto con {prov}.")
+            return texto
+    except Exception as e:
+        print(f"[AGENTE] Proveedores extra fallaron ({str(e)[:100]}); sigo con OpenRouter/Gemini.")
+
     if not _get_api_key():
         # Sin clave de OpenRouter no se avisa y se abandona: se resuelve con
         # Gemini y el usuario no nota nada. OpenRouter es opcional, no requisito.
@@ -85,7 +97,7 @@ def openrouter_agent(query: str, model: str = "google/gemini-2.5-flash") -> str:
         except Exception as e:
             return (
                 "No pude procesar la petición: no hay clave de OpenRouter y "
-                f"Gemini falló ({e}). Revisá las claves en Configuración."
+                f"Gemini falló ({e}). Revisa las claves en Configuración."
             )
 
     try:
@@ -118,6 +130,11 @@ def openrouter_agent(query: str, model: str = "google/gemini-2.5-flash") -> str:
             req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=30) as response:
                 response_data = json.loads(response.read().decode("utf-8"))
+                try:
+                    from core import uso_modelos
+                    uso_modelos.registrar_respuesta("openrouter", model, "agente", response_data)
+                except Exception:
+                    pass
                 if response_data.get("choices"):
                     return response_data["choices"][0]["message"]["content"]
                 return "Error: Respuesta inesperada de OpenRouter."

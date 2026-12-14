@@ -76,6 +76,9 @@ def bloque_hora(ahora: datetime | None = None, al_conectar: bool = False) -> str
                 f"DATOS (internos, no son texto para decir) — hora local: {hora12} | fecha: {fecha} | zona: {zona}\n")
     return txt
 
+_ESPANOL_MX = (" Si hablas en español, usa español de México: "
+               "nada de voseo (vos, tenés, querés) ni modismos colombianos o argentinos.")
+
 
 def _bloque_idioma(code) -> str:
     """Instrucción de idioma, a partir de lo que el usuario eligió.
@@ -95,12 +98,12 @@ def _bloque_idioma(code) -> str:
     if not code or code == IDIOMA_AUTO:
         return (
             "[IDIOMA] Responde SIEMPRE en el idioma en el que te hable el usuario, y cambia con él "
-            "dentro de la misma conversación. No anuncies el cambio ni preguntes qué idioma quiere."
+            "dentro de la misma conversación. No anuncies el cambio ni preguntes qué idioma quiere." + _ESPANOL_MX
         )
     nombre = IDIOMAS_JARVIS.get(code, code)
     return (
         f"[IDIOMA] Responde en {nombre} ({code}), salvo que el usuario te pida otro idioma "
-        "explícitamente o te escriba en otro."
+        "explícitamente o te escriba en otro." + _ESPANOL_MX
     )
 
 

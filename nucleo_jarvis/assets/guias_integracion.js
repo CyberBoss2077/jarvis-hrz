@@ -153,11 +153,11 @@
     icono: ICONOS.telegram,
     nota: 'Se hace en unos 3 minutos. No requiere cuenta de desarrollador ni tarjeta.',
     intro: {
-      html: 'Con esto podés hablarle a VIERNES desde el celular, esté donde estés, como si fuera un chat más. ' +
-        'Necesitás dos datos: el <b>token del bot</b> (lo da Telegram) y tu <b>chat ID</b> ' +
-        '(para que solo vos puedas usarlo).<br><br>' +
+      html: 'Con esto puedes hablarle a VIERNES desde el celular, esté donde estés, como si fuera un chat más. ' +
+        'Necesitas dos datos: el <b>token del bot</b> (lo da Telegram) y tu <b>chat ID</b> ' +
+        '(para que solo tú puedas usarlo).<br><br>' +
         'El bot corre desde tu máquina: los mensajes van de Telegram a tu VIERNES local. ' +
-        'Si apagás la app, el bot deja de responder.',
+        'Si apagas la app, el bot deja de responder.',
       chips: ['Cuenta de Telegram', 'Gratis', '~3 minutos', 'Funciona desde el celular']
     },
     pasos: [
@@ -165,19 +165,19 @@
         id: 'botfather',
         titulo: 'Crear el bot con @BotFather',
         html:
-          '<p>Abrí Telegram (celular o escritorio), buscá <b>@BotFather</b> en el buscador y abrí el chat. ' +
+          '<p>Abre Telegram (celular o escritorio), busca <b>@BotFather</b> en el buscador y abre el chat. ' +
           'Es la cuenta oficial de Telegram para crear bots, tiene el tilde azul de verificado.</p>' +
-          '<p>Enviá el comando:</p>' +
+          '<p>Envía el comando:</p>' +
           valor('/newbot') +
           '<p>BotFather te va a hacer dos preguntas, en este orden:</p>' +
           tabla([
             ['Nombre del bot (name)', 'req', 'El nombre visible en el chat. Puede tener espacios, mayúsculas y acentos. Ej: <code>VIERNES</code>.'],
-            ['Usuario del bot (username)', 'req', 'El identificador único. Tiene que terminar en <b>bot</b> y no puede repetirse con uno existente. Ej: <code>jarvis_de_juan_bot</code>. Si te dice que está tomado, probá otra variante.']
+            ['Usuario del bot (username)', 'req', 'El identificador único. Tiene que terminar en <b>bot</b> y no puede repetirse con uno existente. Ej: <code>jarvis_de_juan_bot</code>. Si te dice que está tomado, prueba otra variante.']
           ], ['Lo que te pregunta', 'Qué responder']) +
           links(link('https://t.me/BotFather', 'Abrir @BotFather en Telegram')) +
           aviso('info', 'Si te dice "Sorry, this username is already taken"',
-            'Ese usuario ya existe. Agregale algo tuyo: tu nombre, un número, un guión bajo. ' +
-            'El username no se puede cambiar después, así que elegí uno que te guste.')
+            'Ese usuario ya existe. Agrégale algo tuyo: tu nombre, un número, un guión bajo. ' +
+            'El username no se puede cambiar después, así que elige uno que te guste.')
       },
       {
         id: 'token',
@@ -188,11 +188,11 @@
           tabla([
             ['Formato del token', '', 'Números, dos puntos, y una cadena larga de letras y números. Ej: <code>8123456789:AAH_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>.'],
             ['Dónde pegarlo', 'req', 'Panel de Telegram de VIERNES, campo <b>Token del Bot</b>.'],
-            ['Cuidado al copiar', '', 'Copiá la línea completa, sin espacios antes ni después, y sin cortar los dos puntos. En Telegram podés tocar el token para copiarlo de una.']
+            ['Cuidado al copiar', '', 'Copia la línea completa, sin espacios antes ni después, y sin cortar los dos puntos. En Telegram puedes tocar el token para copiarlo de una.']
           ], ['Dato', 'Detalle']) +
           aviso('critico', 'El token es la llave del bot',
             'Cualquiera que lo tenga puede controlar tu bot y leer los mensajes que le llegan. ' +
-            'No lo pegues en foros ni capturas de pantalla. Si se filtró, mandale <code>/revoke</code> ' +
+            'No lo pegues en foros ni capturas de pantalla. Si se filtró, mándale <code>/revoke</code> ' +
             'a BotFather: te da un token nuevo y el viejo deja de funcionar.')
       },
       {
@@ -200,42 +200,42 @@
         titulo: 'Obtener tu chat ID y autorizarte',
         html:
           '<p>El chat ID es el número que identifica tu conversación. Sirve para que el bot le responda ' +
-          'solo a vos y no a cualquiera que lo encuentre buscando en Telegram.</p>' +
-          '<p>Guardá primero el token en VIERNES (así el bot arranca), después abrí el chat de tu bot ' +
-          'en Telegram y enviale:</p>' +
+          'solo a ti y no a cualquiera que lo encuentre buscando en Telegram.</p>' +
+          '<p>Guarda primero el token en VIERNES (así el bot arranca), después abre el chat de tu bot ' +
+          'en Telegram y envíale:</p>' +
           valor('/id') +
-          '<p>Te va a contestar con tu número. Copialo y pegalo en el campo <b>Chat IDs autorizados</b>.</p>' +
+          '<p>Te va a contestar con tu número. Cópialo y pégalo en el campo <b>Chat IDs autorizados</b>.</p>' +
           tabla([
             ['Formato del ID', '', 'Un número entero, normalmente de 9 o 10 dígitos. Ej: <code>123456789</code>. Los grupos tienen ID negativo, ej: <code>-1001234567890</code>.'],
             ['Varios usuarios', 'opt', 'Separá los IDs con comas: <code>123456789, 987654321</code>. Cada persona tiene que enviarle <code>/id</code> al bot y pasarte su número.'],
-            ['Usar en un grupo', 'opt', 'Agregá el bot al grupo, enviá <code>/id</code> dentro del grupo y usá ese ID negativo.'],
+            ['Usar en un grupo', 'opt', 'Agrega el bot al grupo, envía <code>/id</code> dentro del grupo y usa ese ID negativo.'],
             ['Dejarlo vacío', '', '<b>No recomendado.</b> Cualquiera que encuentre tu bot podría darle órdenes a tu VIERNES: leer tus correos, abrir programas, tocar archivos.']
           ], ['Dato', 'Detalle']) +
           aviso('critico', 'Por qué conviene siempre poner tu ID',
-            'El bot tiene el mismo poder que vos escribiendo en VIERNES. Con la lista vacía, ' +
+            'El bot tiene el mismo poder que tú escribiendo en VIERNES. Con la lista vacía, ' +
             'cualquier persona que dé con el nombre de tu bot queda habilitada. ' +
-            'Poné tu ID y quedate tranquilo.')
+            'Pon tu ID y quédate tranquilo.')
       },
       {
         id: 'activar',
         titulo: 'Guardar, activar y probar',
         html:
-          '<p>Con el token y tu chat ID cargados, apretá <b>Guardar y activar</b>. ' +
+          '<p>Con el token y tu chat ID cargados, aprieta <b>Guardar y activar</b>. ' +
           'VIERNES verifica el token contra Telegram y arranca el bot.</p>' +
           tabla([
-            ['Punto verde + "Bot activo"', '', 'Todo listo, ya podés escribirle.'],
-            ['Punto amarillo', '', 'El token se guardó pero el bot no arrancó. Revisá que no haya otra instancia de VIERNES corriendo con el mismo token.'],
-            ['Punto rojo o "Token inválido"', '', 'El token está mal copiado. Volvé a copiarlo de BotFather, completo.']
+            ['Punto verde + "Bot activo"', '', 'Todo listo, ya puedes escribirle.'],
+            ['Punto amarillo', '', 'El token se guardó pero el bot no arrancó. Revisa que no haya otra instancia de VIERNES corriendo con el mismo token.'],
+            ['Punto rojo o "Token inválido"', '', 'El token está mal copiado. Vuelve a copiarlo de BotFather, completo.']
           ], ['Estado en el panel', 'Qué significa']) +
-          '<p style="margin-top:12px;">Desde el celular, abrí el chat de tu bot y escribile algo como ' +
-          '<i>"qué hora es"</i> o <i>"resumime mis correos"</i>. Los mensajes también aparecen en el ' +
+          '<p style="margin-top:12px;">Desde el celular, abre el chat de tu bot y escríbele algo como ' +
+          '<i>"qué hora es"</i> o <i>"resúmeme mis correos"</i>. Los mensajes también aparecen en el ' +
           'chat fijo de <b>Telegram</b> en la barra lateral de VIERNES.</p>'
       },
       {
         id: 'comandos',
         titulo: 'Comandos disponibles en el chat',
         html:
-          '<p>Podés escribir normalmente, sin comandos: el bot mantiene el hilo de la conversación. ' +
+          '<p>Puedes escribir normalmente, sin comandos: el bot mantiene el hilo de la conversación. ' +
           'Estos comandos están disponibles para casos puntuales:</p>' +
           tabla([
             ['<code>/start</code>', '', 'Mensaje de bienvenida. Si no estás autorizado, te muestra tu chat ID para que lo pidas.'],
@@ -244,8 +244,8 @@
             ['<code>/help</code>', '', 'Lista los comandos.']
           ], ['Comando', 'Qué hace']) +
           aviso('info', 'Opcional: registrar los comandos en el menú de Telegram',
-            'Si querés que aparezcan en el menú del chat, mandale <code>/setcommands</code> a BotFather, ' +
-            'elegí tu bot y pegá esto:<br>' +
+            'Si quieres que aparezcan en el menú del chat, mándale <code>/setcommands</code> a BotFather, ' +
+            'elige tu bot y pega esto:<br>' +
             '<code>start - iniciar</code><br><code>reset - borrar el contexto</code><br>' +
             '<code>id - ver mi chat id</code><br><code>help - ayuda</code>')
       }
@@ -253,19 +253,19 @@
     errores: [
       ['El bot no responde nada',
         'Casi siempre es que VIERNES está cerrado. El bot corre desde tu máquina, no en la nube: ' +
-        'si la app no está abierta, no hay quien conteste. Verificá también que el estado del ' +
+        'si la app no está abierta, no hay quien conteste. Verifica también que el estado del ' +
         'panel esté en verde.'],
       ['Responde "Este es un bot privado de VIERNES"',
-        'Tu chat ID no está en la lista de autorizados. Copiá el número que te muestra ese mismo ' +
-        'mensaje y pegalo en <b>Chat IDs autorizados</b>, después guardá de nuevo.'],
+        'Tu chat ID no está en la lista de autorizados. Copia el número que te muestra ese mismo ' +
+        'mensaje y pégalo en <b>Chat IDs autorizados</b>, después guarda de nuevo.'],
       ['401 Unauthorized / Token inválido',
-        'El token está mal copiado o lo revocaste desde BotFather. Pedile el token de nuevo con ' +
+        'El token está mal copiado o lo revocaste desde BotFather. Pídele el token de nuevo con ' +
         '<code>/mybots</code> → tu bot → <i>API Token</i>.'],
       ['409 Conflict: terminated by other getUpdates request',
         'Hay dos procesos usando el mismo token a la vez: otra instancia de VIERNES abierta, ' +
-        'o el bot corriendo en otra máquina. Telegram solo permite uno. Cerrá el otro y reintentá.'],
+        'o el bot corriendo en otra máquina. Telegram solo permite uno. Cierra el otro y reintenta.'],
       ['Contesta cosas de otra conversación',
-        'El contexto del chat quedó mezclado. Mandale <code>/reset</code> y arranca limpio.']
+        'El contexto del chat quedó mezclado. Mándale <code>/reset</code> y arranca limpio.']
     ]
   };
 
@@ -276,13 +276,13 @@
     titulo: 'GitHub — Token de acceso',
     subtitulo: 'Generar un Personal Access Token con los permisos justos para que VIERNES trabaje en tus repos',
     icono: ICONOS.github,
-    nota: 'Se hace en unos 5 minutos. Anotá la fecha de vencimiento del token.',
+    nota: 'Se hace en unos 5 minutos. Anota la fecha de vencimiento del token.',
     intro: {
       html: 'Con un token, VIERNES puede clonar repos, hacer commits y push, crear ramas, abrir Pull Requests, ' +
         'crear repositorios nuevos y leer o escribir archivos directamente.<br><br>' +
         'GitHub tiene dos tipos de token: los <b>fine-grained</b> (nuevos, permisos por repositorio) y los ' +
         '<b>classic</b> (viejos, permisos amplios). Los dos funcionan con VIERNES. ' +
-        'Los fine-grained son más seguros; los classic son más simples si tenés muchos repos.',
+        'Los fine-grained son más seguros; los classic son más simples si tienes muchos repos.',
       chips: ['Cuenta de GitHub', 'Gratis', '~5 minutos', 'El token vence y hay que renovarlo']
     },
     pasos: [
@@ -290,12 +290,12 @@
         id: 'donde',
         titulo: 'Llegar a la pantalla de tokens',
         html:
-          '<p>Ruta completa dentro de GitHub, por si preferís navegarla a mano:</p>' +
-          '<p><b>Foto de perfil</b> (arriba a la derecha) → <b>Settings</b> → bajá hasta el final del menú ' +
+          '<p>Ruta completa dentro de GitHub, por si prefieres navegarla a mano:</p>' +
+          '<p><b>Foto de perfil</b> (arriba a la derecha) → <b>Settings</b> → baja hasta el final del menú ' +
           'izquierdo → <b>Developer settings</b> → <b>Personal access tokens</b>.</p>' +
           tabla([
-            ['Fine-grained tokens', '', '<b>Recomendado.</b> Elegís exactamente a qué repos accede y con qué permisos. Si el token se filtra, el daño es limitado.'],
-            ['Tokens (classic)', '', 'Más simple: un scope <code>repo</code> y accede a todos tus repositorios. Útil si trabajás con muchos repos y no querés ir eligiendo.']
+            ['Fine-grained tokens', '', '<b>Recomendado.</b> Eliges exactamente a qué repos accede y con qué permisos. Si el token se filtra, el daño es limitado.'],
+            ['Tokens (classic)', '', 'Más simple: un scope <code>repo</code> y accede a todos tus repositorios. Útil si trabajas con muchos repos y no quieres ir eligiendo.']
           ], ['Tipo de token', 'Cuándo usarlo']) +
           links(
             link('https://github.com/settings/personal-access-tokens/new', 'Crear token fine-grained'),
@@ -306,43 +306,43 @@
         id: 'fine-grained',
         titulo: 'Opción A — Token fine-grained (recomendado)',
         html:
-          '<p>Completá el formulario con estos valores:</p>' +
+          '<p>Completa el formulario con estos valores:</p>' +
           tabla([
             ['Token name', 'req', 'Un nombre para reconocerlo después. Ej: <code>VIERNES</code>.'],
-            ['Resource owner', 'req', 'Tu propio usuario. Si vas a trabajar con repos de una organización, elegí la organización (puede requerir aprobación de un admin).'],
+            ['Resource owner', 'req', 'Tu propio usuario. Si vas a trabajar con repos de una organización, elige la organización (puede requerir aprobación de un admin).'],
             ['Description', 'opt', 'Ej: <code>Token usado por VIERNES para commits y PRs</code>.'],
-            ['Expiration', 'req', '<b>90 días</b> es un buen equilibrio. Podés usar <i>Custom</i> o <i>No expiration</i>, pero un token sin vencimiento es un riesgo si se filtra.'],
-            ['Repository access', 'req', 'Elegí <b>Only select repositories</b> y marcá los repos donde querés que VIERNES trabaje. <b>All repositories</b> también funciona pero da acceso a todo.']
+            ['Expiration', 'req', '<b>90 días</b> es un buen equilibrio. Puedes usar <i>Custom</i> o <i>No expiration</i>, pero un token sin vencimiento es un riesgo si se filtra.'],
+            ['Repository access', 'req', 'Elige <b>Only select repositories</b> y marca los repos donde quieres que VIERNES trabaje. <b>All repositories</b> también funciona pero da acceso a todo.']
           ]) +
           '<p style="margin-top:14px;">Después, en <b>Permissions</b> → <b>Repository permissions</b>, ' +
-          'poné estos accesos. Los que no figuran acá dejalos en <i>No access</i>:</p>' +
+          'pon estos accesos. Los que no figuran acá déjalos en <i>No access</i>:</p>' +
           tabla([
             ['Contents', 'req', '<b>Read and write.</b> Es el permiso central: clonar, leer archivos, hacer commits, push, crear ramas.'],
-            ['Metadata', 'req', '<b>Read-only.</b> GitHub lo marca solo y no se puede desmarcar cuando activás Contents.'],
+            ['Metadata', 'req', '<b>Read-only.</b> GitHub lo marca solo y no se puede desmarcar cuando activas Contents.'],
             ['Pull requests', 'req', '<b>Read and write.</b> Para abrir, listar y comentar Pull Requests.'],
-            ['Issues', 'opt', '<b>Read and write.</b> Solo si querés que VIERNES cree y liste issues.'],
-            ['Administration', 'opt', '<b>Read and write.</b> Necesario únicamente si querés que VIERNES <b>cree o elimine repositorios</b>. Si no, dejalo en No access.'],
+            ['Issues', 'opt', '<b>Read and write.</b> Solo si quieres que VIERNES cree y liste issues.'],
+            ['Administration', 'opt', '<b>Read and write.</b> Necesario únicamente si quieres que VIERNES <b>cree o elimine repositorios</b>. Si no, déjalo en No access.'],
             ['Workflows', 'opt', '<b>Read and write.</b> Solo si vas a tocar archivos dentro de <code>.github/workflows</code>.']
           ], ['Permiso', 'Valor a elegir']) +
           aviso('atencion', 'Ojo con "Only select repositories" y crear repos nuevos',
             'Un token fine-grained limitado a repos específicos no puede crear repositorios nuevos, ' +
-            'porque el repo todavía no existe para seleccionarlo. Si querés que VIERNES cree repos, ' +
-            'usá un token classic con scope <code>repo</code>, o un fine-grained sobre ' +
+            'porque el repo todavía no existe para seleccionarlo. Si quieres que VIERNES cree repos, ' +
+            'usa un token classic con scope <code>repo</code>, o un fine-grained sobre ' +
             '<i>All repositories</i> con permiso <b>Administration: Read and write</b>.') +
-          '<p style="margin-top:12px;">Apretá <b>Generate token</b> al final del formulario.</p>'
+          '<p style="margin-top:12px;">Aprieta <b>Generate token</b> al final del formulario.</p>'
       },
       {
         id: 'classic',
         titulo: 'Opción B — Token classic',
         html:
-          '<p>Más rápido de configurar. En el formulario marcá las casillas de scopes:</p>' +
+          '<p>Más rápido de configurar. En el formulario marca las casillas de scopes:</p>' +
           tabla([
             ['Note', 'req', 'El nombre del token. Ej: <code>VIERNES</code>.'],
             ['Expiration', 'req', '<b>90 days</b> recomendado.'],
-            ['<code>repo</code>', 'req', 'Marcá la casilla <b>padre</b>: se activan todas las de abajo. Cubre clonar, commits, push, ramas, PRs, issues y crear repositorios.'],
+            ['<code>repo</code>', 'req', 'Marca la casilla <b>padre</b>: se activan todas las de abajo. Cubre clonar, commits, push, ramas, PRs, issues y crear repositorios.'],
             ['<code>workflow</code>', 'opt', 'Solo si vas a modificar GitHub Actions.'],
-            ['<code>delete_repo</code>', 'opt', 'Solo si querés habilitar el borrado de repositorios. VIERNES pide confirmación explícita antes de borrar, pero si no lo necesitás, mejor no darlo.'],
-            ['Todo el resto', '', 'Dejalo sin marcar. <code>admin:org</code>, <code>gist</code>, <code>user</code> y compañía no hacen falta.']
+            ['<code>delete_repo</code>', 'opt', 'Solo si quieres habilitar el borrado de repositorios. VIERNES pide confirmación explícita antes de borrar, pero si no lo necesitas, mejor no darlo.'],
+            ['Todo el resto', '', 'Déjalo sin marcar. <code>admin:org</code>, <code>gist</code>, <code>user</code> y compañía no hacen falta.']
           ], ['Campo / Scope', 'Qué hacer']) +
           aviso('info', 'Diferencia clave con el fine-grained',
             'Un token classic con <code>repo</code> accede a <b>todos</b> tus repositorios privados, ' +
@@ -354,59 +354,59 @@
         titulo: 'Copiar el token y pegarlo en VIERNES',
         html:
           aviso('critico', 'GitHub te muestra el token una sola vez',
-            'Cuando salís de esa página no lo podés volver a ver. Copialo apenas aparece. ' +
-            'Si lo perdiste, no pasa nada grave: borrá ese token y generá uno nuevo.') +
+            'Cuando sales de esa página no lo puedes volver a ver. Cópialo apenas aparece. ' +
+            'Si lo perdiste, no pasa nada grave: borra ese token y genera uno nuevo.') +
           tabla([
             ['Fine-grained', '', 'Empieza con <code>github_pat_</code> y es bastante largo.'],
             ['Classic', '', 'Empieza con <code>ghp_</code> seguido de unos 36 caracteres.'],
-            ['Dónde pegarlo', 'req', 'Panel de GitHub de VIERNES, campo <b>Token de GitHub</b>, y apretá <b>Guardar token</b>.']
+            ['Dónde pegarlo', 'req', 'Panel de GitHub de VIERNES, campo <b>Token de GitHub</b>, y aprieta <b>Guardar token</b>.']
           ], ['Dato', 'Detalle']) +
           '<p style="margin-top:12px;">Si el token es válido, el panel muestra <b>Conectado como @tuusuario</b>. ' +
           'VIERNES lo verifica consultando tu perfil en la API de GitHub.</p>' +
-          aviso('info', 'Anotate cuándo vence',
+          aviso('info', 'Anótate cuándo vence',
             'Cuando el token expire, VIERNES va a devolver errores 401. GitHub te avisa por mail unos ' +
-            'días antes. Para renovarlo entrá al token en GitHub, apretá <b>Regenerate</b> y pegá el nuevo acá.')
+            'días antes. Para renovarlo entra al token en GitHub, aprieta <b>Regenerate</b> y pega el nuevo acá.')
       },
       {
         id: 'usar',
-        titulo: 'Qué le podés pedir a VIERNES',
+        titulo: 'Qué le puedes pedir a VIERNES',
         html:
           '<p>Con el token cargado, alcanza con pedirlo en lenguaje natural:</p>' +
           lista([
-            '<i>"Cloná mi repo tal en la carpeta de proyectos"</i>',
-            '<i>"Mostrame el estado de git y hacé commit de los cambios"</i>',
-            '<i>"Creá una rama nueva y subila"</i>',
+            '<i>"Clona mi repo tal en la carpeta de proyectos"</i>',
+            '<i>"Muéstrame el estado de git y haz commit de los cambios"</i>',
+            '<i>"Crea una rama nueva y súbela"</i>',
             '<i>"Abrime un Pull Request de esta rama a main"</i>',
-            '<i>"Listame mis repositorios más recientes"</i>',
-            '<i>"Creá un repositorio privado nuevo llamado tal"</i>',
+            '<i>"Lístame mis repositorios más recientes"</i>',
+            '<i>"Crea un repositorio privado nuevo llamado tal"</i>',
             '<i>"Leeme el README de tal repo"</i>'
           ]) +
           aviso('atencion', 'Sobre las operaciones destructivas',
             'Borrar un repositorio pide confirmación explícita antes de ejecutarse. ' +
-            'Si preferís cerrar la puerta del todo, no le des el permiso <b>Administration</b> ' +
+            'Si prefieres cerrar la puerta del todo, no le des el permiso <b>Administration</b> ' +
             '(fine-grained) ni el scope <code>delete_repo</code> (classic).')
       }
     ],
     errores: [
       ['401 Bad credentials',
-        'El token está mal copiado, venció, o lo revocaste. Verificá que copiaste la cadena completa ' +
-        'sin espacios. Si venció, regeneralo en GitHub y pegá el nuevo.'],
+        'El token está mal copiado, venció, o lo revocaste. Verifica que copiaste la cadena completa ' +
+        'sin espacios. Si venció, regenéralo en GitHub y pega el nuevo.'],
       ['403 Resource not accessible by personal access token',
         'El token no tiene el permiso necesario para esa operación. Lo más habitual: falta ' +
         '<b>Contents: Read and write</b> para pushear, o <b>Pull requests: Read and write</b> ' +
-        'para abrir PRs. Editá el token y agregá el permiso.'],
+        'para abrir PRs. Edita el token y agrega el permiso.'],
       ['404 Not Found en un repo que sí existe',
         'Es un repo privado que no está en la lista de <i>Only select repositories</i> de tu token ' +
-        'fine-grained. Editá el token y agregá ese repositorio.'],
+        'fine-grained. Edita el token y agrega ese repositorio.'],
       ['No puedo crear repositorios',
-        'Token fine-grained limitado a repos específicos. Usá un classic con scope <code>repo</code>, ' +
+        'Token fine-grained limitado a repos específicos. Usa un classic con scope <code>repo</code>, ' +
         'o un fine-grained sobre <i>All repositories</i> con <b>Administration: Read and write</b>.'],
       ['Token pending approval / no funciona con repos de la organización',
         'Las organizaciones pueden exigir que un admin apruebe los tokens fine-grained. ' +
-        'Pedile al dueño de la organización que lo apruebe en <i>Settings → Personal access tokens</i>.'],
+        'Pídele al dueño de la organización que lo apruebe en <i>Settings → Personal access tokens</i>.'],
       ['El push falla con "Authentication failed" aunque el token esté guardado',
-        'Puede haber credenciales viejas de Git cacheadas en Windows. Abrí el Administrador de ' +
-        'credenciales de Windows, borrá las entradas de <code>git:https://github.com</code> y reintentá.']
+        'Puede haber credenciales viejas de Git cacheadas en Windows. Abre el Administrador de ' +
+        'credenciales de Windows, borra las entradas de <code>git:https://github.com</code> y reintenta.']
     ]
   };
 

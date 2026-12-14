@@ -856,7 +856,7 @@ def set_structured_location(country: str = "", state: str = "", city: str = "",
     address = str(address or "").strip()
 
     if not country:
-        return {"ok": False, "error": "Elegí un país."}
+        return {"ok": False, "error": "Elige un país."}
 
     texto = compose_location(country, state, city, address)
     geo = geocode_structured(country, state, city, address)

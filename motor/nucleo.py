@@ -51,6 +51,34 @@ ACCIONES_PANTALLA = frozenset({
     "text_input", "youtube_video", "spotify_control", "file_controller", "computer_settings", "contextual_control"})
 
 
+
+DECL_CEREBRO = {
+    "name": "consultar_cerebro",
+    "description": "Pide la respuesta conversacional al modelo que el usuario eligió. Úsala en CADA turno en el que "
+                   "tengas que contestar algo con palabras (preguntas, charla, opiniones, explicaciones). "
+                   "No la uses para acciones que resuelve otra herramienta.",
+    "parameters": {"type": "OBJECT", "properties": {
+        "mensaje": {"type": "STRING", "description": "Lo que dijo el usuario, con sus palabras exactas. Si "
+                    "acabas de ejecutar una acción, agrega entre corchetes qué resultó."}},
+        "required": ["mensaje"]},
+}
+
+CEREBRO_GEMINI = (
+    "\n\n[MODO CEREBRO EXTERNO — OBLIGATORIO] Tus respuestas habladas las redacta otro modelo. "
+    "Cuando el usuario te hable, llama a consultar_cerebro con sus palabras exactas y después di la RESPUESTA que "
+    "devuelve TAL CUAL, palabra por palabra, con tu voz y tu tono: no la resumas, no la cambies y no agregues nada. "
+    "Las acciones (abrir apps, crear carpetas, notas, agenda, PDF, documentos, búsquedas, WhatsApp, memoria...) las "
+    "sigues haciendo TÚ con tus herramientas como siempre; si después hay que comentar el resultado, pásalo entre "
+    "corchetes en el mensaje a consultar_cerebro. Si consultar_cerebro devuelve [ERROR], contesta tú normalmente."
+)
+
+CEREBRO_REGLAS = (
+    "\n\n[CÓMO RESPONDES AQUÍ] Eres el cerebro de VIERNES: lo que escribas lo dirá en voz alta tal cual. "
+    "Escribe solo lo que VIERNES debe decir, en primera persona, con su personalidad. Sin markdown, listas, "
+    "emojis ni encabezados; frases breves y naturales para escuchar. Aquí no tienes herramientas: las acciones ya "
+    "las hizo VIERNES (vienen entre corchetes) y nunca digas que vas a llamar a una herramienta."
+)
+
 class UIVacia:
     def __getattr__(self, nombre):
         return lambda *a, **k: None
@@ -189,6 +217,8 @@ class Motor:
             except Exception as e:
                 self._log(f"[MEMORIA] no pude armar la ficha: {e}")
         txt = persona.construir(self.cfg, mapa_pantallas=mapa, perfil=ficha, ubicacion=self._ubicacion_guardada())
+        if getattr(self, "_cerebro", ""):
+            txt += CEREBRO_GEMINI
         decl = self.registro.declaraciones()
         mem_decl = [d for d in decl if d.get("name") in HERRAMIENTAS_MEMORIA]
         self._log(f"[PERSONA] prompt ~{persona.tokens_aprox(txt)} tokens (ficha ~{persona.tokens_aprox(ficha)}); "
@@ -474,6 +504,56 @@ class Motor:
                 self.puente = puente_v3.instalar(self.registro, self.cfg, ctx, self._log)
             except Exception as e:                      # sin las herramientas de V3 VIERNES sigue hablando
                 self._log(f"[V3] no pude instalar las herramientas de V3 ({type(e).__name__}: {e}).")
+        self._cerebro = ""
+        self._hist_cerebro: list[dict] = []
+        self._aplicar_cerebro(self._leer_cerebro())
+
+    # ------------------------------------------------------------------ cerebro externo (GPT, Claude, Grok...)
+    # Gemini Live sigue escuchando, hablando y ejecutando las herramientas; el modelo elegido en Configuración
+    # piensa la respuesta con la misma personalidad y memoria, y Gemini la dice tal cual.
+    @staticmethod
+    def _leer_cerebro() -> str:
+        try:
+            from config.paths import read_config
+            from config.api_pool import get_keys
+            cfg = read_config() or {}
+            prov = str(cfg.get("cerebro_conversacion") or "")
+            return prov if prov and get_keys(prov, cfg) else ""
+        except Exception:
+            return ""
+
+    def _aplicar_cerebro(self, prov: str) -> bool:
+        """Activa o quita la herramienta del cerebro externo. Devuelve True si cambió."""
+        if prov == self._cerebro:
+            return False
+        self._cerebro = prov
+        self._hist_cerebro.clear()
+        if prov:
+            self.registro.registrar(Herramienta("consultar_cerebro", DECL_CEREBRO, self._tool_cerebro,
+                                                timeout_s=60.0, silenciosa=True))
+            self._log(f"[CEREBRO] La conversación la piensa {prov}; Gemini pone la voz.")
+        else:
+            self.registro._h.pop("consultar_cerebro", None)
+            self._log("[CEREBRO] La conversación vuelve a Gemini Live.")
+        return True
+
+    def _tool_cerebro(self, args: dict) -> str:
+        from core import proveedores
+        mensaje = str(args.get("mensaje") or "").strip()
+        if not mensaje:
+            return "[ERROR] Falta lo que dijo el usuario."
+        sistema = self._prompt().replace(CEREBRO_GEMINI, "") + CEREBRO_REGLAS
+        try:
+            texto = proveedores.chat(self._cerebro, sistema, mensaje, 800,
+                                     historial=self._hist_cerebro[-12:], tarea="conversacion")
+        except Exception as e:
+            self._log(f"[CEREBRO] {self._cerebro} falló: {str(e)[:160]}")
+            return ("[ERROR] El modelo externo no respondió. Contesta tú al usuario con normalidad, "
+                    "sin mencionar el fallo.")
+        texto = texto.strip()
+        self._hist_cerebro += [{"role": "user", "content": mensaje}, {"role": "assistant", "content": texto}]
+        del self._hist_cerebro[:-24]
+        return "RESPUESTA (dila tal cual, completa, sin agregar nada):\n" + texto
 
     async def _tool_vista(self, args: dict) -> str:
         modo = str(args.get("modo", "")).lower().strip()
@@ -1062,6 +1142,11 @@ class Motor:
 
     def recargar_config(self, cfg_v3: dict) -> None:
         """La interfaz guardó ajustes: se aplican los de atención (ventana, escucha continua) en caliente."""
+        try:
+            if self._aplicar_cerebro(self._leer_cerebro()):
+                self._en_loop(self.sesion.reconectar, True)     # instrucciones y herramientas nuevas
+        except Exception as e:
+            self._log(f"[CEREBRO] no pude cambiar el modelo de conversación: {e}")
         try:
             if self.atencion is not None and cfg_v3:
                 self.atencion.g.aplicar_config(cfg_v3)

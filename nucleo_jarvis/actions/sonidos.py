@@ -188,8 +188,8 @@ CUANDO_SUENA = {
     "task": "Al crear una tarea o marcarla como completada",
     "quake": "Cuando se detecta un sismo que supera tu umbral",
     "quake_strong": "Cuando el sismo es de magnitud 6 o mayor",
-    "sleep": "Cuando le pedís silencio. VIERNES no dice nada: este tono lo confirma",
-    "wake": "Cuando decís «VIERNES» y vuelve del reposo",
+    "sleep": "Cuando le pides silencio. VIERNES no dice nada: este tono lo confirma",
+    "wake": "Cuando dices «VIERNES» y vuelve del reposo",
 }
 
 

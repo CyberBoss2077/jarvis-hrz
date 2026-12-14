@@ -362,7 +362,7 @@
     }
     raiz.appendChild(zona);
     if (d.titulo) raiz.appendChild(h('p', 'pt-tit', d.titulo));
-    raiz.appendChild(h('p', 'tj-fuente', 'Doble toque para acercar · ' + new Date().toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', second: '2-digit' })));
+    raiz.appendChild(h('p', 'tj-fuente', 'Doble toque para acercar · ' + new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', second: '2-digit' })));
     return raiz;
   }
 

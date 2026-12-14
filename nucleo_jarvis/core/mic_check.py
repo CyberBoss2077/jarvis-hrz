@@ -123,7 +123,7 @@ def diagnostico(pico_medido: float) -> str:
         return (
             "Tu micrófono está SILENCIADO en Windows, así que no te oigo nada. "
             "Si tu micro tiene botón o zona táctil de silencio, revisalo; si no, "
-            "quitá el silencio en Configuración de Windows > Sonido > Entrada."
+            "quita el silencio en Configuración de Windows > Sonido > Entrada."
         )
     if st["ok"] and st["nivel"] is not None and st["nivel"] < 0.15:
         return (
@@ -132,7 +132,7 @@ def diagnostico(pico_medido: float) -> str:
         )
     return (
         "No me está llegando audio del micrófono aunque está abierto. "
-        "Revisá que sea el dispositivo correcto en Configuración y que no "
+        "Revisa que sea el dispositivo correcto en Configuración y que no "
         "esté silenciado o desconectado."
     )
 

@@ -61,20 +61,20 @@
     } finally { _pidiendoFotos = false; }
   }
   function hoyCero() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
-  function horaCorta(t) { return new Date(t * 1000).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
+  function horaCorta(t) { return new Date(t * 1000).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }); }
   function fechaLista(t) {
     if (!t) return '';
     const ms = t * 1000, h0 = hoyCero();
     if (ms >= h0) return horaCorta(t);
     if (ms >= h0 - 864e5) return 'Ayer';
-    if (ms >= h0 - 6 * 864e5) return new Date(ms).toLocaleDateString('es-CO', { weekday: 'long' });
-    return new Date(ms).toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    if (ms >= h0 - 6 * 864e5) return new Date(ms).toLocaleDateString('es-MX', { weekday: 'long' });
+    return new Date(ms).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: '2-digit' });
   }
   function fechaDia(t) {
     const ms = t * 1000, h0 = hoyCero();
     if (ms >= h0) return 'Hoy';
     if (ms >= h0 - 864e5) return 'Ayer';
-    return new Date(ms).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(ms).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
   const ICO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
   const ICO_PAUSA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
@@ -517,7 +517,7 @@
     const b = $('waCampana');
     b.hidden = !!c.canal;
     if (c.canal) {
-      $('waConvSub').textContent = 'Canal' + (c.seguidores ? ` · ${c.seguidores.toLocaleString('es-CO')} seguidores` : '');
+      $('waConvSub').textContent = 'Canal' + (c.seguidores ? ` · ${c.seguidores.toLocaleString('es-MX')} seguidores` : '');
       return;
     }
     $('waConvSub').textContent = c.grupo ? 'Grupo' : (c.avisa ? 'VIERNES te avisa de sus mensajes' : 'Pulsa «Avisarme» para que VIERNES te avise');

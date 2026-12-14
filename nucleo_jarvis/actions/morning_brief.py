@@ -233,16 +233,16 @@ def morning_brief(parameters: dict, player=None) -> str:
     )
 
     instrucciones = (
-        f"Con los datos de arriba, armá un informe matutino breve y natural, "
-        f"con TUS palabras. Empezá por «{saludo}, {_tratamiento()}» e incluí la "
-        f"hora ({hora_txt}) y la fecha ({fecha_txt}){loc_line}. Después contale "
+        f"Con los datos de arriba, arma un informe matutino breve y natural, "
+        f"con TUS palabras. Empieza por «{saludo}, {_tratamiento()}» e incluye la "
+        f"hora ({hora_txt}) y la fecha ({fecha_txt}){loc_line}. Después cuéntale "
         f"qué tiene hoy según la agenda: recordatorios, alarmas y tareas, con su "
-        f"hora. Si la agenda dice que no hay nada, decilo en una frase corta y no "
+        f"hora. Si la agenda dice que no hay nada, dilo en una frase corta y no "
         f"te inventes pendientes."
-        + (" Cerrá resumiendo brevemente los titulares listados (sin inventar "
+        + (" Cierra resumiendo brevemente los titulares listados (sin inventar "
            "ninguno)." if noticias_txt else "")
         + f" No uses ninguna hora distinta de las indicadas. No leas los datos "
-          f"como una lista ni digas los nombres de los campos: contalo hablando."
+          f"como una lista ni digas los nombres de los campos: cuéntalo hablando."
     )
 
     return datos + envolver_instrucciones(instrucciones)

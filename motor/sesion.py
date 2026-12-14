@@ -209,6 +209,9 @@ class Sesion:
             if getattr(r, "go_away", None) is not None:
                 self.on_evento("go_away", resta=str(getattr(r.go_away, "time_left", "")))
                 self._reconectar.set()
+            um = getattr(r, "usage_metadata", None)
+            if um is not None and getattr(um, "total_token_count", None):
+                self._registrar_uso(um)
             if r.data:
                 self.on_evento("modelo_audio", pcm=r.data)
             sc = r.server_content
@@ -225,6 +228,15 @@ class Sesion:
                 self.on_evento("herramienta", fcs=list(r.tool_call.function_calls))
         # Fin limpio del stream del servidor (cierre sin excepción): pedir reconexión ordenada
         self._reconectar.set()
+
+    def _registrar_uso(self, um) -> None:
+        try:
+            from core import uso_modelos
+            uso_modelos.registrar("gemini", str(self.cfg.get("modelo", "gemini-live")).replace("models/", ""),
+                                  "conversacion", getattr(um, "prompt_token_count", 0) or 0,
+                                  getattr(um, "response_token_count", 0) or 0)
+        except Exception:
+            pass
 
     async def _esperar_reconexion(self):
         await self._reconectar.wait()

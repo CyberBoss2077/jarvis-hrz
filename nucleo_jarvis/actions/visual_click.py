@@ -234,6 +234,13 @@ def _ask_coords_normalized(api_key: str, img_b64: str, description: str, fmt: st
         ).strip()
     except Exception as e:
         print(f"[VISUAL_CLICK] Gemini falló: {e}")
+    if not raw:     # Gemini es el más preciso con este formato de caja; los demás, solo de respaldo
+        try:
+            from core.proveedores import vision
+            raw = vision(prompt, base64.b64decode(img_b64), f"image/{'jpeg' if fmt.lower() in ('jpeg', 'jpg') else 'png'}",
+                         max_tokens=30).strip()
+        except Exception as e:
+            print(f"[VISUAL_CLICK] proveedores fallaron: {e}")
 
     if not raw and api_key:
         req = urllib.request.Request(

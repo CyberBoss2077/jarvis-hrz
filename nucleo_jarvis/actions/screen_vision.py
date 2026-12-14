@@ -85,14 +85,14 @@ def _instruccion(accion: str, pregunta: str) -> str:
     """
     accion = (accion or "describe").strip().lower()
     if accion == "read":
-        return ("Transcribí TODO el texto visible en esta captura de pantalla, "
+        return ("Transcribe TODO el texto visible en esta captura de pantalla, "
                 "respetando el orden de lectura. Sin comentarios tuyos.")
     if accion == "help":
-        return (f"Esta es una captura de mi pantalla. Ayudame con lo que estoy "
+        return (f"Esta es una captura de mi pantalla. Ayúdame con lo que estoy "
                 f"haciendo: {pregunta}. Sé concreto y práctico.")
     if accion == "question":
         return f"Esta es una captura de mi pantalla. {pregunta}"
-    return ("Describí brevemente qué hay en esta captura de mi pantalla: qué "
+    return ("Describe brevemente qué hay en esta captura de mi pantalla: qué "
             "aplicación es y qué se está haciendo. Dos o tres frases.")
 
 
@@ -163,18 +163,26 @@ def screen_vision(parameters: dict, player=None) -> str:
     except Exception as e:
         return f"Error al capturar la pantalla: {e}"
 
+    # El proveedor preferido de Configuración > Modelo de IA va primero si ve imágenes.
+    from core.proveedores import vision
+    texto = vision(instruccion, imagen, solo_preferido=True)
+    if texto:
+        return texto
     try:
         return _con_gemini(imagen, instruccion)
     except Exception as e_gemini:
         print(f"[VISION] Gemini falló: {e_gemini}")
+        texto = vision(instruccion, imagen)
+        if texto:
+            return texto
         # Solo se recurre a OpenRouter si el usuario tiene clave suya. Si no,
         # se devuelve el error real de Gemini, que es el que hay que arreglar.
         if not _clave("openrouter"):
             return (f"No pude analizar la pantalla: {e_gemini}. "
-                    f"Decíselo al usuario en una frase.")
+                    f"Díselo al usuario en una frase.")
         try:
             print("[VISION] Reintentando por OpenRouter...")
             return _con_openrouter(imagen, instruccion)
         except Exception as e_or:
             return (f"No pude analizar la pantalla. Gemini: {e_gemini}. "
-                    f"OpenRouter: {e_or}. Decíselo al usuario en una frase.")
+                    f"OpenRouter: {e_or}. Díselo al usuario en una frase.")

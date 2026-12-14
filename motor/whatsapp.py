@@ -655,7 +655,7 @@ class WhatsApp:
         try:
             with sync_playwright() as p:
                 # bypass_csp: WhatsApp prohíbe scripts inyectados; sin esto WA-JS no carga.
-                opciones = dict(headless=True, user_agent=UA, viewport={"width": 1280, "height": 900}, locale="es-CO",
+                opciones = dict(headless=True, user_agent=UA, viewport={"width": 1280, "height": 900}, locale="es-MX",
                                 bypass_csp=True)
                 if self.cfg.get("ligero", True):
                     # Nadie mira esta página: sin pintar imágenes ni reproducir nada, carga y sincroniza antes.

@@ -75,7 +75,16 @@ def _get_api_key() -> str:
 
 
 def _post(messages: list, max_tokens: int = 2500, temperature: float = 0.0) -> str:
-    """Llama a OpenRouter rotando claves si una está agotada."""
+    """Proveedores de Configuración > Modelo de IA primero; luego OpenRouter rotando claves."""
+    try:
+        from core.proveedores import pedir_con_respaldo
+        con_imagen = any(isinstance(m.get("content"), list) for m in messages)
+        r = pedir_con_respaldo(messages, max_tokens, tarea="codigo", con_imagen=con_imagen,
+                               extra={"temperature": temperature})
+        if r:
+            return r[0].get("content") or ""
+    except Exception as e:
+        print(f"[CODE_AGENT] proveedores: {e}")
     if not _get_api_key():
         return "__ERROR__Falta la API key de OpenRouter en Configuración."
 
@@ -1553,7 +1562,7 @@ def plan_pendiente() -> bool:
     La condición del destino es imprescindible. `solve` también se usa para LEER
     el ejercicio cuando la solución va a otro sitio (un archivo en el escritorio,
     una explicación en voz alta), y ahí el editor no se toca. Sin esta
-    comprobación, pedir "mirá el ejercicio y guardá la solución en un archivo"
+    comprobación, pedir "mira el ejercicio y guarda la solución en un archivo"
     acababa con el código tecleado encima del editor del usuario, que es
     justamente lo que no había pedido.
     """
@@ -2837,7 +2846,7 @@ def _ejecutar(action, parameters, extra, pg, hint_hwnd, log,
             leng_ = _PLAN.get("lenguaje") or ""
             return (
                 "[NO_HABLAR] Este plan NO era para el editor: el usuario pidió la "
-                "solución en un archivo, así que no he tecleado nada. Guardá el "
+                "solución en un archivo, así que no he tecleado nada. Guarda el "
                 "código con code_helper o file_controller.\n"
                 f"```{leng_}\n{codigo_}\n```"
             )
@@ -3018,7 +3027,7 @@ def _ejecutar(action, parameters, extra, pg, hint_hwnd, log,
     # Se guarda la solución para que la fase 2 no repita el análisis.
     rellenos = sol.get("rellenos") or []
     # 'para_editor' decide si esto se va a teclear. Por defecto sí, que es el uso
-    # normal ("resolvelo"), pero el modelo puede pasar target='file' cuando el
+    # normal ("resuélvelo"), pero el modelo puede pasar target='file' cuando el
     # usuario pidió la solución en un archivo: entonces solve solo LEE y resuelve,
     # y nadie debe tocar el editor.
     destino = (parameters.get("target") or parameters.get("destino") or "").lower().strip()
@@ -3052,7 +3061,7 @@ def _ejecutar(action, parameters, extra, pg, hint_hwnd, log,
             f"Qué pide: {explicacion}\n\n"
             f"Solución en {lenguaje or 'código'}:\n"
             f"```{lenguaje}\n{codigo}\n```\n\n"
-            "Ahora guardá este código donde lo pidió el usuario (code_helper o "
+            "Ahora guarda este código donde lo pidió el usuario (code_helper o "
             "file_controller) y confirmáselo en una frase. No leas el código en "
             "voz alta y no toques el editor."
         )

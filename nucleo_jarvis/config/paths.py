@@ -241,7 +241,7 @@ def update_config(cambios: dict) -> dict:
         if not fiable:
             raise OSError(
                 "No se pudo leer la configuración existente; no se guarda nada "
-                "para no sobrescribirla. Revisá config/api_keys.json."
+                "para no sobrescribirla. Revisa config/api_keys.json."
             )
         cfg.update(cambios or {})
         write_config(cfg)

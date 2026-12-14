@@ -105,7 +105,7 @@ def self_edit(parameters: dict, player=None) -> str:
             if target not in content:
                 return (
                     f"Error: No se encontró el texto 'target' en '{file_ref}'. "
-                    f"Asegurate de que sea exacto (incluyendo espacios e indentación)."
+                    f"Asegúrate de que sea exacto (incluyendo espacios e indentación)."
                 )
 
             count = content.count(target)

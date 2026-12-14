@@ -466,8 +466,8 @@
     const RM = R_MEMB * z;
     const fondo = ctx.createRadialGradient(cx, cy, 0, cx, cy, RM * 1.1);
     fondo.addColorStop(0, `rgba(14,60,78,${0.28 + red.pensando * 0.25 + red.membrana * 0.12})`);
-    fondo.addColorStop(0.5, 'rgba(6,26,36,0.14)');
-    fondo.addColorStop(1, 'rgba(4,14,20,0)');
+    fondo.addColorStop(0.5, 'rgba(24,24,25,0.14)');
+    fondo.addColorStop(1, 'rgba(14,14,14,0)');
     ctx.fillStyle = fondo; ctx.fillRect(0, 0, red.w, red.h);
 
     // --- Barridos de radar (pensando / buscando).
@@ -547,7 +547,7 @@
           g.addColorStop(0, rgba(n.color, 0.45 * Math.max(n.act, marcado ? 0.5 : 0))); g.addColorStop(1, rgba(n.color, 0));
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 3.5, 0, Math.PI * 2); ctx.fill();
         }
-        hexagono(ctx, x, y, R); ctx.fillStyle = '#06131a'; ctx.fill();
+        hexagono(ctx, x, y, R); ctx.fillStyle = '#141415'; ctx.fill();
         ctx.strokeStyle = n.color; ctx.lineWidth = marcado ? 2 : 1.5; ctx.stroke();
         hexagono(ctx, x, y, R * 0.42); ctx.fillStyle = n.color; ctx.fill();
       } else {
@@ -557,7 +557,7 @@
           g.addColorStop(0, rgba(n.color, 0.6 * Math.max(n.act, marcado ? 0.45 : 0))); g.addColorStop(1, rgba(n.color, 0));
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 4, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = '#071820'; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#18181a'; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = rgba(n.color, 0.55 + n.act * 0.45 + (marcado ? 0.3 : 0)); ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = n.act > 0.3 || marcado ? '#ffffff' : n.color;
@@ -576,7 +576,7 @@
       const txt = textoNodo(n);
       const destaca = n.act > 0.25 || n === red.sel || n === red.hover;
       ctx.globalAlpha = (foco && !foco.has(n.id) ? 0.3 : 1) * n.nace;
-      ctx.strokeStyle = 'rgba(2,8,12,0.95)'; ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(10,10,10,0.95)'; ctx.lineWidth = 4;
       if (n.tipo === 'dato') {
         const r = radioBase(n) * zs;
         ctx.font = `${11.5 * zs}px Inter, "Segoe UI", sans-serif`;

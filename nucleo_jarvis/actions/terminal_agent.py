@@ -453,7 +453,7 @@ class _Consola:
     def mantener_abierta(self):
         """Cancela el cierre automático y deja la ventana fija.
 
-        Para cuando el usuario dice "dejá la terminal abierta": si no, se cerraría
+        Para cuando el usuario dice "deja la terminal abierta": si no, se cerraría
         a los pocos segundos y tendría que volver a pedirla.
         """
         with self._lock:
@@ -537,7 +537,7 @@ class _Consola:
                 "    Start-Sleep -Milliseconds 250 } "
                 "  if ($fijar) { "
                 "    Write-Host ''; "
-                "    Write-Host '  -- ventana fijada. Cerrala cuando quieras. --' -ForegroundColor DarkGray; "
+                "    Write-Host '  -- ventana fijada. Ciérrala cuando quieras. --' -ForegroundColor DarkGray; "
                 "    Read-Host '  (enter para cerrar)' | Out-Null; "
                 "    exit } "
                 "  $q-- } "
@@ -568,7 +568,7 @@ class _Consola:
     def abortar_confirmacion(self) -> bool:
         """Mata la ventana de cuenta atrás. True si había una corriendo.
 
-        Es lo que hace de verdad "cancelá el apagado" cuando la cuenta todavía no
+        Es lo que hace de verdad "cancela el apagado" cuando la cuenta todavía no
         llegó a cero: en ese momento el apagado no está registrado en Windows
         —`shutdown.exe` aún no se ejecutó—, así que `shutdown /a` no encuentra
         nada que anular y devuelve error. Matando el proceso, el shutdown nunca
@@ -784,7 +784,7 @@ _OPERACIONES: dict[str, tuple[str, str, bool]] = {
 # Operaciones que se atienden aquí mismo, sin PowerShell.
 #
 # 'cerrar_terminal' existe por un fallo real: no había forma de cerrar la ventana
-# de la consola, así que al pedir "cerrá la terminal" el modelo elegía la entrada
+# de la consola, así que al pedir "cierra la terminal" el modelo elegía la entrada
 # más parecida del catálogo —'cerrar_sesion'— y Windows cerraba la sesión del
 # usuario de verdad. Teniendo la operación correcta con sus sinónimos, ya no hay
 # ambigüedad que resolver a ojo.
@@ -944,10 +944,10 @@ def terminal_agent(parameters: dict, player=None) -> str:
             if _consola.lanzar_aparte(command, None, etiqueta_op, limpio=True):
                 return (
                     f"[NO_HABLAR] Abrí la confirmación en pantalla: cuenta regresiva "
-                    f"de {espera} segundos. Decile al usuario, en una frase, que "
+                    f"de {espera} segundos. Dile al usuario, en una frase, que "
                     "puede cancelar con la tecla escape o confirmar ya con enter. "
                     "Nombrá las teclas como 'la tecla escape' y 'enter', con "
-                    "palabras: si escribís las siglas se leen letra por letra."
+                    "palabras: si escribes las siglas se leen letra por letra."
                 )
             return (
                 "No pude abrir la ventana de confirmación, así que no ejecuté "
@@ -976,7 +976,7 @@ def terminal_agent(parameters: dict, player=None) -> str:
 
     if not command:
         return (
-            "No se proporcionó ningún comando. Pasá 'command' con el comando a "
+            "No se proporcionó ningún comando. Pasa 'command' con el comando a "
             "ejecutar, o 'operation' con una operación del sistema "
             f"({', '.join(sorted(_OPERACIONES))})."
         )

@@ -279,7 +279,7 @@ def _locate_or_hint(query: str, path_hint: str):
         return found[0], None
     if len(found) > 1:
         listado = "\n".join(f"- {r}" for r in found[:8])
-        return None, f"Hay varios archivos que coinciden con '{query}', especificá cuál:\n{listado}"
+        return None, f"Hay varios archivos que coinciden con '{query}', especifica cuál:\n{listado}"
     # ninguno exacto: sugerir similares
     sims = _suggest_similar(query, path_hint)
     if sims:
@@ -367,7 +367,7 @@ def file_controller(parameters: dict, player=None) -> str:
                 listado = "\n".join(f"- {s}" for s in similares)
                 return (f"No encontré un archivo exacto para '{query}', "
                         f"pero hay estos parecidos:\n{listado}\n"
-                        f"¿Alguno es el que buscás?")
+                        f"¿Alguno es el que buscas?")
             where = _resolve_path(path) if path else "las carpetas habituales (Escritorio, Descargas, Documentos)"
             return f"No encontré ningún archivo parecido a '{query}' en {where}."
 
@@ -393,7 +393,7 @@ def file_controller(parameters: dict, player=None) -> str:
                     listado = "\n".join(f"- {_tag(p)}" for s, p in loose[:12])
                     return (f"No hay coincidencias claras con '{query}' en {base_dir}. "
                             f"Posibles relacionados:\n{listado}\n"
-                            "Confirmá cuáles querés o dame un término más preciso.")
+                            "Confirma cuáles quieres o dame un término más preciso.")
                 return f"No encontré archivos ni carpetas relacionados con '{query}' en {base_dir}."
 
             # Seguridad: si son muchos y no hubo confirmación, listar y pedir OK
@@ -402,8 +402,8 @@ def file_controller(parameters: dict, player=None) -> str:
                 verbo = {"move_many": "mover", "copy_many": "copiar",
                          "delete_many": "enviar a la papelera"}[action]
                 return (f"Encontré {len(targets)} elementos que coinciden con '{query}' en {base_dir}. "
-                        f"Antes de {verbo} tantos, confirmá:\n{listado}\n"
-                        "Volvé a pedirlo con confirm=true si querés proceder con todos.")
+                        f"Antes de {verbo} tantos, confirma:\n{listado}\n"
+                        "Vuelve a pedirlo con confirm=true si quieres proceder con todos.")
 
             done, errors = [], []
             if action == "delete_many":

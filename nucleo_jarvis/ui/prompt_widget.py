@@ -153,7 +153,7 @@ class PromptWidget:
         desde el hilo de webview (se quedaría en un abrazo mortal: la ventana
         necesita ese hilo para dibujarse y recibir eventos).
         """
-        self._pregunta = pregunta or "¿Qué necesitás?"
+        self._pregunta = pregunta or "¿Qué necesitas?"
         self._ayuda = ayuda or ""
         self._placeholder = placeholder or ""
         self._multilinea = bool(multilinea)

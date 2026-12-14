@@ -353,7 +353,7 @@ def code_helper(parameters: dict, player=None, speak=None) -> str:
                 pass
             arreglo = (
                 f"Este código en {language} tiene un error de sintaxis ({motivo}). "
-                "Devolvelo CORREGIDO y completo, solo el código dentro de un bloque "
+                "Devuélvelo CORREGIDO y completo, solo el código dentro de un bloque "
                 f"```{language}```, sin explicaciones:\n\n{raw_code}"
             )
             try:

@@ -172,7 +172,7 @@ def create_qr_code(parameters: dict, player=None) -> str:
     dato = _normalizar_contenido(str(dato))
     if not dato:
         return (
-            "Falta el contenido del código QR. Decime qué tiene que llevar: una "
+            "Falta el contenido del código QR. Dime qué tiene que llevar: una "
             "dirección web, un texto, un teléfono..."
         )
 
@@ -220,7 +220,7 @@ def create_qr_code(parameters: dict, player=None) -> str:
         img.save(destino)
     except PermissionError:
         return (
-            f"No tengo permiso para escribir en {destino}. Probá con otra "
+            f"No tengo permiso para escribir en {destino}. Prueba con otra "
             "carpeta, como el Escritorio."
         )
     except Exception as e:

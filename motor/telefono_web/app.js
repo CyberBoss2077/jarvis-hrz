@@ -344,8 +344,8 @@
     const d = new Date();
     $('relojH').textContent = String(d.getHours()).padStart(2, '0');
     $('relojM').textContent = String(d.getMinutes()).padStart(2, '0');
-    $('relojDia').textContent = d.toLocaleDateString('es-CO', { weekday: 'long' });
-    $('relojFecha').textContent = d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace(/\./g, '');
+    $('relojDia').textContent = d.toLocaleDateString('es-MX', { weekday: 'long' });
+    $('relojFecha').textContent = d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\./g, '');
     if (grabando) {
       const s = Math.floor((Date.now() - tSesion) / 1000);
       $('sesionTiempo').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -354,7 +354,7 @@
   reloj(); setInterval(reloj, 1000);
 
   // ------------------------------------------------------------ conversación (chat + transcripción de voz)
-  const hora = (t) => new Date((t || Date.now() / 1000) * 1000).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+  const hora = (t) => new Date((t || Date.now() / 1000) * 1000).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
   const ICO_COPIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   function burbuja(rol, texto, t, error) {
     if (rol === 'jarvis' && !aj.texto && !error) return null;
@@ -673,7 +673,7 @@
     ultimaPantalla = m;
     if (/^data:image\/(jpeg|png);base64,/.test(d.img || '')) { $('pcImg').src = d.img; $('pcImg').hidden = false; $('pcVacio').hidden = true; }
     $('pcTitulo').textContent = d.titulo ? 'Ventana activa: ' + d.titulo : '';
-    $('pcInfo').textContent = new Date().toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    $('pcInfo').textContent = new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
     pintarMonitores(d.monitores || 1, d.monitor || 1);
     if (visorPantalla()) abrirVisor(m);                    // el visor abierto se actualiza en vivo
     if (d.origen === 'jarvis') {                           // la pidió VIERNES por voz: se enseña aunque esté en otro modo

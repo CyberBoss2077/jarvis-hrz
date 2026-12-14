@@ -65,7 +65,7 @@ MOD_ALT = 0x0001
 MOD_CONTROL = 0x0002
 MOD_SHIFT = 0x0004
 MOD_WIN = 0x0008
-MOD_NOREPEAT = 0x4000  # evita que se dispare en bucle si dejás la tecla apretada
+MOD_NOREPEAT = 0x4000  # evita que se dispare en bucle si dejas la tecla apretada
 
 _MODS = {
     "CTRL": MOD_CONTROL,
@@ -182,7 +182,7 @@ def save_config(enabled: bool, toggle_mic: str, interrupt: str) -> dict:
 
 # ── Gestor: bucle de mensajes Win32 + recarga en caliente ──────────────────
 _WM_HOTKEY = 0x0312
-_WM_RELOAD = 0x8000 + 1  # WM_APP+1: señal propia para "recargá los atajos"
+_WM_RELOAD = 0x8000 + 1  # WM_APP+1: señal propia para "recarga los atajos"
 
 
 class HotkeyManager:

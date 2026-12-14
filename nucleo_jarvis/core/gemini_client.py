@@ -120,7 +120,7 @@ def _ordenar_por_salud(modelos: tuple[str, ...]) -> tuple[str, ...]:
     tocados = [m for m in modelos if _esta_caido(m)]
     return tuple(sanos + tocados)
 
-# Códigos que significan "este MODELO no sirve ahora; probá con el siguiente".
+# Códigos que significan "este MODELO no sirve ahora; prueba con el siguiente".
 # 503 = sobrecargado, 404 = no existe para esta clave, 500 = fallo interno.
 _REINTENTAR_MODELO = ("503", "404", "500", "unavailable", "not found",
                       "overloaded", "high demand", "internal")
@@ -264,6 +264,14 @@ def generar(
                 resp = cliente.models.generate_content(
                     model=modelo, contents=contenido)
                 texto = (resp.text or "").strip()
+                try:
+                    from core import uso_modelos
+                    um = getattr(resp, "usage_metadata", None)
+                    uso_modelos.registrar("gemini", modelo, "vision" if imagen else "texto",
+                                          getattr(um, "prompt_token_count", 0) or 0,
+                                          getattr(um, "candidates_token_count", 0) or 0)
+                except Exception:
+                    pass
                 if texto:
                     # Respondió: si venía marcado como caído, se rehabilita ya.
                     _caidos.pop(modelo, None)

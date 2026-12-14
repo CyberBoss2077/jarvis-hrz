@@ -15,9 +15,9 @@ Configuracion (config/api_keys.json):
 Como obtener el token:
     1. Abri Telegram y busca @BotFather.
     2. Envia /newbot y segui los pasos (nombre + usuario terminado en "bot").
-    3. BotFather te da un token tipo 123456789:ABCdEf...  -> pegalo en el config.
+    3. BotFather te da un token tipo 123456789:ABCdEf...  -> pégalo en el config.
     4. Inicia una conversacion con tu bot y envia /id para ver tu chat id, luego
-       agregalo a "telegram_allowed_chat_ids" para que solo vos puedas usarlo.
+       agrégalo a "telegram_allowed_chat_ids" para que solo tú puedas usarlo.
 """
 
 import json
@@ -150,7 +150,7 @@ def _load_system_prompt():
     if len(tratos) == 1:
         base += (
             f"\n\n## FORMA DE DIRIGIRSE AL USUARIO (OBLIGATORIO)\n"
-            f"Dirigite al usuario SIEMPRE como «{tratos[0]}». No uses ninguna otra forma."
+            f"Dirígete al usuario SIEMPRE como «{tratos[0]}». No uses ninguna otra forma."
         )
     else:
         base += (
@@ -346,7 +346,12 @@ def _ask_brain(chat_id, user_text):
         api_key = get_active_key("openrouter")
     except Exception:
         api_key = (cfg.get("openrouter_api_key") or "").strip()
-    if not api_key:
+    try:
+        from core.proveedores import configurados, pedir
+        prov_ext = (configurados() or [None])[0]
+    except Exception:
+        prov_ext = None
+    if not api_key and not prov_ext:
         return ("No tengo configurada la clave de OpenRouter, asi que no puedo pensar "
                 f"desde aqui. Agrega una clave de OpenRouter en Configuracion, {_trato()}.")
 
@@ -361,7 +366,7 @@ def _ask_brain(chat_id, user_text):
     now = _ahora.strftime("%d/%m/%Y ") + _ahora.strftime("%I:%M %p").lstrip("0")
     system += (
         f"\n\n## CONTEXTO\nFecha y hora actual: {now}.\n"
-        f"Al mencionar cualquier hora, usá SIEMPRE el formato de 12 horas con am/pm; nunca 24 horas."
+        f"Al mencionar cualquier hora, usa SIEMPRE el formato de 12 horas con am/pm; nunca 24 horas."
     )
 
     with _HISTORY_LOCK:
@@ -389,15 +394,28 @@ def _ask_brain(chat_id, user_text):
     reply = ""
     for _round in range(max_rounds):
         try:
-            req = urllib.request.Request(
-                "https://openrouter.ai/api/v1/chat/completions",
-                data=json.dumps(payload).encode("utf-8"),
-                headers=headers, method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=60, context=_SSL_CTX) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            choice = data["choices"][0]
-            msg = choice["message"]
+            msg = None
+            if prov_ext:        # proveedor de Configuración > Modelo de IA; si falla, OpenRouter
+                try:
+                    msg = pedir(prov_ext, messages, 1500, tarea="telegram", extra={"tools": _TOOLS_SCHEMA})
+                except Exception as e:
+                    print(f"[Telegram] {prov_ext} falló: {e}")
+                    if not api_key:
+                        return f"No pude conectar con el modelo: {e}"
+            if msg is None:
+                req = urllib.request.Request(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers=headers, method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=60, context=_SSL_CTX) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                try:
+                    from core import uso_modelos
+                    uso_modelos.registrar_respuesta("openrouter", model, "telegram", data)
+                except Exception:
+                    pass
+                msg = data["choices"][0]["message"]
 
             # Si el modelo quiere llamar herramientas
             tool_calls = msg.get("tool_calls")
@@ -490,13 +508,13 @@ def _handle_command(token, chat_id, text, authorized):
         else:
             _send_message(token, chat_id,
                 "Hola. Este es un bot privado de VIERNES.\n\n"
-                f"Tu chat id es `{chat_id}`. Pedile al dueno que lo agregue a "
+                f"Tu chat id es `{chat_id}`. Pídele al dueno que lo agregue a "
                 "`telegram_allowed_chat_ids` en la configuracion para habilitarte.")
         return True
     if cmd == "help":
         _send_message(token, chat_id,
             "*VIERNES - Telegram*\n\n"
-            "Solo escribime y te respondo. Mantengo el hilo de la conversacion.\n\n"
+            "Solo escríbeme y te respondo. Mantengo el hilo de la conversacion.\n\n"
             "Comandos:\n"
             "/start - iniciar\n"
             "/reset - borrar el contexto de esta charla\n"
@@ -536,7 +554,7 @@ def _process_update(token, allowed_ids, update):
 
     if not authorized:
         _send_message(token, chat_id,
-            "No estas autorizado para usar este VIERNES. Envia /id y pasale tu id al dueno.")
+            "No estas autorizado para usar este VIERNES. Envia /id y pásale tu id al dueno.")
         return
 
     if not text:

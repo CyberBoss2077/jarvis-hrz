@@ -2838,7 +2838,7 @@ def document_creator(parameters: dict, player=None) -> str:
             "word": "python-docx", "pdf": "reportlab", "excel": "openpyxl",
             "presentation": "reportlab", "powerpoint": "python-pptx",
         }.get(action, "la librería requerida")
-        return f"[ERROR] Falta {libs} para crear este documento. Instalá con: pip install {libs}. ({e})"
+        return f"[ERROR] Falta {libs} para crear este documento. Instala con: pip install {libs}. ({e})"
     except RuntimeError as e:
         msg = str(e)
         return msg if msg.startswith("[ERROR]") else f"[ERROR] {msg}"

@@ -358,13 +358,13 @@ def _recomendaciones(sismos: list, cfg: dict) -> list:
     sentidos = [s for s in sismos if s.get("sensible")]
 
     if fuertes:
-        recs.append("Hubo un sismo fuerte cerca: revisá grietas en paredes y evitá estructuras dañadas.")
+        recs.append("Hubo un sismo fuerte cerca: revisa grietas en paredes y evita estructuras dañadas.")
     if cercanos:
-        recs.append("Movimientos a menos de 100 km: tené listo tu kit de emergencia y una salida despejada.")
+        recs.append("Movimientos a menos de 100 km: ten listo tu kit de emergencia y una salida despejada.")
     if sentidos:
-        recs.append("Alguno pudo sentirse en tu zona. Si hubo replicas, alejate de ventanas y objetos altos.")
+        recs.append("Alguno pudo sentirse en tu zona. Si hubo replicas, aléjate de ventanas y objetos altos.")
     if len(sismos) >= 10:
-        recs.append("Actividad sísmica seguida en la región: mantené el celular cargado y a mano.")
+        recs.append("Actividad sísmica seguida en la región: mantén el celular cargado y a mano.")
     micro = [s for s in sismos if (s.get("magnitud") or 0) < 3.0]
     if len(micro) >= 5 and not fuertes:
         recs.append(f"{len(micro)} micro-sismos registrados: normales en zona sísmica, "
@@ -602,7 +602,7 @@ def obtener_sismos(dias: int = 7, mag_minima: float = None, radio_km: int = None
         except Exception:
             pass
     if not (lat and lon):
-        return {"ok": False, "error": "No pude determinar tu ubicación. Usá el botón para recalcularla."}
+        return {"ok": False, "error": "No pude determinar tu ubicación. Usa el botón para recalcularla."}
 
     ahora = datetime.now().astimezone()
     if minutos and int(minutos) > 0:
@@ -870,7 +870,7 @@ def _texto_aviso(s: dict, global_: bool = False) -> str:
         if s.get("tsunami"):
             base += "El reporte incluye aviso de tsunami. "
         base += (
-            "Informale al usuario de forma breve, clara y con calma, como un reporte "
+            "Infórmale al usuario de forma breve, clara y con calma, como un reporte "
             "urgente pero sin alarmarlo. No inventes datos que no estén acá."
         )
         return base
@@ -888,8 +888,8 @@ def _texto_aviso(s: dict, global_: bool = False) -> str:
     if s.get("tsunami"):
         base += "El reporte incluye aviso de tsunami. "
     base += (
-        "Avisale de inmediato de forma breve y con calma: decile la magnitud, dónde fue "
-        "y a qué distancia está. Si la magnitud es 6 o más, agregá una recomendación "
+        "Avísale de inmediato de forma breve y con calma: dile la magnitud, dónde fue "
+        "y a qué distancia está. Si la magnitud es 6 o más, agrega una recomendación "
         "corta de seguridad. No inventes datos que no estén acá."
     )
     return base
@@ -1174,7 +1174,7 @@ def sismos(parameters: dict = None, player=None) -> str:
         # así que acá se devuelve la instrucción en vez de inyectarla aparte.
         s = r.get("sismo") or {}
         return (
-            "[PRUEBA DE ALERTA SÍSMICA — SIMULACIÓN] Aclarale al usuario que esto es solo una "
+            "[PRUEBA DE ALERTA SÍSMICA — SIMULACIÓN] Aclárale al usuario que esto es solo una "
             "prueba y que no está ocurriendo ningún sismo. Luego dale el aviso de ejemplo tal "
             f"como lo darías en una alerta real: magnitud {s.get('magnitud')}, {s.get('lugar')}, "
             f"a unos {int(s.get('distancia_km') or 0)} kilómetros de distancia, profundidad "
@@ -1323,7 +1323,7 @@ def probar_alerta(nivel: str = "moderado", inject_fn=None, player=None, jarvis=N
         try:
             inject_fn(
                 "[PRUEBA DE ALERTA SÍSMICA — SIMULACIÓN, NO ES REAL] El usuario pidió escuchar "
-                "cómo suena un aviso de sismo. Decile CLARAMENTE que esto es una prueba y que no "
+                "cómo suena un aviso de sismo. Dile CLARAMENTE que esto es una prueba y que no "
                 f"está ocurriendo ningún sismo, y después dale el aviso de ejemplo: magnitud {mag}, "
                 f"{demo['lugar']}, a unos {int(dist)} kilómetros, profundidad {prof} kilómetros. "
                 "Sé breve y natural, tal como lo dirías en una alerta real."

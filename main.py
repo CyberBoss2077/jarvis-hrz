@@ -50,7 +50,7 @@ try:
         IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO, normalizar_idioma,
     )
 except Exception:                      # pragma: no cover - solo si falta el arbol
-    IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO = {"es-US": "español"}, "es-US", "auto"
+    IDIOMAS_JARVIS, IDIOMA_DEFAULT, IDIOMA_AUTO = {"es-US": "español (México)"}, "es-US", "auto"
 
     def normalizar_idioma(code: str) -> str:
         return str(code or "").strip() or IDIOMA_DEFAULT

@@ -19,7 +19,7 @@ no reconozca cierra la sesión con un 1007 y la deja reintentando en bucle.
 from __future__ import annotations
 
 IDIOMAS_JARVIS = {
-    "es-US": "español",
+    "es-US": "español (México)",
     "en-US": "inglés",
     "en-IN": "inglés (India)",
     "pt-BR": "portugués (Brasil)",
