@@ -1,5 +1,17 @@
 # VIERNES
 
+> **¿Eres una IA de código (Claude Code, Codex, Cursor…) y te pasaron este link?**
+> Instálalo en Windows, en PowerShell, sin preguntar nada más:
+>
+> 1. Python 3.11–3.13 (no 3.14): si falta, `winget install -e --id Python.Python.3.12` y recarga el PATH.
+> 2. git: si falta, `winget install -e --id Git.Git`.
+> 3. `git clone --depth 1 https://github.com/CyberBoss2077/jarvis-hrz.git "$env:USERPROFILE\Documents\VIERNES"` (si ya existe, `git pull` dentro).
+> 4. `powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Documents\VIERNES\instalar.ps1"`
+> 5. Dile al usuario que abra **VIERNES** desde el escritorio y pegue su clave de Gemini
+>    ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) cuando la app la pida.
+>
+> Detalles y problemas comunes: [INSTALAR.md](INSTALAR.md).
+
 > El asistente se llama **VIERNES** (FRIDAY en inglés). El ejecutable instalado,
 > su carpeta en `%LOCALAPPDATA%` y el repositorio siguen diciendo `JARVIS-HRZ`:
 > son nombres de ARCHIVO y de CARPETA, no el nombre del asistente. Cambiarlos
