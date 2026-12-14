@@ -117,7 +117,8 @@ if (-not $SinAccesos) {
     Paso "Creando accesos directos"
     $icono = Join-Path $CARPETA "nucleo_jarvis\assets\img\logo-IA.ico"
     $shell = New-Object -ComObject WScript.Shell
-    foreach ($sitio in @("$env:USERPROFILE\Desktop", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs")) {
+    # GetFolderPath da el escritorio real aunque OneDrive lo haya movido.
+    foreach ($sitio in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {
         if (-not (Test-Path $sitio)) { continue }
         $lnk = $shell.CreateShortcut((Join-Path $sitio "VIERNES.lnk"))
         $lnk.TargetPath       = $pyw
