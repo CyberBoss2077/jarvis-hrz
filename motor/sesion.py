@@ -251,7 +251,8 @@ class Sesion:
             reanudando = bool(self._handle)
             abierta = False
             try:
-                cli = genai.Client(api_key=llave)
+                # v1beta explícito: con google-genai 3.9 la versión por defecto da HTTP 404 en Live.
+                cli = genai.Client(api_key=llave, http_options={"api_version": "v1beta"})
                 async with cli.aio.live.connect(model=self.cfg.get("modelo", "models/gemini-3.8-live"),
                                                 config=self._config()) as s:
                     abierta = True

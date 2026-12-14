@@ -47,7 +47,8 @@ function Buscar-Python {
             $v = & $partes[0] $partes[1..99] -c "import sys;print('%d.%d'%sys.version_info[:2])" 2>$null
             if ($LASTEXITCODE -eq 0 -and $v) {
                 $n = [version]$v
-                if ($n -ge [version]"3.11") { return $cmd }
+                # 3.14+ aun no tiene paquetes precompilados de aec-audio-processing.
+                if ($n -ge [version]"3.11" -and $n -lt [version]"3.14") { return $cmd }
             }
         } catch { }
     }
@@ -89,7 +90,16 @@ if (Test-Path (Join-Path $CARPETA ".git")) {
 # ---- 3. Dependencias, en un entorno propio ----
 Paso "Instalando dependencias (la primera vez tarda varios minutos)"
 $venv = Join-Path $CARPETA ".venv"
-if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) {
+# Un .venv hecho con un Python no compatible (p. ej. 3.15) se rehace.
+$vpy = Join-Path $venv "Scripts\python.exe"
+if (Test-Path $vpy) {
+    $vv = & $vpy -c "import sys;print('%d.%d'%sys.version_info[:2])" 2>$null
+    if (-not $vv -or [version]$vv -lt [version]"3.11" -or [version]$vv -ge [version]"3.14") {
+        Mal "El entorno .venv usa Python $vv; lo rehago con $python."
+        Remove-Item -Recurse -Force $venv
+    }
+}
+if (-not (Test-Path $vpy)) {
     $p = $python.Split(" ")
     & $p[0] $p[1..99] -m venv $venv
 }

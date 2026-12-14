@@ -734,6 +734,13 @@ class JarvisWidget:
             try:
                 self.window.show()
                 self._visible = True
+                # El diseño pudo cambiar con el widget oculto, y un resize con la
+                # ventana oculta no siempre se aplica: se reenvía y se fuerza el tamaño.
+                self._sincronizar_orbe()
+                self._eval(f"if(window.wSetDiseno) wSetDiseno('{self._diseno}');")
+                alto = self._alto_objetivo()
+                self.window.resize(*_tam_fisico(alto))
+                self._alto_actual, self._ancho_actual = alto, _ancho_css()
                 # Al revelarlo se comprueba que siga dentro de la pantalla: entre
                 # una vez y la siguiente el usuario pudo desconectar un monitor,
                 # cambiar la resolución o abrir el portátil en otra pantalla.

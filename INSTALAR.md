@@ -14,7 +14,8 @@ Está en https://github.com/CyberBoss2077/jarvis-hrz
 
 Haz esto por mí, en PowerShell, y ve contándome cada paso:
 
-1. Comprueba si tengo Python 3.11 o superior (`py -3.12 --version`, `python --version`).
+1. Comprueba si tengo Python 3.11, 3.12 o 3.13 (`py -3.12 --version`, `python --version`).
+   Python 3.14 o más nuevo NO sirve todavía (falta una librería de audio para él).
    Si no lo tengo, instálalo con: winget install -e --id Python.Python.3.12
    Después recarga el PATH, porque winget no lo actualiza en la sesión abierta.
 
@@ -32,9 +33,8 @@ Haz esto por mí, en PowerShell, y ve contándome cada paso:
 5. Cuando termine, dime si se creó el acceso directo "VIERNES" en mi escritorio.
 
 Avisos importantes:
-- NO descargues el .exe del apartado Releases. Windows 11 lo bloquea con el
-  error 4551 (Smart App Control) por no tener firma digital. Instalando desde
-  el código no pasa, porque quien ejecuta es python.exe, que sí está firmado.
+- El único instalador es `instalar.ps1`. No busques un .exe: Windows 11 los
+  bloquea con el error 4551 (Smart App Control) si no tienen firma digital.
 - Si algún paso falla, muéstrame el error exacto y arréglalo antes de seguir.
 - No modifiques el código del programa: solo instálalo.
 
@@ -49,7 +49,7 @@ primera vez te pedirá una clave de Gemini: es gratis y la sacas en
 
 ## Sin Claude Code, a mano
 
-Necesitas [Python 3.11+](https://www.python.org/downloads/) (marca **"Add
+Necesitas [Python 3.12](https://www.python.org/downloads/release/python-31210/) (o 3.11/3.13; no 3.14+) (marca **"Add
 Python to PATH"** al instalarlo) y [Git](https://git-scm.com/downloads). Luego,
 en PowerShell:
 
@@ -64,21 +64,6 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Documents\VIERNES\ins
 Eso crea el acceso directo. A partir de ahí no vuelves a tocar la terminal.
 
 Para **actualizar** más adelante, ejecuta otra vez esa segunda línea.
-
-## ¿Y el instalador .exe?
-
-Existe, en [Releases](https://github.com/CyberBoss2077/jarvis-hrz/releases/latest),
-pero **en muchos Windows 11 no se puede ejecutar**:
-
-> Error 4551: Una directiva de Control de aplicaciones bloqueó este archivo.
-
-Es *Smart App Control*, activado de fábrica en instalaciones limpias de Windows
-11. Bloquea todo ejecutable sin firma digital, y firmar cuesta cientos de
-dólares al año. Desactivarlo es **irreversible sin reinstalar Windows**, así que
-no merece la pena: instala desde el código y listo.
-
-El `.exe` sigue publicado porque en Windows 10, y en los Windows 11 que tienen
-esa protección apagada, funciona perfectamente.
 
 ## Qué necesitas en cualquier caso
 

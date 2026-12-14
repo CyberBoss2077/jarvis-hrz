@@ -484,10 +484,29 @@
     box-shadow: inset 0 0 0 1px rgba(var(--jc), .22);
     border-radius: 14px;
   }
+
+  /* Emote del orbe: un globito con emoji que cambia con el estado. Solo en el
+     orbe recogido; el borde y el brillo siguen el color del tema (--jc). */
+  .emote { display: none; }
+  html[data-diseno="orbe"] body:not(.abierto) .emote {
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; top: 5px; right: 5px; z-index: 3;
+    width: 26px; height: 26px; border-radius: 50%;
+    font-size: 14px; line-height: 1; pointer-events: none;
+    background: rgba(2, 11, 20, .88);
+    box-shadow: 0 0 0 1px rgba(var(--jc), .5), 0 0 9px rgba(var(--jc), .4);
+    animation: emoteFlota 2.4s ease-in-out infinite;
+  }
+  html[data-diseno="orbe"] body:not(.abierto) .emote.pop {
+    animation: emotePop .45s cubic-bezier(.3, 1.6, .5, 1), emoteFlota 2.4s ease-in-out .45s infinite;
+  }
+  @keyframes emoteFlota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes emotePop { 0% { transform: scale(0) rotate(-25deg); } 100% { transform: scale(1) rotate(0); } }
 </style>
 </head>
 <body class="st-muted">
 <div id="app">
+  <div class="emote" id="wEmote" aria-hidden="true"></div>
   <!-- Vista en vivo: VIERNES mirando la pantalla, integrada en el propio widget -->
   <div class="vista" id="wVista">
     <div class="vista-cab">
@@ -547,6 +566,10 @@
     // Sin esta entrada el widget mostraría el literal "BOOTING": su rótulo cae
     // en `_ETIQUETAS[_estado] || _estado`.
     BOOTING: 'Iniciando…',
+  };
+  const _EMOTES = {
+    MUTED: '💤', ASLEEP: '😴', ARMED: '👋', LISTENING: '👂',
+    THINKING: '🤔', SPEAKING: '💬', WRITING: '✍️', BOOTING: '⚡',
   };
 
   // Los colores vienen del tema elegido en Configuración (temas_esfera.js),
@@ -821,6 +844,12 @@
     // dibujo lo mutaría y el color del tema quedaría corrompido.
     _objetivo = (_COLORES[_estado] || _COLORES.MUTED).slice();
     const expandido = document.body.classList.contains('expandido');
+    const abierto = document.body.classList.contains('abierto');
+    const em = _el('wEmote'), cara = _EMOTES[_estado] || '';
+    if (em && em.textContent !== cara) {
+      em.textContent = cara;
+      em.classList.remove('pop'); void em.offsetWidth; em.classList.add('pop');
+    }
     // El reposo no cuenta como 'activo' visualmente (está en pausa), pero
     // tampoco es inactivo: mantiene su propia clase st-asleep con latido lento.
     // BOOTING también cuenta como pausa: mientras carga no está operativo, así
@@ -829,7 +858,8 @@
                  || _estado === 'BOOTING';
     document.body.className = 'st-' + _estado.toLowerCase()
       + (enPausa ? '' : ' activo')
-      + (expandido ? ' expandido' : '');
+      + (expandido ? ' expandido' : '')
+      + (abierto ? ' abierto' : '');
     const e = _el('wEstado');
     if (e) e.textContent = _ETIQUETAS[_estado] || _estado;
     if (enPausa) window.wCerrarPanel();

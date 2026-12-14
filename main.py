@@ -88,7 +88,22 @@ def comprobar_entorno() -> None:
               "y pon tu clave de Gemini, o la app te la pedira al arrancar.")
 
 
+def fijar_id_app() -> None:
+    """Le da a VIERNES su propio ID en la barra de tareas de Windows.
+
+    Sin esto, Windows agrupa la ventana bajo python.exe/pythonw.exe y muestra su icono.
+    Debe ir antes de crear cualquier ventana.
+    """
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("VIERNES.Asistente")
+        except Exception:
+            pass  # sin ID propio solo cambia el icono de la barra; no es fatal
+
+
 def main() -> int:
+    fijar_id_app()
     comprobar_entorno()
     try:
         from motor import interfaz_v3

@@ -32,44 +32,28 @@ Necesitas **Windows 10 u 11** y una **clave de Gemini** (gratis, te la da Google
 en [aistudio.google.com/apikey](https://aistudio.google.com/apikey)). La app te
 la pide sola en el primer arranque: no hay que editar ningún archivo.
 
-### Opción A — Con Claude Code (recomendada)
+### Instalar (un solo instalador: `instalar.ps1`)
 
-Hay un prompt listo para pegar en **[INSTALAR.md](INSTALAR.md)**. Claude Code
-comprueba que tengas Python, descarga el programa, instala las dependencias y
-te deja un acceso directo en el escritorio.
+**Con Claude Code (recomendado):** pega el prompt de **[INSTALAR.md](INSTALAR.md)**.
+Claude Code comprueba Python y git, descarga el programa, ejecuta
+`instalar.ps1` y te deja el acceso directo **VIERNES** en el escritorio y en el
+menú Inicio.
 
-Es la vía recomendada porque **el instalador `.exe` lo bloquea Windows 11** con
-el *Error 4551* (Smart App Control: rechaza todo ejecutable sin firma digital,
-y firmar cuesta cientos de dólares al año). Instalando desde el código no pasa:
-quien ejecuta es `python.exe`, que sí viene firmado.
+**A mano**, en PowerShell (necesitas [Git](https://git-scm.com/downloads); si
+no tienes Python 3.11–3.13, el script instala el 3.12 solo):
 
-### Opción B — El instalador .exe
-
-En [Releases](https://github.com/CyberBoss2077/jarvis-hrz/releases/latest) está
-`VIERNES-Instalador.exe`. Funciona en Windows 10 y en los Windows 11 que tengan
-Smart App Control desactivado. Si te sale el error 4551, usa la opción A.
-
-> En la lista de descargas verás también dos archivos **"Source code"**. Los
-> añade GitHub solo, y **no sirven para instalar**.
-
-### Opción B — Desde el código
-
-Necesitas [Python 3.11 o superior](https://www.python.org/downloads/) (marca
-**"Add Python to PATH"** al instalarlo) y [Git](https://git-scm.com/downloads).
-
-```bash
-git clone https://github.com/CyberBoss2077/jarvis-hrz.git
+```powershell
+git clone --depth 1 https://github.com/CyberBoss2077/jarvis-hrz.git "$env:USERPROFILE\Documents\VIERNES"
 ```
 
-```bash
-cd jarvis-hrz && pip install -r requirements.txt && python main.py
+```powershell
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Documents\VIERNES\instalar.ps1"
 ```
 
-Si vas a usar WhatsApp, una vez más:
-
-```bash
-playwright install chromium
-```
+No hay `.exe`: Windows 11 bloquea los ejecutables sin firma (*Error 4551*,
+Smart App Control). Instalando desde el código no pasa, porque quien ejecuta es
+`python.exe`, que sí viene firmado. Para actualizar, vuelve a ejecutar
+`instalar.ps1`.
 
 En el primer arranque se descarga solo el modelo de voz Vosk (~40 MB), que
 reconoce la palabra de activación **en tu PC**, sin mandar audio a ningún sitio.
@@ -112,7 +96,7 @@ copy config\llaves.example.json config\llaves.json    # y pon tu clave de Gemini
 python main.py
 ```
 
-Necesitas **Python 3.11 o superior** y **Windows**. El asistente controla el PC
+Necesitas **Python 3.11, 3.12 o 3.13** (3.14+ aún no) y **Windows**. El asistente controla el PC
 (ventanas, teclado, volumen, apps), así que buena parte de las herramientas son
 de Windows; en Linux o macOS arranca hasta el motor y ahí se queda.
 

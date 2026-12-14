@@ -27,3 +27,5 @@ nucleo_jarvis/config/.webview/
 motor/vendor/stockfish_dl/sf.zip
 motor/vendor/stockfish_dl/*.exe
 nucleo_jarvis/config/vosk_model/
+
+.venv/
