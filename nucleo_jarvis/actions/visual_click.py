@@ -92,7 +92,10 @@ def _try_ui_automation(description: str) -> tuple[int, int] | None:
         if found:
             return found
 
-    # Try desktop-level search (taskbar, system tray, etc.)
+    # Desktop-level search (taskbar, system tray) only when asked for or nothing is in front:
+    # otherwise a page button can land on the tray (e.g. the "ESP" language indicator).
+    if fw and not re.search(r"barra de tareas|bandeja|taskbar|tray|escritorio|desktop|inicio|start", desc_lower):
+        return None
     try:
         root = auto.GetRootControl()
         found = _search_tree_smart(root, desc_lower, depth=0, max_depth=4)
@@ -123,7 +126,7 @@ def _search_tree_smart(control, needle: str, depth: int, max_depth: int) -> tupl
             if not name:
                 return
             # Match: needle in name or name in needle
-            if needle not in name and name not in needle:
+            if needle not in name and (len(name) < 4 or name not in needle):  # short names ("es", "x") match almost anything
                 return
             rect = ctrl.BoundingRectangle
             w = rect.width()

@@ -175,21 +175,21 @@ def browser_control(parameters: dict, player=None) -> str:
             url = parameters.get("url", "")
             if not url:
                 return "Error: Falta la URL."
-            pyautogui.hotkey('ctrl', 'l')
-            time.sleep(0.05)
+            pyautogui.hotkey('ctrl', 't')     # pestaña nueva: nunca pisar la que el usuario tiene abierta (ChatGPT, Notion…)
+            time.sleep(0.35)
             _escribir(url, enter_como_salto=False)
             pyautogui.press('enter')
-            return f"Navegando a {url}."
+            return f"Abrí {url} en una pestaña nueva."
 
         elif action == "search":
             query = parameters.get("query", "")
             if not query:
                 return "Error: Falta la búsqueda (query)."
-            pyautogui.hotkey('ctrl', 'l')
-            time.sleep(0.05)
+            pyautogui.hotkey('ctrl', 't')     # pestaña nueva: nunca pisar la que el usuario tiene abierta (ChatGPT, Notion…)
+            time.sleep(0.35)
             _escribir(query, enter_como_salto=False)
             pyautogui.press('enter')
-            return f"Buscando '{query}' en la ventana '{target_window.title}'."
+            return f"Busqué '{query}' en una pestaña nueva de '{target_window.title}'."
 
         elif action == "new_tab":
             url = parameters.get("url", "")

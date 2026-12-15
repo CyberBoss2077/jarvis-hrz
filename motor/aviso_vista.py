@@ -13,7 +13,7 @@ _ESTILO = {"pantalla": ("VIERNES ESTÁ VIENDO TU PANTALLA", None),
            "camara": ("VIERNES ESTÁ USANDO TU CÁMARA", "#ffab40")}
 _FONDO, _ALTO = "#0b0e14", 40
 _lock = threading.Lock()
-_estado = {"id": 0, "modo": None, "al_detener": None, "hilo": None, "hwnd": 0}
+_estado = {"id": 0, "modo": None, "al_detener": None, "hilo": None, "hwnd": 0, "zona": None}
 
 
 def _color_tema() -> str:
@@ -57,7 +57,7 @@ def _ventana() -> None:
             raiz.after(300, vigilar)
             return
         frase, color = _ESTILO.get(modo, _ESTILO["pantalla"])
-        if modo != visto["modo"]:
+        if modo != visto["modo"] or _estado["zona"] != visto.get("zona"):
             if visto["modo"] is None:
                 raiz.deiconify()
             visto["modo"], visto["color"] = modo, color or _color_tema()
@@ -66,7 +66,9 @@ def _ventana() -> None:
             lienzo.coords(pista, x2 + 12, cy)
             ancho = lienzo.bbox(pista)[2] + 20
             lienzo.config(width=ancho)
-            raiz.geometry(f"{ancho}x{_ALTO}+{(raiz.winfo_screenwidth() - ancho) // 2}+8")
+            visto["zona"] = z = _estado["zona"]
+            x0, y0, w = (z["left"], z["top"], z["width"]) if z else (0, 0, raiz.winfo_screenwidth())
+            raiz.geometry(f"{ancho}x{_ALTO}+{x0 + (w - ancho) // 2}+{y0 + 8}")
             raiz.update_idletasks()
             u.SetWindowRgn(hwnd, ctypes.windll.gdi32.CreateRoundRectRgn(0, 0, ancho + 1, _ALTO + 1, _ALTO, _ALTO), True)
         visto["fase"] = (visto["fase"] + 1) % 4         # el orbe late: se nota que está en vivo
@@ -105,11 +107,11 @@ def _detener() -> None:
         threading.Thread(target=f, daemon=True, name="aviso-vista-detener").start()   # no congela la franja
 
 
-def mostrar(modo: str, al_detener: Optional[Callable[[], None]] = None) -> int:
+def mostrar(modo: str, al_detener: Optional[Callable[[], None]] = None, zona: Optional[dict] = None) -> int:
     """Enciende la franja; devuelve un turno para apagarla (un hilo viejo no apaga la de uno nuevo)."""
     with _lock:
         _estado["id"] += 1
-        _estado["modo"], _estado["al_detener"] = modo, al_detener
+        _estado["modo"], _estado["al_detener"], _estado["zona"] = modo, al_detener, zona   # zona: monitor de mss
         if _estado["hilo"] is None:
             _estado["hilo"] = threading.Thread(target=_bucle, daemon=True, name="aviso-vista")
             _estado["hilo"].start()

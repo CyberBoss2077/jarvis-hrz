@@ -723,7 +723,11 @@ class VisionEnVivo:
             else:
                 import mss
                 sct = mss.mss()
-            aviso = aviso_vista.mostrar(self.modo, self.al_detener or self.apagar)   # captura abierta: franja visible
+            zona = None
+            if self.modo != "camara":                 # la franja va en el monitor que se capta (0 = todos: el principal)
+                mons = sct.monitors
+                zona = mons[self.monitor] if 0 < self.monitor < len(mons) else None
+            aviso = aviso_vista.mostrar(self.modo, self.al_detener or self.apagar, zona)   # captura abierta: franja visible
             self._aviso_previa("mostrar")
             while not self._parar.is_set():
                 if time.time() - self._inicio > APAGADO_AUTO:

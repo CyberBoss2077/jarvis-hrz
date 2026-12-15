@@ -992,6 +992,16 @@
                 </div>
                 <small>Si está apagado, VIERNES responde solo por texto en el chat.</small>
               </div>
+              <div class="cfg-fila">
+                <div class="cfg-fila-top">
+                  <label for="cfgConfirmacionesVoz">Confirmaciones de voz durante tareas</label>
+                  <label class="rec-switch" title="Frases como «Un momento, señor» mientras una tarea trabaja">
+                    <input type="checkbox" id="cfgConfirmacionesVoz" checked />
+                    <span class="rec-switch-slider"></span>
+                  </label>
+                </div>
+                <small>Frases cortas mientras trabaja («Un momento, señor»). Apagado, solo habla para resultados, errores y permisos.</small>
+              </div>
             </div>
           </section>
           <section class="cfg-card">
@@ -1400,6 +1410,12 @@
                          aria-label="Tu nombre" style="flex:1; min-width:140px;" />
                   <button type="button" class="btn-guardar-config" id="perfilFotoBtn">Cambiar foto</button>
                   <input type="file" id="perfilFoto" accept="image/*" hidden />
+                </div>
+                <div id="perfilPrevia" style="display:none; align-items:center; gap:10px; margin-top:8px;">
+                  <img id="perfilPreviaImg" alt="Vista previa de la foto" width="56" height="56"
+                       style="border-radius:50%; object-fit:cover; border:2px solid var(--accent, #5ad1ff);" />
+                  <button type="button" class="btn-guardar-config" id="perfilPreviaOk">Guardar foto</button>
+                  <button type="button" class="btn-secundario" id="perfilPreviaNo">Cancelar</button>
                 </div>
               </div>
               <!-- Sin cuentas ni login: no hay sesión que cerrar. -->
@@ -3625,6 +3641,8 @@
         // Escucha continua: activada por defecto (si nunca se guardó, va en true).
         const esc = document.getElementById('cfgEscuchaContinua');
         if (esc) esc.checked = cfg.continuous_listening !== false;
+        const conf = document.getElementById('cfgConfirmacionesVoz');
+        if (conf) conf.checked = cfg.confirmaciones_voz !== false;
         const filtro = document.getElementById('cfgFiltroRuido');
         if (filtro) filtro.value = String(cfg.noise_filter != null ? cfg.noise_filter : 2);
         const vent = document.getElementById('cfgVentanaAtencion');
@@ -7031,6 +7049,14 @@
       });
     }
 
+    // Confirmaciones de voz: se guardan al instante (config/motor.json → relleno.activo).
+    const cfgConf = document.getElementById('cfgConfirmacionesVoz');
+    if (cfgConf) cfgConf.addEventListener('change', async () => {
+      try {
+        const r = await window.pywebview.api.set_confirmaciones_voz(cfgConf.checked);
+        if (r && r.reiniciar && typeof mostrarToast === 'function') mostrarToast('Se activan al reiniciar VIERNES.');
+      } catch (e) { console.warn('confirmaciones_voz', e); }
+    });
     // Escucha continua: se aplica en caliente, sin reconectar la sesión.
     const cfgEsc = document.getElementById('cfgEscuchaContinua');
     const cfgVent = document.getElementById('cfgVentanaAtencion');
@@ -8027,6 +8053,13 @@
         if (api()) { await window.pywebview.api.guardar_perfil(inp.value, null); aplicarPlan(); }
       });
       btn.addEventListener('click', () => file.click());
+      const previa = document.getElementById('perfilPrevia');
+      document.getElementById('perfilPreviaNo').addEventListener('click', () => { previa.style.display = 'none'; });
+      document.getElementById('perfilPreviaOk').addEventListener('click', async () => {
+        const foto = document.getElementById('perfilPreviaImg').src;
+        if (api()) { await window.pywebview.api.guardar_perfil(inp.value, foto); aplicarPlan(); }
+        previa.style.display = 'none';
+      });
       file.addEventListener('change', () => {
         const f = file.files && file.files[0];
         if (!f) return;
@@ -8037,7 +8070,10 @@
           c.width = c.height = lado;
           c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, lado, lado);
           URL.revokeObjectURL(img.src);
-          if (api()) { await window.pywebview.api.guardar_perfil(inp.value, c.toDataURL('image/png')); aplicarPlan(); }
+          // Vista previa: no se guarda hasta pulsar «Guardar foto».
+          const previa = document.getElementById('perfilPrevia');
+          document.getElementById('perfilPreviaImg').src = c.toDataURL('image/png');
+          previa.style.display = 'flex';
         };
         img.src = URL.createObjectURL(f);
         file.value = '';

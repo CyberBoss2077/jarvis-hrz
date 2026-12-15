@@ -88,8 +88,13 @@ DECL_RATON = {
         "en": {"type": "STRING", "description": "Solo con escribir: el campo donde va el texto."},
         "pasos": {"type": "ARRAY", "description": "Varias acciones seguidas, en orden (en vez de accion/objetivo).",
                   "items": {"type": "OBJECT", "properties": {
-                      "accion": {"type": "STRING"}, "objetivo": {"type": "STRING"}, "en": {"type": "STRING"}},
+                      "accion": {"type": "STRING"}, "objetivo": {"type": "STRING"}, "en": {"type": "STRING"},
+                      "cual": {"type": "INTEGER"}, "reemplazar": {"type": "BOOLEAN"}},
                       "required": ["accion", "objetivo"]}},
+        "cual": {"type": "INTEGER", "description": "Si la respuesta dijo que hay varios controles con ese nombre: "
+                 "el número que eligió el usuario."},
+        "reemplazar": {"type": "BOOLEAN", "description": "Con escribir: borra lo que ya tiene el campo (Ctrl+A) antes "
+                       "de escribir, p.ej. tamaño o nombre de fuente. Nunca en el cuerpo de un documento."},
         "confirmado": {"type": "BOOLEAN", "description": "true solo si es algo delicado y el usuario ya dijo que sí."}}},
 }
 

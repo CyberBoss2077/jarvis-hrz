@@ -126,6 +126,27 @@ def _buscar(raiz, objetivo: str):
     return mejor
 
 
+def _gemelos(raiz, objetivo: str) -> list:
+    """Controles con el mismo nombre que el mejor (p.ej. dos «Nuevo»), de arriba a abajo y de izquierda a derecha."""
+    c = _buscar(raiz, objetivo)
+    if c is None:
+        return []
+    n = _normal(c.Name)
+    out = [h for h in _visibles(raiz) if _normal(h.Name) == n]
+    out.sort(key=lambda h: (h.BoundingRectangle.top // 20, h.BoundingRectangle.left))
+    return out or [c]
+
+
+def _donde(c) -> str:
+    """«arriba a la izquierda», etc., respecto a la pantalla, para preguntarle al usuario cuál."""
+    import ctypes
+    r, u = c.BoundingRectangle, ctypes.windll.user32
+    x, y = (r.left + r.width() // 2) / u.GetSystemMetrics(0), (r.top + r.height() // 2) / u.GetSystemMetrics(1)
+    v = "arriba" if y < 0.34 else "abajo" if y > 0.66 else "al centro"
+    h = "a la izquierda" if x < 0.34 else "a la derecha" if x > 0.66 else "en medio"
+    return f"{v} {h}"
+
+
 def que_hay() -> str:
     """Ventana activa y nombres de sus controles, para que el modelo elija el siguiente paso con nombres reales."""
     try:
@@ -285,8 +306,8 @@ def ejecutar(args: dict, log=None, cancelado=None) -> str:
         paso = dict(paso or {})
         paso.setdefault("confirmado", args.get("confirmado"))
         ok, nota = _uno(paso, log, cancelado)
-        if nota == _FALTA:
-            return (f"Hecho antes: {'; '.join(hechas)}. " if hechas else "") + _FALTA
+        if nota == _FALTA or nota.startswith("[ELEGIR]"):     # no es un fallo: falta que el usuario decida
+            return (f"Hecho antes: {'; '.join(hechas)}. " if hechas else "") + nota
         if not ok:
             pedido = f"{paso.get('accion')}: {paso.get('objetivo') or paso.get('tarea')}"
             _avisar_fallo(pedido, nota)
@@ -392,10 +413,18 @@ def _hacer(accion, objetivo, en, args, log, cancelado) -> tuple[bool, str]:
                         return False, f"no encontré «{en}» en la ventana activa"
                     clic_en(c)
                 time.sleep(0.15)
+            if args.get("reemplazar"):
+                tecla("ctrl+a")          # campos con valor (tamaño de fuente «11» → «10», no «1110»)
             escribir(objetivo)
         return True, f"escribí «{objetivo}»" + (f" en {en}" if en else "")
     if accion in ("clic", "doble_clic", "clic_derecho"):
-        c = _buscar(_ventana_activa(), objetivo)
+        gem = _gemelos(_ventana_activa(), objetivo)
+        cual = args.get("cual")
+        if len(gem) > 1 and not cual:     # no pulsar uno al azar: que el usuario diga cuál
+            lista = "; ".join(f"{i}) {_donde(g)}" for i, g in enumerate(gem[:6], 1))
+            return False, (f"[ELEGIR] hay {len(gem)} controles «{gem[0].Name}»: {lista}. Pregúntale al usuario cuál y "
+                           f"vuelve a llamar con cual=<número>.")
+        c = gem[min(max(int(cual or 1), 1), len(gem)) - 1] if gem else None
         if c is not None:
             if necesita_permiso(c.Name) and not args.get("confirmado"):
                 return False, _FALTA

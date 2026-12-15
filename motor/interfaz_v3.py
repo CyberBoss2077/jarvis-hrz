@@ -313,10 +313,24 @@ def _clase_ui():
             """La voz real es `voz` de config/motor.json; `jarvis_voice` (V3) no la usa nadie en V4."""
             cfg = super().get_settings()
             try:
-                cfg["jarvis_voice"] = config.cargar().get("voz") or cfg.get("jarvis_voice")
+                m = config.cargar()
+                cfg["jarvis_voice"] = m.get("voz") or cfg.get("jarvis_voice")
+                cfg["confirmaciones_voz"] = (m.get("relleno") or {}).get("activo", True)
             except Exception:
                 pass
             return cfg
+
+        def set_confirmaciones_voz(self, activo):
+            """«Confirmaciones de voz durante tareas» = `relleno.activo` (frases WAV locales; no gastan tokens al sonar)."""
+            activo = bool(activo)
+            config.guardar_cambios({"relleno": {"activo": activo}})
+            m = self._motor()
+            r = getattr(m, "relleno", None)
+            if r is not None:
+                r.activo = activo                    # en caliente
+                return {"ok": True}
+            # si arrancó apagado no existe el relleno: encenderlo pide reiniciar
+            return {"ok": True, "reiniciar": activo}
 
         # ---- Sesión local: aquí solo se avisa al motor (no hay cuentas ni planes) ----
         def _aviso_sesion(self, iniciada: bool) -> None:
