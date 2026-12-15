@@ -19,7 +19,7 @@ import threading
 import time
 from typing import Optional
 
-from . import actividad, config, entrada, metricas, persona
+from . import actividad, config, entrada, legado, metricas, persona
 from memoria import Memoria
 from . import puente_v3
 from .jugador import Jugador
@@ -45,6 +45,8 @@ _PIDE_CAMARA = re.compile(r"c[aá]mara|webcam|m[ií]rame|ve(r)?me\b|mi cara|c[o�
 # shortcut: palabras sueltas, no entiende el contexto; si bloquea pedidos legítimos, ampliar la lista.
 _PIDE_PANTALLA = re.compile(r"pantalla|monitor|m[ií]ra|f[ií]jate|\bves\b|\bveas\b|gu[ií]a|ens[eé]ña|s[ií]gueme|"
                             r"lee\b|l[eé]eme|aqu[ií]|esto\b|ventana|qu[eé] (dice|hay|tengo)|ay[uú]dame con", re.I)
+# «para» suelto (o «deja de ver») apaga la vista en vivo; la frase entera, no «para qué…».
+_PARAR_VISTA = re.compile(r"\W*(para|p[aá]rale|detente|alto|deja de (ver|mirar)\w*( (la|mi) (pantalla|c[aá]mara))?)\W*", re.I)
 
 DECL_PUENTE = {
     "name": "puente_ia",
@@ -169,6 +171,7 @@ class Motor:
                                    al_cambio_grande=self._vista_cambio_grande, libre=self._libre_para_imagen,
                                    camara_indice=int((self.cfg.get("vision") or {}).get("camara_indice", 0) or 0))
         self.vision.al_cambiar_objetivo = self._vista_objetivo_cambiado
+        self.vision.al_detener = self.cerrar_vista             # tocar el orbe de la píldora de aviso
         self._t_profesor = 0.0
         self.jugador = Jugador(self._log, ui=self.ui)
         self.ventanas = Ventanas(tratamiento=(self.cfg.get('tratamientos') or ['señor'])[0], log=self._log)
@@ -217,6 +220,8 @@ class Motor:
                     t_interrupcion=lambda: self._t_interrupcion, trabajando=lambda: self.turnos.herramientas > 0, log=self._log)
             except Exception as e:                  # sin relleno VIERNES funciona igual, solo con silencios
                 self._log(f'[RELLENO] no pude iniciarlo ({type(e).__name__}: {e}).')
+        if self.cfg.get('voz') not in config.VOCES:
+            self._log(f"[CONFIG] AVISO: la voz «{self.cfg.get('voz')}» de motor.json no es una voz de Gemini conocida; no la cambio, pero puede fallar.")
         self.listo = threading.Event()
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._hilo: Optional[threading.Thread] = None
@@ -725,6 +730,8 @@ class Motor:
             self._ult_usuario = ""
         self._ult_usuario = (self._ult_usuario + " " + texto)[-400:]
         self._t_usuario = ahora
+        if self.vision.modo and _PARAR_VISTA.fullmatch(texto.strip()):
+            threading.Thread(target=self.cerrar_vista, daemon=True, name="parar-vista").start()
 
     def _sin_permiso_vista(self, modo: str) -> str:
         """Por qué no se debe encender la vista ahora ('' = sí se puede). Apagar o consultar siempre se puede."""
@@ -1371,6 +1378,9 @@ class Motor:
         if not isinstance(voz, str) or not voz.strip() or voz.strip() == self.cfg.get("voz"):
             return
         voz = voz.strip()
+        if voz not in config.VOCES:                # no se cambia en silencio: se avisa y se queda la actual
+            self._log(f"[CONFIG] La voz «{voz}» no está disponible; sigo con {self.cfg.get('voz')}.")
+            return
         try:
             config.guardar_cambios({"voz": voz})
         except Exception as e:
@@ -1387,6 +1397,21 @@ class Motor:
                 self._log(f"[RELLENO] no pude cambiar las frases de espera: {e}")
         # Sin handle: la sesión reanudada podría conservar la voz anterior.
         self._en_loop(self.sesion.reconectar, True)
+
+    def probar_voz(self, voz: str, texto: str = "Hola, soy VIERNES. Así sueno con esta voz.") -> None:
+        """Muestra de una voz del selector, sin elegirla: la misma ruta que las notas de voz de WhatsApp (voz_jarvis + altavoz)."""
+        if voz not in config.VOCES:
+            return
+
+        def _hilo():
+            try:
+                from . import voz_jarvis
+                activa = self.llaves.activa()
+                llaves = [activa] + [k for k in self.llaves.todas() if k != activa]
+                self._wa_reproducir(voz_jarvis.pcm(texto, voz, self.cfg.get("modelo", "models/gemini-3.8-live"), llaves))
+            except Exception as e:
+                self._log(f"[CONFIG] no pude generar la muestra de {voz}: {e}")
+        threading.Thread(target=_hilo, name="muestra-voz", daemon=True).start()
 
     def _relleno_puede_sonar(self) -> bool:
         """Nunca con el micrófono silenciado, en reposo, sin conexión, o mientras se descarta el turno."""
@@ -1434,6 +1459,8 @@ class Motor:
     def interrumpir(self) -> None:
         self._cancelado.set()
         entrada.soltar()                                # «para»: nadie se queda con el mouse
+        if self.vision.modo:                            # «para» también deja de mirar la pantalla o la cámara
+            threading.Thread(target=self.cerrar_vista, daemon=True, name="parar-vista").start()
         self._t_interrupcion = time.monotonic()
         self._en_loop(self.turnos.interrumpir_manual)
 

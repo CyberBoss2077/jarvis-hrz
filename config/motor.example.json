@@ -1,5 +1,5 @@
 {
-  "voz": "Charon",
+  "voz": "Zephyr",
   "llaves_desde": null,
   "tratamientos": ["señor", "jefe"],
   "atencion": { "escucha_continua": true, "ventana_s": 10.0 },

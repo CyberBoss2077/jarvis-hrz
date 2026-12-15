@@ -952,8 +952,18 @@ def _clase_ui():
             except Exception as e:
                 return {"ok": False, "error": str(e)}
 
+        def probar_voz(self, voz):
+            """Botón «Escuchar» del selector de voz."""
+            g = getattr(self.ui, "_gancho_probar_voz", None)
+            if g is not None and voz in config.VOCES:
+                g(voz)
+                return {"ok": True}
+            return {"ok": False}
+
         def save_settings(self, gemini_key, openrouter_key, voice, *a, **k):
             """Además de lo de V3, la voz elegida pasa al motor V4 (config/motor.json + reconexión)."""
+            if voice != config.cargar().get("voz") and voice not in config.VOCES:   # no se cambia en silencio
+                return {"ok": False, "error": f"La voz «{voice}» no está disponible. No se guardó nada."}
             res = super().save_settings(gemini_key, openrouter_key, voice, *a, **k)
             g = getattr(self.ui, "_gancho_voz", None)
             if g is not None:
@@ -967,6 +977,7 @@ def _clase_ui():
         _gancho_muted = None
         _gancho_cierre = None
         _gancho_voz = None
+        _gancho_probar_voz = None
         _gancho_memoria = None
         _gancho_whatsapp = None
         _gancho_telefono = None
@@ -1116,6 +1127,7 @@ def ejecutar() -> None:
     ui._gancho_muted = lambda v: motor.silenciar(v) if v != motor.silenciado else None
     ui._gancho_cierre = motor.detener
     ui._gancho_voz = motor.cambiar_voz
+    ui._gancho_probar_voz = motor.probar_voz
     ui._gancho_memoria = lambda: motor.memoria
     ui._gancho_whatsapp = lambda: getattr(motor, "whatsapp", None)
     ui._gancho_telefono = lambda: getattr(motor, "telefono", None)

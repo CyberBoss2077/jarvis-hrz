@@ -3,9 +3,14 @@ mientras VIERNES lo controla. Sustituye a la bolita de antes.
 
 Ventana tkinter sin bordes, siempre encima, con un color transparente y atravesable
 por el ratón (WS_EX_TRANSPARENT), en su propio hilo.
+Si existe assets/cursor/neon_azul.cur se usa ese cursor nativo en su lugar: Windows lo pinta, sin ventana ni hilo.
 """
+import atexit
 import ctypes
 import threading
+from pathlib import Path
+
+_CUR = Path(__file__).resolve().parents[1] / "assets" / "cursor" / "neon_azul.cur"
 
 _TAM = 44
 _FLECHA = [(4, 4), (4, 34), (12, 26), (18, 40), (24, 37), (18, 24), (29, 24)]   # punta en (4, 4)
@@ -55,9 +60,25 @@ def _bucle() -> None:
     gc.collect()
 
 
+def _restaurar() -> None:
+    ctypes.windll.user32.SystemParametersInfoW(0x57, 0, None, 0)    # SPI_SETCURSORS: vuelve el esquema del usuario
+
+
+def _nativo() -> bool:
+    if not _CUR.exists():
+        return False
+    h = ctypes.windll.user32.LoadCursorFromFileW(str(_CUR))
+    return bool(h) and bool(ctypes.windll.user32.SetSystemCursor(h, 32512))   # OCR_NORMAL
+
+
 def mostrar() -> None:
     with _lock:
         _estado["cuenta"] += 1
+        if _estado["cuenta"] == 1 and _nativo():
+            _estado["nativo"] = True
+            return
+        if _estado.get("nativo"):
+            return
         h = _estado["hilo"]
         if h is None or not h.is_alive():
             _estado["hilo"] = threading.Thread(target=_bucle, daemon=True, name="puntero-viernes")
@@ -67,10 +88,17 @@ def mostrar() -> None:
 def ocultar() -> None:
     with _lock:
         _estado["cuenta"] = max(0, _estado["cuenta"] - 1)
+        if _estado["cuenta"] == 0 and _estado.pop("nativo", False):
+            _restaurar()
+
+
+atexit.register(lambda: _estado.get("nativo") and _restaurar())    # si VIERNES se cierra a mitad, el mouse vuelve
 
 
 if __name__ == "__main__":
     import time
-    mostrar(); time.sleep(4); ocultar(); time.sleep(0.2)
-    assert _estado["cuenta"] == 0
+    mostrar(); mostrar(); time.sleep(2)
+    ocultar(); assert _estado.get("nativo", False) == _CUR.exists()     # sigue mientras otro lo use
+    ocultar(); time.sleep(0.3)
+    assert _estado["cuenta"] == 0 and not _estado.get("nativo")
     print("ok")

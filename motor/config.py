@@ -16,6 +16,11 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 RUTA_CONFIG = RAIZ / "config" / "motor.json"
 
+# Las 30 voces prediseñadas de Gemini Live: las mismas del selector de interfaz.html (#cfgVoice). Una fuera de aquí se avisa, no se cambia.
+VOCES = ("Achird", "Algenib", "Algieba", "Alnilam", "Charon", "Enceladus", "Fenrir", "Iapetus", "Orus", "Puck", "Rasalgethi",
+         "Sadachbia", "Sadaltager", "Schedar", "Umbriel", "Zubenelgenubi", "Achernar", "Aoede", "Autonoe", "Callirrhoe",
+         "Despina", "Erinome", "Gacrux", "Kore", "Laomedeia", "Leda", "Pulcherrima", "Sulafat", "Vindemiatrix", "Zephyr")
+
 DEFECTOS: dict = {
     # Llaves: se leen de aquí (V3). Formato V3: "gemini_api_keys": [...] y/o "gemini_api_key".
     "llaves_desde": str(Path(__file__).resolve().parent.parent / "config" / "llaves.json"),
@@ -23,7 +28,7 @@ DEFECTOS: dict = {
     # (archivo ignorado por git); nunca en el chat ni en el código.
     "llaves_extra": [],
     "modelo": "models/gemini-3.8-live",
-    "voz": "Charon",
+    "voz": "Zephyr",
     "idioma": "es-ES",
     "temperatura": 0.7,                     # 0,2 hacía que contestara SIEMPRE lo mismo ("Buenos días, señor. Operativo y…")
     "tratamientos": ["señor", "jefe"],

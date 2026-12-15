@@ -977,6 +977,8 @@
                     <option value="Zephyr">Zephyr · mujer · brillante</option>
                   </optgroup>
                 </select>
+                <button type="button" id="btnProbarVoz" class="btn-secundario" style="margin-top:6px"
+                        onclick="window.pywebview.api.probar_voz(document.getElementById('cfgVoice').value)">Escuchar muestra</button>
               </div>
               <div class="cfg-fila">
                 <div class="cfg-fila-top">
@@ -3602,9 +3604,12 @@
         if (cfg.output_device != null) document.getElementById('cfgOutputDevice').value = String(cfg.output_device);
         const voice = cfg.jarvis_voice || 'Aoede';
         const sel = document.getElementById('cfgVoice');
+        let _hallada = false;
         for (let i = 0; i < sel.options.length; i++) {
-          if (sel.options[i].value === voice) { sel.selectedIndex = i; break; }
+          if (sel.options[i].value === voice) { sel.selectedIndex = i; _hallada = true; break; }
         }
+        // Voz que el selector no conoce: se muestra tal cual (si no, guardar otros ajustes la cambiaría en silencio).
+        if (!_hallada) { sel.add(new Option(voice + ' · no disponible', voice)); sel.value = voice; }
         // El modo segundo plano requiere plan de pago: si el flag quedó
         // guardado de antes, no se muestra como activo en Free.
         const bgPermitido = window._planPermiteSegundoPlano !== false;

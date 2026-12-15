@@ -33,3 +33,6 @@ nucleo_jarvis/config/vosk_model/
 # Uso de tokens por modelo (datos personales)
 uso_modelos.json
 @AutomationLog.txt
+
+# cursor de un pack de terceros: solo local (sin él, VIERNES usa su flecha neón)
+nucleo_jarvis/assets/cursor/

@@ -17,6 +17,8 @@ import threading
 import time
 from typing import Callable, Optional
 
+from . import aviso_vista
+
 # [AUDITORÍA] Valores recalibrados por latencia. Cada imagen que llega al modelo
 # son cientos de tokens que debe procesar ANTES de contestar; a 1 imagen/s (y con
 # la esfera animada de VIERNES "cambiando" la pantalla sin parar) el contexto
@@ -397,6 +399,7 @@ class VisionEnVivo:
         # herramienta con un número de pantalla deshacía la elección y miraba el editor en vez del navegador).
         self.fijado_por_usuario = False
         self.al_cambiar_objetivo: Optional[Callable[[str], None]] = None   # avisar al modelo cuando lo cambia el usuario
+        self.al_detener: Optional[Callable[[], None]] = None   # botón «Detener» de la franja (si no: apagar)
         self._monitor_recordado: Optional[int] = None   # la pantalla que el usuario eligió en esta sesión
         self._reiniciar_previa = False
         self._ventanas_ocultas: set = set()     # ventanas de VIERNES excluidas de la captura
@@ -692,6 +695,7 @@ class VisionEnVivo:
         sct = None
         previa = None
         ultimo_envio = 0.0
+        aviso = 0
         try:
             from PIL import Image
             if self.modo == "camara":
@@ -719,6 +723,7 @@ class VisionEnVivo:
             else:
                 import mss
                 sct = mss.mss()
+            aviso = aviso_vista.mostrar(self.modo, self.al_detener or self.apagar)   # captura abierta: franja visible
             self._aviso_previa("mostrar")
             while not self._parar.is_set():
                 if time.time() - self._inicio > APAGADO_AUTO:
@@ -813,6 +818,7 @@ class VisionEnVivo:
                     sct.close()
             except Exception:
                 pass
+            aviso_vista.ocultar(aviso)        # lo último: la franja no se va antes de cerrar la captura
 
     def _mandar(self, img, calidad: int = CALIDAD_JPEG) -> bool:
         """Manda la imagen (con la nota de contexto pendiente, si la hay). False si VIERNES estaba ocupado."""
