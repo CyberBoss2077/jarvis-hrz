@@ -418,6 +418,21 @@ class _Api:
         """Sin login: esta build no habla con ningún servidor de cuentas."""
         return {"ok": True, "logged_in": True}
 
+    def guardar_perfil(self, nombre, foto=None):
+        """Nombre y foto del usuario (Configuración > Cuenta). La foto llega como data URL ya reducida."""
+        from config.session import load_session, save_session
+        nombre = str(nombre or "").strip()[:60]
+        if foto is not None and not (isinstance(foto, str) and (foto == "" or foto.startswith("data:image/"))
+                                     and len(foto) < 3_000_000):
+            return {"ok": False, "error": "Imagen no válida."}
+        user = load_session() or {}
+        user["uid"] = user.get("uid") or "local"
+        user["name"] = nombre or user.get("name", "")
+        if foto is not None:
+            user["photoURL"] = foto
+        saved = save_session(user)
+        return {"ok": not saved.get("error"), "error": saved.get("error", "")}
+
     def get_login_status(self):
         """Sin login: siempre hay sesión local."""
         return {"status": "success"}

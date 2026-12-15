@@ -282,6 +282,11 @@ class Puente:
             self.decl["gmail_control"] = _decl_gmail(self.decl["gmail_control"])
         if "google_calendar" in self.decl:
             self.decl["google_calendar"] = _decl_calendario(self.decl["google_calendar"])
+        if "browser_control" in self.decl:
+            self.decl["browser_control"] = json.loads(json.dumps(self.decl["browser_control"]))
+            self.decl["browser_control"]["parameters"]["properties"]["browser"] = {"type": "STRING", "description": (
+                "Navegador que nombró el usuario (brave, chrome, edge, firefox, opera). Pásalo SIEMPRE que lo nombre: "
+                "se usa ese y se abre si no está. Sin él se usa el último navegador que el usuario tuvo al frente.")}
         self._fn: dict[str, Callable] = {}
         self._lock = threading.Lock()
         candidatas = [n for n in list(TABLA) + list(glue_v3.ESPECIALES) if n in self.decl]
@@ -307,7 +312,23 @@ class Puente:
         return self.fn(modulo, f)
 
     def llamar(self, nombre: str, args: dict) -> str:
+        if nombre not in ("visual_click", "computer_control", "code_agent"):
+            return self._llamar(nombre, args)
+        try:                                          # flecha neón mientras VIERNES mueve el mouse
+            from ui import puntero
+        except Exception:
+            return self._llamar(nombre, args)
+        puntero.mostrar()
+        try:
+            return self._llamar(nombre, args)
+        finally:
+            puntero.ocultar()
+
+    def _llamar(self, nombre: str, args: dict) -> str:
         args = dict(args or {})
+        q = args.get("query")
+        if isinstance(q, str) and "+" in q and " " not in q.strip():
+            args["query"] = q.replace("+", " ")     # el modelo a veces manda "José+José" como si fuera una URL
         if nombre in glue_v3.ESPECIALES:
             r = glue_v3.ESPECIALES[nombre](args, self.ctx, self)
             return r if r else "Hecho."

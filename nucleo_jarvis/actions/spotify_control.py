@@ -96,8 +96,9 @@ def spotify_control(parameters: dict, player=None) -> str:
                         "¿Está instalado?")
             # Spotify tarda un momento en cargar la búsqueda; sin la espera, el
             # play se pierde porque todavía no hay nada seleccionado.
-            time.sleep(2.5)
-            _pulsar("playpause")
+            # En segundo plano: VIERNES contesta al momento en vez de esperar 2.5 s.
+            import threading
+            threading.Thread(target=lambda: (time.sleep(2.5), _pulsar("playpause")), daemon=True).start()
             msg = (f"Abrí «{query}» en Spotify y le di al play. "
                    f"Si no arrancó lo exacto, dime y lo ajusto.")
 

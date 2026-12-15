@@ -36,27 +36,16 @@ _YT_SEEK_BACK   = 'j'
 _BROWSER_KEYWORDS = ["Chrome", "Edge", "Firefox", "Brave", "Opera"]
 
 
-def _find_browser_window(prefer_youtube=False):
-    """Return the best matching browser window. Prefers YouTube tabs if requested."""
-    all_wins = [w for w in gw.getAllWindows() if w.title.strip()]
-    youtube_wins = []
-    other_wins = []
-    for w in all_wins:
-        title_l = w.title.lower()
-        is_browser = any(kw.lower() in title_l for kw in _BROWSER_KEYWORDS)
-        if not is_browser:
-            continue
-        if "youtube" in title_l:
-            youtube_wins.append(w)
-        else:
-            other_wins.append(w)
-    if prefer_youtube and youtube_wins:
-        return youtube_wins[0]
-    if youtube_wins:
-        return youtube_wins[0]
-    if other_wins:
-        return other_wins[0]
-    return None
+def _find_browser_window(prefer_youtube=False, nombre=""):
+    """Ventana de navegador más al frente (getAllWindows va en orden Z). Con nombre, solo de ese navegador."""
+    claves = [nombre] if nombre else _BROWSER_KEYWORDS
+    all_wins = [w for w in gw.getAllWindows() if w.title.strip()
+                and any(kw.lower() in w.title.lower() for kw in claves)]
+    if prefer_youtube:
+        yt = [w for w in all_wins if "youtube" in w.title.lower()]
+        if yt:
+            return yt[0]
+    return all_wins[0] if all_wins else None
 
 
 def _get_media_info():
@@ -161,7 +150,21 @@ def browser_control(parameters: dict, player=None) -> str:
         return "Audio del video silenciado."
 
     # ── Navigation controls ──────────────────────────────────────────────────
-    target_window = _find_browser_window()
+    nombre = (parameters.get("browser") or "").strip().lower().replace("google ", "").replace("microsoft ", "")
+    target_window = _find_browser_window(nombre=nombre)
+    if not target_window and nombre:
+        # El navegador pedido no está abierto: se abre ese (no otro) y se espera su ventana.
+        try:
+            from actions.open_app import open_app
+            open_app({"app_name": nombre})
+        except Exception:
+            pass
+        for _ in range(30):
+            time.sleep(0.2)
+            target_window = _find_browser_window(nombre=nombre)
+            if target_window:
+                time.sleep(0.4)
+                break
     if not target_window:
         return "No se encontró ningún navegador (Chrome, Edge, Firefox, etc.) abierto en la pantalla."
 
