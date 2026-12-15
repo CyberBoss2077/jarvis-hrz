@@ -149,12 +149,12 @@ _CURSOR = _Cursor()
 
 @contextlib.contextmanager
 def a_la_vista():
-    """Muestra la bolita mientras dura el bloque. Si algo falla al dibujarla, el bloque corre igual."""
+    """Muestra la flecha neón (ui.puntero) mientras dura el bloque. Si algo falla al dibujarla, el bloque corre igual."""
     try:
-        _CURSOR.mostrar()
+        from ui import puntero; puntero.mostrar()
     except Exception:
         pass
     try:
         yield
     finally:
-        _CURSOR.ocultar()
+        from ui import puntero; puntero.ocultar()

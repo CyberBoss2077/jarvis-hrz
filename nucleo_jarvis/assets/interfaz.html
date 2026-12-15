@@ -1393,6 +1393,12 @@
                 <span class="cfg-sesion-etiqueta">Sesión activa</span>
                 <strong id="cuentaNombreDetalle">Usuario</strong>
                 <span id="cuentaEmailDetalle" class="cfg-sesion-mail"></span>
+                <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                  <input type="text" id="perfilNombre" maxlength="60" placeholder="Tu nombre"
+                         aria-label="Tu nombre" style="flex:1; min-width:140px;" />
+                  <button type="button" class="btn-guardar-config" id="perfilFotoBtn">Cambiar foto</button>
+                  <input type="file" id="perfilFoto" accept="image/*" hidden />
+                </div>
               </div>
               <!-- Sin cuentas ni login: no hay sesión que cerrar. -->
             </div>
@@ -8002,7 +8008,38 @@
       }
     }
 
-    function init() { aplicarPlan(); wireLogout(); }
+    // Nombre y foto propios. La foto se reduce a 256 px para que session.json no pese.
+    function wirePerfil() {
+      const inp = document.getElementById('perfilNombre');
+      const btn = document.getElementById('perfilFotoBtn');
+      const file = document.getElementById('perfilFoto');
+      const api = () => window.pywebview && window.pywebview.api && window.pywebview.api.guardar_perfil;
+      if (!inp || inp._wired) return;
+      inp._wired = true;
+      const det = document.getElementById('cuentaNombreDetalle');
+      if (det && det.textContent !== 'Usuario') inp.value = det.textContent;
+      inp.addEventListener('change', async () => {
+        if (api()) { await window.pywebview.api.guardar_perfil(inp.value, null); aplicarPlan(); }
+      });
+      btn.addEventListener('click', () => file.click());
+      file.addEventListener('change', () => {
+        const f = file.files && file.files[0];
+        if (!f) return;
+        const img = new Image();
+        img.onload = async () => {
+          const lado = 256, c = document.createElement('canvas');
+          const k = Math.min(img.width, img.height);
+          c.width = c.height = lado;
+          c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, lado, lado);
+          URL.revokeObjectURL(img.src);
+          if (api()) { await window.pywebview.api.guardar_perfil(inp.value, c.toDataURL('image/png')); aplicarPlan(); }
+        };
+        img.src = URL.createObjectURL(f);
+        file.value = '';
+      });
+    }
+
+    function init() { aplicarPlan().then(wirePerfil); wireLogout(); }
     if (window.pywebview) { init(); }
     else { window.addEventListener('pywebviewready', init); }
   })();
