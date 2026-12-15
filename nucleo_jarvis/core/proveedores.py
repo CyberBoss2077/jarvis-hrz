@@ -58,6 +58,8 @@ def _base_y_clave(prov: str, entrada: str) -> tuple[str, str]:
     if prov != "local":
         return PROVEEDORES[prov][0], entrada
     url = (entrada or PROVEEDORES["local"][0]).strip().rstrip("/")
+    if len(url) >= 30 and not any(c in url for c in ":/") and "localhost" not in url:
+        return "https://ollama.com/v1", url     # no es dirección: es una API key de Ollama Cloud
     if not url.startswith("http"):
         url = "http://" + url
     if not url.endswith("/v1"):
@@ -66,7 +68,7 @@ def _base_y_clave(prov: str, entrada: str) -> tuple[str, str]:
 
 
 def _peticion(url: str, clave: str, datos: dict | None, timeout: float) -> dict:
-    cab = {"Content-Type": "application/json"}
+    cab = {"Content-Type": "application/json", "User-Agent": "VIERNES/4.1"}  # sin UA, Cloudflare (Groq) da 403 1010
     if clave:
         cab["Authorization"] = f"Bearer {clave}"
     if "anthropic.com" in url:          # /models de Anthropic solo acepta su cabecera propia
@@ -243,5 +245,6 @@ if __name__ == "__main__":
     assert _contenido("ve", b"x", "image/png")[1]["image_url"]["url"] == "data:image/png;base64,eA=="
     assert _base_y_clave("local", "localhost:1234") == ("http://localhost:1234/v1", "")
     assert _base_y_clave("local", "") == ("http://localhost:11434/v1", "")
+    assert _base_y_clave("local", "a" * 32 + ".b") == ("https://ollama.com/v1", "a" * 32 + ".b")
     assert _base_y_clave("groq", "k")[1] == "k"
     print("ok")
