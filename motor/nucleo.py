@@ -19,7 +19,7 @@ import threading
 import time
 from typing import Optional
 
-from . import actividad, config, metricas, persona
+from . import actividad, config, entrada, metricas, persona
 from memoria import Memoria
 from . import puente_v3
 from .jugador import Jugador
@@ -508,6 +508,8 @@ class Motor:
              "parameters": {"type": "OBJECT", "properties": {}}},
             lambda a: persona.bloque_hora(), timeout_s=5.0, silenciosa=True))
         self.registro.registrar(Herramienta("vista_en_vivo", DECL_VISTA, self._tool_vista, timeout_s=20.0))
+        self.registro.usan_entrada = ACCIONES_PANTALLA | {"desktop_control", "whatsapp", "code_agent", "native_ui"}
+        entrada.conectar_parar(self._cancelado)
         # Pestañas reales de los navegadores (UI Automation): listar, cambiar y cerrar la pestaña exacta.
         try:
             from .pestanas import herramienta as _pestanas, DECLARACION as DECL_PESTANAS
@@ -1431,6 +1433,7 @@ class Motor:
 
     def interrumpir(self) -> None:
         self._cancelado.set()
+        entrada.soltar()                                # «para»: nadie se queda con el mouse
         self._t_interrupcion = time.monotonic()
         self._en_loop(self.turnos.interrumpir_manual)
 

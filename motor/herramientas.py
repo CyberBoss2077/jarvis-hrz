@@ -18,9 +18,13 @@ from typing import Any, Callable, Optional
 
 from google.genai import types
 
-from . import metricas
+from . import actividad, entrada, metricas, verificar
 
 _EJECUTOR = ThreadPoolExecutor(max_workers=8, thread_name_prefix="herramienta")
+
+
+class _Ocupado(Exception):
+    pass
 
 
 @dataclass
@@ -40,6 +44,8 @@ class Registro:
         # Plan del usuario (Free / Premium / de por vida): (nombre, args) -> None si puede, o el mensaje si NO puede.
         # Lo pone el núcleo; se comprueba en CADA llamada, la pida por voz o por chat.
         self.permiso: Optional[Callable[[str, dict], Optional[str]]] = None
+        # Herramientas que mueven el mouse o el teclado: una a la vez (motor/entrada.py). Lo llena el núcleo.
+        self.usan_entrada: frozenset = frozenset()
 
     def registrar(self, h: Herramienta) -> None:
         self._h[h.nombre] = h
@@ -66,6 +72,9 @@ class Registro:
         h = self._h.get(nombre)
         t0 = time.monotonic()
         dedupe = False
+        real, rargs = actividad.real(fc)
+        turno_entrada = 0
+        estado = ""
         try:
             bloqueo = None
             if h is not None and self.permiso is not None:
@@ -84,18 +93,37 @@ class Registro:
                     resultado = (self._turno[firma] + "\n[Ya lo pediste en este turno: ese es el resultado. "
                                  "Responde con él y no vuelvas a llamar a la herramienta.]")
                 else:
+                    tope = h.timeout_s or self._tope
+                    if real in self.usan_entrada:
+                        fin = time.monotonic() + 10.0           # otra acción con el mouse: se espera un poco, no más
+                        while not (turno_entrada := entrada.tomar(real, json.dumps(rargs, default=str), tope)):
+                            if time.monotonic() > fin:
+                                raise _Ocupado(entrada.ocupado_msg())
+                            await asyncio.sleep(0.1)
                     if asyncio.iscoroutinefunction(h.fn):
-                        r = await asyncio.wait_for(h.fn(args), timeout=h.timeout_s or self._tope)
+                        r = await asyncio.wait_for(h.fn(args), timeout=tope)
                     else:
                         loop = asyncio.get_running_loop()
-                        r = await asyncio.wait_for(loop.run_in_executor(_EJECUTOR, h.fn, args),
-                                                   timeout=h.timeout_s or self._tope)
+                        r = await asyncio.wait_for(loop.run_in_executor(_EJECUTOR, h.fn, args), timeout=tope)
                     resultado = str(r if r is not None else "Hecho.")
+                    # El candado sigue puesto mientras se comprueba: si no, un «abre X» repetido abría otra instancia
+                    # antes de que apareciera la ventana de la primera.
+                    estado, motivo = await asyncio.get_running_loop().run_in_executor(
+                        _EJECUTOR, verificar.verificar, real, rargs, resultado)
+                    resultado = verificar.texto(estado, motivo, resultado)
                     self._turno[firma] = resultado
+        except _Ocupado as e:
+            resultado = str(e)
         except asyncio.TimeoutError:
             resultado = f"[ERROR] {nombre} tardó demasiado y se canceló. Díselo al usuario en una frase."
         except Exception as e:                      # la respuesta al modelo es SIEMPRE obligatoria
-            resultado = f"[ERROR] {nombre} falló: {type(e).__name__}: {str(e)[:200]}"
+            if type(e).__name__ == "FailSafeException":     # «para» cortó el mouse (entrada.conectar_parar)
+                resultado = "[CANCELADO] El usuario pidió parar: la acción se detuvo a medias. No digas que está hecha."
+            else:
+                resultado = f"[ERROR] {nombre} falló: {type(e).__name__}: {str(e)[:200]}"
+        finally:
+            if turno_entrada:                       # también al vencer el tope: el hilo colgado ya no es dueño
+                entrada.soltar(turno_entrada)
         seg = time.monotonic() - t0
         extra: dict = {}
         if nombre == "usar_herramienta":                # la herramienta REAL detrás de la puerta del catálogo
@@ -104,5 +132,6 @@ class Registro:
         # se creaba (argumentos rotos, falta de contenido…) no dejaba ningún rastro de por qué.
         if str(resultado).lstrip().startswith(("[ERROR]", "[PLAN]")):
             extra["error"] = str(resultado).strip()[:400]
+        extra["estado"] = estado or verificar.estado_de(resultado)
         metricas.registrar("herramienta", nombre=nombre, seg=seg, dedupe=dedupe, **extra)
         return types.FunctionResponse(id=getattr(fc, "id", None), name=nombre, response={"result": resultado})
