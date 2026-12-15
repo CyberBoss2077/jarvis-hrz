@@ -268,11 +268,11 @@ def open_app(parameters: dict, response=None, player=None) -> str:
     """Launch a desktop application by spoken name."""
     raw = (parameters or {}).get("app_name", "") or ""
     if not raw.strip():
-        return "App name is required, sir."
+        return "Falta el nombre de la app."
 
     name = _normalize(raw)
     if not name:
-        return "App name is required, sir."
+        return "Falta el nombre de la app."
 
     target = _ALIASES.get(name, name)
 
@@ -287,8 +287,8 @@ def open_app(parameters: dict, response=None, player=None) -> str:
     if _is_uri(target):
         if _try_startfile(target) or _try_start_command(target):
             _log(f"Opening {raw}")
-            return f"Opening {raw}, sir."
-        return f"Failed to open '{raw}', sir."
+            return f"Abriendo {raw}."
+        return f"No pude abrir «{raw}»."
 
     # 2. Plain executable on PATH
     exe_on_path = shutil.which(target)
@@ -298,7 +298,7 @@ def open_app(parameters: dict, response=None, player=None) -> str:
         try:
             subprocess.Popen([exe_on_path])
             _log(f"Opening {raw}")
-            return f"Opening {raw}, sir."
+            return f"Abriendo {raw}."
         except Exception:
             pass
 
@@ -306,20 +306,20 @@ def open_app(parameters: dict, response=None, player=None) -> str:
     reg_path = _lookup_app_paths(target)
     if reg_path and _try_startfile(reg_path):
         _log(f"Opening {raw}")
-        return f"Opening {raw}, sir."
+        return f"Abriendo {raw}."
 
     # 4. Windows `start` with the mapped target if it looks like a real exe path
     if (target.lower().endswith(".exe") or "\\" in target or "/" in target):
         if _try_start_command(target):
             _log(f"Opening {raw}")
-            return f"Opening {raw}, sir."
+            return f"Abriendo {raw}."
 
     # 5. Start Menu shortcut scan (covers VS Code, Discord, Steam, Word, etc.
     #    even when not on PATH or registered).
     lnk = _scan_start_menu(name)
     if lnk and _try_startfile(lnk):
         _log(f"Opening {raw}")
-        return f"Opening {raw}, sir."
+        return f"Abriendo {raw}."
 
     # Also try a shortcut scan using the alias target's stem (e.g. "code", "winword")
     if target and target != name:
@@ -328,12 +328,18 @@ def open_app(parameters: dict, response=None, player=None) -> str:
             lnk2 = _scan_start_menu(stem)
             if lnk2 and _try_startfile(lnk2):
                 _log(f"Opening {raw}")
-                return f"Opening {raw}, sir."
+                return f"Abriendo {raw}."
 
-    # 6. Last-resort: try `start` with the raw normalized name. Some apps register
-    #    by display name in protocol handlers.
-    if _try_start_command(name):
-        _log(f"Trying to open {raw}")
-        return f"Opening {raw}, sir."
+    # 6. Último recurso: como una persona, por el menú Inicio y a la vista. Antes era `start "" nombre`
+    #    a ciegas, que con un nombre mal entendido sacaba el error de Windows y aun así decía "Opening".
+    try:
+        from actions.raton import abrir_app
+        ok, nota = abrir_app(raw)
+        _log(nota)
+        if ok:
+            return f"Abriendo {raw} ({nota})."
+        return f"No encontré «{raw}» en esta PC ({nota})."
+    except Exception as e:
+        _log(f"menú Inicio falló: {type(e).__name__}: {e}")
 
-    return f"I couldn't find '{raw}' on this system, sir."
+    return f"No encontré «{raw}» en esta PC."

@@ -333,13 +333,13 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
     if action in ("list", "running"):
         wins = _enum_windows()
         if not wins:
-            return "No visible windows found, sir."
+            return "No hay ventanas visibles."
         propias = ("viernes", "jarvis")   # "jarvis": instalaciones anteriores al rename
         titles = [t for _, t in wins if not any(n in t.lower() for n in propias)][:20]
         return "Running: " + ", ".join(titles)
 
     if not action:
-        return "Action is required, sir."
+        return "Falta la acción."
 
     # ── switch_window (no app name) ───────────────────────────────────────────
     if action in ("switch_window", "alt_tab", "cambiar_ventana"):
@@ -349,13 +349,13 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
                 user32 = ctypes.windll.user32
                 if user32.IsWindow(hint_hwnd):
                     _bring_to_front(hint_hwnd)
-                    return "Switched window, sir."
+                    return "Cambié de ventana."
             except Exception:
                 pass
         import pyautogui
         pyautogui.hotkey('alt', 'tab')
         time.sleep(0.3)
-        return "Switched window, sir."
+        return "Cambié de ventana."
 
     # ── minimize / maximize / restore / fullscreen without app name ──────────
     if not app_name.strip() and action in (
@@ -380,7 +380,7 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
                 _sw_minimize(hwnd)
             else:
                 import pyautogui; pyautogui.hotkey('win', 'down')
-            return "Minimized active window, sir."
+            return "Minimicé la ventana activa."
 
         elif action in ("restore", "restaurar"):
             # Una ventana minimizada NO está en primer plano, así que hint_hwnd
@@ -388,7 +388,7 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
             # minimizadas. Sin esto, "restaura la ventana" pedía un nombre.
             objetivo = hwnd if (hwnd and user32.IsIconic(hwnd)) else _buscar_minimizada()
             if not objetivo:
-                return "No hay ninguna ventana minimizada, sir."
+                return "No hay ninguna ventana minimizada."
             _sw_restore(objetivo)
             time.sleep(0.15)
             try:
@@ -396,14 +396,14 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
             except Exception:
                 pass
             titulo = _get_window_title(objetivo) or "la ventana"
-            return f"Restored {titulo[:45]}, sir."
+            return f"Restauré {titulo[:45]}."
 
         elif action in ("maximize", "maximizar"):
             if hwnd:
                 _sw_maximize(hwnd)
             else:
                 import pyautogui; pyautogui.hotkey('win', 'up')
-            return "Maximized active window, sir."
+            return "Maximicé la ventana activa."
 
         elif action in ("fullscreen", "pantalla_completa", "full_screen",
                         "exit_fullscreen", "salir_pantalla_completa", "unfullscreen"):
@@ -411,11 +411,11 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
                 _bring_to_front(hwnd)
                 time.sleep(0.15)
             import pyautogui; pyautogui.press('f11')
-            return "Toggled fullscreen, sir."
+            return "Cambié la pantalla completa."
 
     # ── actions that need an app name ─────────────────────────────────────────
     if not app_name.strip():
-        return "App name is required, sir."
+        return "Falta el nombre de la app."
 
     _name, exe_stem = _resolve_target(app_name)
     matches = _find_hwnds_for(app_name)
@@ -423,31 +423,31 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
     # ── close / kill ──────────────────────────────────────────────────────────
     if action in ("close", "quit", "exit"):
         if not matches and not _is_running_by_name(exe_stem):
-            return f"'{app_name}' is not running, sir."
+            return f"«{app_name}» no está abierta."
         if (exe_stem or "").lower().removesuffix(".exe") in _PROTEGIDOS:
-            return f"'{app_name}' es un proceso del sistema o de VIERNES; no lo cierro, sir."
+            return f"«{app_name}» es un proceso del sistema o de VIERNES; no lo cierro."
         ok = _close_app_by_name(exe_stem, force=False)
         if not ok:
             ok = _close_app_by_name(exe_stem, force=True)
         # Se comprueba de verdad en vez de anunciar éxito a ciegas.
         if not ok or not _espera_cierre(exe_stem):
-            return f"I couldn't close {app_name} completely, sir."
+            return f"No pude cerrar {app_name} por completo."
         _log(f"Closed {app_name}")
-        return f"Closed {app_name}, sir."
+        return f"Cerré {app_name}."
 
     if action in ("kill", "force_close", "terminate"):
         if not matches and not _is_running_by_name(exe_stem):
-            return f"'{app_name}' is not running, sir."
+            return f"«{app_name}» no está abierta."
         if (exe_stem or "").lower().removesuffix(".exe") in _PROTEGIDOS:
-            return f"'{app_name}' es un proceso del sistema o de VIERNES; no lo cierro, sir."
+            return f"«{app_name}» es un proceso del sistema o de VIERNES; no lo cierro."
         ok = _close_app_by_name(exe_stem, force=True)
         if not ok or not _espera_cierre(exe_stem):
-            return f"I couldn't force-close {app_name}, sir."
+            return f"No pude forzar el cierre de {app_name}."
         _log(f"Force-closed {app_name}")
-        return f"Force-closed {app_name}, sir."
+        return f"Forcé el cierre de {app_name}."
 
     if not matches:
-        return f"I don't see '{app_name}' running, sir."
+        return f"No veo «{app_name}» abierta."
 
     hwnd, title = matches[0]
 
@@ -455,13 +455,13 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
     if action in ("minimize", "minimizar"):
         for h, _ in matches:
             _sw_minimize(h)
-        return f"Minimized {app_name}, sir."
+        return f"Minimicé {app_name}."
 
     # ── maximize (specific app) ───────────────────────────────────────────────
     if action in ("maximize", "maximizar"):
         for h, _ in matches:
             _sw_maximize(h)
-        return f"Maximized {app_name}, sir."
+        return f"Maximicé {app_name}."
 
     # ── restore ───────────────────────────────────────────────────────────────
     if action in ("restore", "restaurar"):
@@ -470,12 +470,12 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
         # Traerla al frente: restaurar sin enfocar deja la ventana detrás de las
         # demás y parece que no ha pasado nada.
         _bring_to_front(matches[0][0])
-        return f"Restored {app_name}, sir."
+        return f"Restauré {app_name}."
 
     # ── focus / switch to ─────────────────────────────────────────────────────
     if action in ("focus", "activate", "switch_to", "foco", "switch", "cambiar"):
         _bring_to_front(hwnd)
-        return f"Switched to {app_name}, sir."
+        return f"Cambié a {app_name}."
 
     # ── fullscreen ────────────────────────────────────────────────────────────
     if action in ("fullscreen", "pantalla_completa", "full_screen",
@@ -484,6 +484,6 @@ def app_control(parameters: dict, response=None, player=None, hint_hwnd=None) ->
         time.sleep(0.2)
         import pyautogui
         pyautogui.press('f11')
-        return f"Toggled fullscreen for {app_name}, sir."
+        return f"Cambié la pantalla completa de {app_name}."
 
-    return f"Unknown action '{action}', sir."
+    return f"No conozco la acción «{action}»."

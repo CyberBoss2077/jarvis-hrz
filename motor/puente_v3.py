@@ -149,6 +149,22 @@ def _decl_documentos(d: dict) -> dict:
     return d
 
 
+def _decl_archivos(d: dict) -> dict:
+    """`file_controller` con la limpieza de lo que creó VIERNES y borrar siempre con permiso (sin tocar declaraciones_v3.json)."""
+    d = json.loads(json.dumps(d))
+    d["description"] = d.get("description", "") + (
+        "\nLIMPIAR LO QUE CREÓ VIERNES («borra los documentos que hiciste», «libera espacio»): action='viernes_files' "
+        "los lista con su tamaño; si el usuario dice que sí, action='limpiar_viernes' con confirm=true los manda a la "
+        "papelera. Para ver qué ocupa espacio: largest y disk_usage.\nBORRAR (delete, delete_many, limpiar_viernes) "
+        "SIEMPRE pide permiso: pregúntale al usuario qué se va a la papelera y llama con confirm=true solo si dijo que sí.")
+    props = (d.get("parameters") or {}).get("properties") or {}
+    if "action" in props:
+        props["action"]["description"] = props["action"].get("description", "") + " | viernes_files | limpiar_viernes"
+    if "confirm" in props:
+        props["confirm"]["description"] = "true solo después de que el usuario autorizó por voz borrar."
+    return d
+
+
 def _decl_recordatorios(d: dict) -> dict:
     """`recordatorios` de V3 explicando CÓMO nombrar lo que se borra o edita (sin tocar declaraciones_v3.json). Con la
     declaración de V3 el modelo solo sabía pasar el texto exacto; la herramienta ahora entiende parte del texto, la hora,
@@ -276,6 +292,8 @@ class Puente:
         self.decl = {**base, **{k: v for k, v in AJUSTES_DECL.items() if k in base}}
         if "document_creator" in self.decl:
             self.decl["document_creator"] = _decl_documentos(self.decl["document_creator"])
+        if "file_controller" in self.decl:
+            self.decl["file_controller"] = _decl_archivos(self.decl["file_controller"])
         if "recordatorios" in self.decl:
             self.decl["recordatorios"] = _decl_recordatorios(self.decl["recordatorios"])
         if "gmail_control" in self.decl:

@@ -465,6 +465,74 @@ def _clase_ui():
             except Exception as e:
                 return {"ok": False, "error": str(e)}
 
+        # ---- Chats de la red neuronal (memoria/chats.py): carpetas «general» y «diario» ----
+        def chats_lista(self):
+            mem = self._memoria()
+            if mem is None:
+                return {"ok": False, "error": "La memoria no está disponible."}
+            try:
+                return {"ok": True, "chats": mem.chats.listar()}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+        def chat_abrir(self, chat_id):
+            mem = self._memoria()
+            if mem is None:
+                return {"ok": False, "error": "La memoria no está disponible."}
+            try:
+                return {"ok": True, "mensajes": mem.chats.leer(int(chat_id))}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+        def chat_borrar(self, chat_id):
+            mem = self._memoria()
+            if mem is None:
+                return {"ok": False, "error": "La memoria no está disponible."}
+            try:
+                mem.chats.borrar(int(chat_id))
+                return {"ok": True}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
+        def chat_externo(self, chat_id):
+            """Abre en su app (terminal) la sesión de Claude Code/Codex de un chat del puente."""
+            mem = self._memoria()
+            try:
+                e = mem.chats.enlace(int(chat_id)) if mem else None
+                if not e:
+                    return {"ok": False, "error": "Este chat no tiene una sesión enlazada."}
+                from motor import puente_ia
+                puente_ia.abrir_en_terminal(e["herr"], e["cwd"], e.get("sesion"))
+                return {"ok": True}
+            except Exception as ex:
+                return {"ok": False, "error": str(ex)}
+
+        def abrir_enlace(self, destino):
+            """Abre un link de un chat: localhost en el navegador, o un archivo/carpeta local que exista."""
+            import re, webbrowser
+            from pathlib import Path
+            d = str(destino or "").strip()
+            try:
+                if re.match(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?(/|$)", d):
+                    webbrowser.open(d)
+                    return {"ok": True}
+                p = Path(d)
+                if not p.is_absolute() or not p.exists():
+                    return {"ok": False, "error": "Ese archivo ya no existe."}
+                if p.is_file() and p.suffix.lower() in {".exe", ".bat", ".cmd", ".ps1", ".vbs", ".msi", ".lnk", ".scr", ".js"}:
+                    p = p.parent             # nunca ejecutar programas desde un chat: abre su carpeta
+                os.startfile(str(p))
+                return {"ok": True}
+            except Exception as ex:
+                return {"ok": False, "error": str(ex)}
+
+        def herramientas_locales(self, forzar=False):
+            try:
+                from motor import ia_locales
+                return {"ok": True, "lista": ia_locales.detectar(bool(forzar))}
+            except Exception as e:
+                return {"ok": False, "error": str(e)}
+
         # ---- Sismos: vigilancia en tiempo real (actions/sismos_panel.py) y prueba de la alerta con voz ----
         def _motor(self):
             g = getattr(self.ui, "_gancho_motor", None)

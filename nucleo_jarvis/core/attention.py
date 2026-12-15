@@ -128,6 +128,13 @@ SILENCIO_CORTE = 0.9
 # ya cerró el turno hace mucho. Cortar antes sí sería arriesgado.
 ENVIO_CORTE_SILENCIO = 1.5
 
+# Filtro de ruido de fondo (ajuste «Filtro de ruido»). Con `umbral_cercano` > 0,
+# con la ventana abierta solo sale a la nube, y solo prorroga la ventana, la voz
+# que pasa ese nivel durante CERCANA_MIN_SEG seguidos: la del usuario cerca del
+# micrófono. La tele o una charla lejana quedan por debajo y no gastan tokens.
+# El arranque de la frase, que va antes de la detección, lo recupera el prebuffer.
+CERCANA_MIN_SEG = 0.08
+
 # Cuánto audio previo se guarda mientras la ventana está abierta y en silencio,
 # medido en bloques de 16 ms. Solo tiene que cubrir el ARRANQUE de la frase
 # siguiente (la primera sílaba, que puede quedar por debajo de la puerta de
@@ -276,6 +283,7 @@ class AttentionManager:
         self.gracia_voz = float(cfg.get("attention_voice_grace_sec", GRACIA_VOZ_SEG))
         self.techo_voz = float(cfg.get("attention_voice_cap_sec", TECHO_VOZ_SEG))
         self.vad_umbral = float(cfg.get("attention_vad_threshold", VAD_UMBRAL))
+        self.umbral_cercano = float(cfg.get("attention_near_threshold", 0.0))   # 0 = filtro apagado
         # Escucha continua activada: si se desactiva, JARVIS se comporta como
         # antes (micrófono abierto de par en par mientras no esté silenciado).
         self.continua = bool(cfg.get("continuous_listening", True))
@@ -303,6 +311,9 @@ class AttentionManager:
         # Último instante con sonido por encima de la puerta del reconocedor
         # (más baja que la de voz). Ver VAD_FACTOR_ESCUCHA.
         self._ultimo_sonido = 0.0
+        # Último instante con voz CERCANA sostenida (filtro de ruido) y cuánto lleva seguida.
+        self._ultima_cercana = 0.0
+        self._cercana_seg = 0.0
         # Diagnóstico de la palabra clave: qué oyó Vosk cuando NO era una llamada,
         # y cuál fue el nivel máximo de habla visto. Sin esto, "no me escucha" no
         # se puede depurar: no queda ni rastro de si el problema es el micrófono,
@@ -556,6 +567,7 @@ class AttentionManager:
         ahora = time.monotonic()
         self._hasta = ahora + self.ventana_seg
         self._techo = ahora + max(self.ventana_seg, self.techo_voz)
+        self._ultima_cercana = ahora
         if con_prebuffer:
             self._volcar_prebuffer = True
         if retener:
@@ -601,6 +613,7 @@ class AttentionManager:
         ahora = time.monotonic()
         self._hasta = ahora + self.ventana_seg
         self._techo = ahora + max(self.ventana_seg, self.techo_voz)
+        self._ultima_cercana = ahora     # tras una interacción, la respuesta del usuario sale aunque empiece suave
         if self._estado != ACTIVO:
             self._cambiar(ACTIVO, motivo)
 
@@ -722,9 +735,18 @@ class AttentionManager:
                     self._volcar_prebuffer = False
                     self._prebuffer.clear()
 
+            voz_ok = hay_voz
+            if self.umbral_cercano > 0:
+                if rms >= max(umbral, self.umbral_cercano):
+                    self._cercana_seg += len(pcm) / (self.sample_rate * 2)
+                    if self._cercana_seg >= CERCANA_MIN_SEG:
+                        self._ultima_cercana = ahora
+                else:
+                    self._cercana_seg = 0.0
+                voz_ok = self._ultima_cercana == ahora
             # Prórroga corta mientras se oiga voz, con techo para que una
             # conversación ajena no mantenga el canal abierto indefinidamente.
-            if hay_voz and self._hasta < self._techo:
+            if voz_ok and self._hasta < self._techo:
                 self._hasta = min(self._techo, max(self._hasta, ahora + self.gracia_voz))
             if ahora >= self._hasta:
                 # Mientras JARVIS esté ocupado (hablando, pensando o ejecutando
@@ -749,7 +771,8 @@ class AttentionManager:
             # El audio se sigue guardando en el anillo para no perder el arranque
             # de la frase siguiente: si la primera sílaba queda justo por debajo
             # de la puerta, se recupera con el volcado.
-            if (ahora - self._ultimo_sonido) > ENVIO_CORTE_SILENCIO:
+            ultimo = self._ultima_cercana if self.umbral_cercano > 0 else self._ultimo_sonido
+            if (ahora - ultimo) > ENVIO_CORTE_SILENCIO:
                 self._prebuffer.append(pcm)
                 # Se guarda SOLO el arranque, no un segundo y medio.
                 #
@@ -982,6 +1005,7 @@ class AttentionManager:
         self.gracia_voz = float(cfg.get("attention_voice_grace_sec", self.gracia_voz))
         self.techo_voz = float(cfg.get("attention_voice_cap_sec", self.techo_voz))
         self.vad_umbral = float(cfg.get("attention_vad_threshold", self.vad_umbral))
+        self.umbral_cercano = float(cfg.get("attention_near_threshold", self.umbral_cercano))
         nueva = bool(cfg.get("continuous_listening", self.continua))
         if nueva != self.continua:
             self.continua = nueva

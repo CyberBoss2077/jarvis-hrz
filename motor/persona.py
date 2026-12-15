@@ -103,7 +103,8 @@ def _bloque_idioma(code) -> str:
     nombre = IDIOMAS_JARVIS.get(code, code)
     return (
         f"[IDIOMA] Responde en {nombre} ({code}), salvo que el usuario te pida otro idioma "
-        "explícitamente o te escriba en otro." + _ESPANOL_MX
+        "explícitamente o te escriba en otro. Que diga tu nombre en inglés («Friday») o una palabra suelta en "
+        "inglés no es cambiar de idioma: sigue en el tuyo." + _ESPANOL_MX
     )
 
 

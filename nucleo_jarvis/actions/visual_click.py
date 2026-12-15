@@ -427,3 +427,127 @@ def visual_click(parameters: dict, player=None) -> str:
 
     _log(f"🖱 [Vision] Clic en '{element_desc}' → ({click_x}, {click_y})")
     return f"Clic visual ejecutado en '{element_desc}' (coordenadas reales: X={click_x}, Y={click_y})."
+
+
+# ─────────────────── Tarea de ratón: mirar → decidir → actuar → volver a mirar ───────
+
+# Teclas que nunca se mandan: Shift+Supr borra sin pasar por la papelera.
+_TECLAS_PROHIBIDAS = ("shift+delete", "shift+supr", "delete+shift")
+# El motor lo fija para guardar las tareas fallidas en el chat General: fn(objetivo, resumen, pasos).
+AL_FALLAR = None
+
+
+def _decidir_paso(objetivo: str, hechos: list[str], img_b64: str) -> dict:
+    """Le pasa la captura al modelo de visión y devuelve el siguiente paso como dict."""
+    prompt = (
+        "Controlas el ratón y el teclado de una PC con Windows 11 para cumplir una tarea, paso a paso.\n"
+        f"TAREA: {objetivo}\n"
+        "Pasos ya hechos:\n" + ("\n".join(f"{i + 1}. {h}" for i, h in enumerate(hechos)) or "(ninguno)") + "\n\n"
+        "Mira la captura y responde SOLO un objeto JSON con el SIGUIENTE paso:\n"
+        '{"accion": "clic|doble_clic|clic_derecho|escribir|tecla|esperar|listo|imposible",\n'
+        ' "caja": [ymin, xmin, ymax, xmax],   (enteros 0-1000 que envuelven el elemento; solo para los clics)\n'
+        ' "texto": "...",                      (solo para escribir)\n'
+        ' "tecla": "enter",                    (solo para tecla; combinaciones con +, p. ej. ctrl+l)\n'
+        ' "nota": "qué haces, en pocas palabras"}\n'
+        "Reglas: un solo paso. Para escribir en un campo, primero dale clic. Usa 'listo' cuando la captura muestre "
+        "que la tarea YA está cumplida, e 'imposible' si no hay forma de seguir. Nunca borres sin pasar por la papelera."
+    )
+    imagen = base64.b64decode(img_b64)
+    from core.gemini_client import generar      # solo la llave de Gemini: nada de Claude ni OpenAI para el ratón
+    raw = generar(prompt, imagen=imagen, mime="image/jpeg", para_vision=True)
+    m = re.search(r"\{.*\}", raw or "", re.S)
+    if not m:
+        raise ValueError(f"respuesta sin JSON: {raw[:120]!r}")
+    return json.loads(m.group(0))
+
+
+def tarea_raton(objetivo: str, pasos_max: int = 12, log=None, cancelado=None,
+                limite_s: float = 80.0) -> tuple[bool, str, list[str]]:
+    """Cumple `objetivo` con el ratón y el teclado mientras el usuario mira. Devuelve (ok, resumen, pasos hechos).
+
+    `limite_s` corta antes del tope de la herramienta que la llama (si no, el modelo oye «tardó demasiado»
+    mientras el ratón sigue moviéndose).
+    """
+    try:
+        from ui.cursor_viernes import a_la_vista
+    except Exception:
+        from contextlib import nullcontext as a_la_vista
+    with a_la_vista():
+        ok, resumen, hechos = _tarea_raton(objetivo, pasos_max, log, cancelado, time.monotonic() + limite_s)
+    if not ok and AL_FALLAR:
+        try:
+            AL_FALLAR(objetivo, resumen, hechos)
+        except Exception:
+            pass
+    return ok, resumen, hechos
+
+
+def _tarea_raton(objetivo, pasos_max, log, cancelado, fin):
+    """Cada vuelta: captura, el modelo de visión elige UN paso, se ejecuta y se vuelve a mirar."""
+    import pyautogui
+    from PIL import Image
+
+    def _log(t):
+        if log:
+            try:
+                log(t)
+            except Exception:
+                pass
+
+    hechos: list[str] = []
+    fallos = 0
+    for _ in range(pasos_max):
+        if cancelado is not None and cancelado.is_set():
+            return False, "El usuario la detuvo.", hechos
+        if time.monotonic() > fin:
+            return False, "Se me acabó el tiempo antes de terminar.", hechos
+        img, _, _ = _capture_screen()
+        img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+        try:
+            paso = _decidir_paso(objetivo, hechos, _img_to_b64(img, quality=80))
+        except Exception as e:
+            fallos += 1
+            _log(f"[RATON] el modelo de visión falló: {e}")
+            if fallos >= 2:
+                return False, f"No pude ver la pantalla ({type(e).__name__}: {e}).", hechos
+            continue
+        acc = str(paso.get("accion") or "").lower().strip()
+        nota = str(paso.get("nota") or acc)
+        _log(f"[RATON] {acc}: {nota}")
+        if acc == "listo":
+            return True, nota, hechos
+        if acc == "imposible":
+            return False, nota, hechos
+        if acc in ("clic", "doble_clic", "clic_derecho"):
+            caja = paso.get("caja") or []
+            if len(caja) != 4:
+                hechos.append(f"(intento de {acc} sin caja; no se hizo nada)")
+                continue
+            ymin, xmin, ymax, xmax = (float(v) for v in caja)
+            sw, sh = pyautogui.size()
+            x = max(1, min(int((xmin + xmax) / 2000 * sw), sw - 2))   # nunca en la esquina: dispara el FailSafe
+            y = max(1, min(int((ymin + ymax) / 2000 * sh), sh - 2))
+            pyautogui.moveTo(x, y, duration=0.35, tween=pyautogui.easeInOutQuad)   # despacio: el usuario lo ve
+            {"clic": pyautogui.click, "doble_clic": pyautogui.doubleClick, "clic_derecho": pyautogui.rightClick}[acc]()
+            hechos.append(f"{acc} en {nota} ({x},{y})")
+        elif acc == "escribir":
+            texto = str(paso.get("texto") or "")
+            try:
+                from actions.text_input import escribir
+                escribir(texto)
+            except Exception:
+                pyautogui.write(texto, interval=0.03)
+            hechos.append(f"escribí «{texto}»")
+        elif acc == "tecla":
+            tecla = str(paso.get("tecla") or "").lower().replace(" ", "")
+            if not tecla or any(p in tecla for p in _TECLAS_PROHIBIDAS):
+                hechos.append(f"(tecla «{tecla}» bloqueada: borra sin papelera)")
+                continue
+            pyautogui.hotkey(*tecla.split("+"))
+            hechos.append(f"tecla {tecla}")
+        elif acc == "esperar":
+            hechos.append("esperé")
+        else:
+            hechos.append(f"(acción desconocida «{acc}», ignorada)")
+        time.sleep(1.2)          # que la app reaccione antes de volver a mirar
+    return False, f"Llegué al tope de {pasos_max} pasos sin terminar.", hechos

@@ -89,6 +89,7 @@ DEFECTOS: dict = {
         "ventana_s": 10.0,                  # cuánto dura la atención tras la última interacción
         "gracia_voz_s": 2.5,                # prórroga mientras se detecta voz
         "techo_voz_s": 45.0,                # máximo que la voz sola puede sostener la ventana
+        "filtro_ruido": 2,                  # voz de fondo (tele, otros): 0 apagado, 1 bajo, 2 medio, 3 alto (ver umbral_cercano)
         "umbral_voz": 0.012,                # TECHO del umbral de voz (el real se adapta al ruido del micrófono)
         "modelo_vosk": None,                # None = nucleo_jarvis/config/vosk_model
         "descargar_modelo": True,           # si falta, lo descarga una vez (modelos oficiales de Vosk, ~39 MB)
@@ -165,6 +166,19 @@ def cargar() -> dict:
     except Exception as e:  # config dañada: se sigue con los valores por defecto
         print(f"[CONFIG] motor.json ilegible ({e}); uso los valores por defecto.")
     return cfg
+
+
+# Nivel limpio (rms 0..1) que cuenta como voz cercana por cada nivel de `atencion.filtro_ruido`. Medido con datos
+# reales: la voz del usuario da picos de 0.06-0.15 y el fondo con la ventana abierta se queda en unos 0.003-0.03.
+FILTRO_RUIDO = (0.0, 0.008, 0.015, 0.025)
+
+
+def umbral_cercano(atencion: dict | None) -> float:
+    try:
+        n = int((atencion or {}).get("filtro_ruido", 2))
+    except (TypeError, ValueError):
+        n = 2
+    return FILTRO_RUIDO[max(0, min(n, len(FILTRO_RUIDO) - 1))]
 
 
 def guardar_cambios(cambios: dict) -> None:

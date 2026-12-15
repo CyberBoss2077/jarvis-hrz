@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import difflib
 import unicodedata
@@ -302,6 +303,24 @@ def _delete_to_trash(target: str) -> str:
         raise RuntimeError("no pude enviarlo a la papelera (instala send2trash); no borré nada")
 
 
+_HECHO_POR_VIERNES = re.compile(r"_\d{8}_\d{6}\.\w+$")   # document_creator: nombre_AAAAMMDD_HHMMSS.ext
+
+
+def _archivos_de_viernes() -> list:
+    """Documentos que document_creator dejó en el Escritorio (no toca nada más).
+
+    Mira los dos Escritorios: document_creator guarda en %USERPROFILE%\\Desktop y OneDrive puede mover el real.
+    """
+    out = set()
+    for d in {_desktop(), os.path.join(_home(), "Desktop")}:
+        try:
+            out.update(os.path.join(d, f) for f in os.listdir(d)
+                       if _HECHO_POR_VIERNES.search(f) and os.path.isfile(os.path.join(d, f)))
+        except OSError:
+            pass
+    return sorted(out, key=os.path.getmtime)
+
+
 def _papelera_windows(ruta: str) -> bool:
     """SHFileOperationW con FOF_ALLOWUNDO: manda a la papelera sin librerías extra."""
     try:
@@ -350,7 +369,28 @@ def file_controller(parameters: dict, player=None) -> str:
     resolved_path = _resolve_path(path) if path else ""
     full_path = os.path.join(resolved_path, name) if (resolved_path and name) else (resolved_path or name)
 
+    confirm = bool(parameters.get("confirm", False))
     try:
+        # ---------------- LO QUE CREÓ VIERNES (para liberar espacio) ----------------
+        if action in ("viernes_files", "limpiar_viernes"):
+            hechos = _archivos_de_viernes()
+            if not hechos:
+                return "No hay documentos creados por VIERNES en el Escritorio."
+            total = _human_size(sum(os.path.getsize(p) for p in hechos))
+            listado = "\n".join(f"- {os.path.basename(p)} ({_human_size(os.path.getsize(p))})" for p in hechos[:30])
+            if action == "viernes_files" or not confirm:
+                return (f"{len(hechos)} documentos que creé en el Escritorio ({total}):\n{listado}\n"
+                        "[FALTA CONFIRMAR] Pregúntale al usuario si los mando todos a la papelera y llama con "
+                        "action='limpiar_viernes' y confirm=true solo si dijo que sí.")
+            errores = []
+            for p in hechos:
+                try:
+                    _delete_to_trash(p)
+                except Exception as e:
+                    errores.append(f"{os.path.basename(p)}: {e}")
+            return (f"Mandé a la papelera {len(hechos) - len(errores)} documentos ({total})."
+                    + (" No pude con: " + "; ".join(errores) if errores else ""))
+
         # ---------------- FIND / SEARCH ----------------
         if action == "find":
             query = name or path  # a veces el modelo pone el nombre en 'path'
@@ -375,7 +415,6 @@ def file_controller(parameters: dict, player=None) -> str:
         elif action in ("move_many", "copy_many", "delete_many"):
             query = name or parameters.get("query", "")
             hint = path or "desktop"
-            confirm = bool(parameters.get("confirm", False))
             # Búsqueda SOLO en el nivel directo (no saca archivos de subcarpetas)
             # y umbral alto para no arrastrar cosas poco relacionadas.
             # Incluye carpetas: permite borrar/mover carpetas por nombre.
@@ -396,14 +435,14 @@ def file_controller(parameters: dict, player=None) -> str:
                             "Confirma cuáles quieres o dame un término más preciso.")
                 return f"No encontré archivos ni carpetas relacionados con '{query}' en {base_dir}."
 
-            # Seguridad: si son muchos y no hubo confirmación, listar y pedir OK
-            if len(targets) > 6 and not confirm:
+            # Seguridad: borrar siempre pide OK; mover/copiar, solo si son muchos
+            if (action == "delete_many" or len(targets) > 6) and not confirm:
                 listado = "\n".join(f"- {_tag(p)}" for p in targets[:20])
                 verbo = {"move_many": "mover", "copy_many": "copiar",
                          "delete_many": "enviar a la papelera"}[action]
                 return (f"Encontré {len(targets)} elementos que coinciden con '{query}' en {base_dir}. "
                         f"Antes de {verbo} tantos, confirma:\n{listado}\n"
-                        "Vuelve a pedirlo con confirm=true si quieres proceder con todos.")
+                        "[FALTA CONFIRMAR] Pregúntale al usuario y vuelve a llamar con confirm=true solo si dijo que sí.")
 
             done, errors = [], []
             if action == "delete_many":
@@ -462,6 +501,9 @@ def file_controller(parameters: dict, player=None) -> str:
                 if not located:
                     return hint
                 full_path = located
+            if not confirm:
+                return (f"[FALTA CONFIRMAR] Voy a mandar a la papelera: {full_path}. Pregúntale al usuario y vuelve a "
+                        "llamar con confirm=true solo si dijo que sí.")
             return _delete_to_trash(full_path)
 
         # ---------------- READ ----------------

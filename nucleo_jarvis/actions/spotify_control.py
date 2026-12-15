@@ -79,6 +79,139 @@ def _abrir_en_spotify(query: str) -> bool:
             return False
 
 
+def _normal(t: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFD", (t or "").lower())
+    return " ".join("".join(c for c in t if unicodedata.category(c) != "Mn").split())
+
+
+def _controles(c, prof=0):
+    """Recorre el árbol de UI Automation en orden de lectura."""
+    for h in c.GetChildren():
+        yield h
+        if prof < 40:
+            yield from _controles(h, prof + 1)
+
+
+def _esperar_control(raiz, pred, segundos: float):
+    fin = time.monotonic() + segundos
+    while time.monotonic() < fin:
+        try:
+            for c in _controles(raiz):
+                if pred(c):
+                    return c
+        except Exception:
+            pass
+        time.sleep(0.5)
+    return None
+
+
+def _ventana_spotify(segundos: float = 12.0):
+    import psutil
+    import uiautomation as auto
+    fin = time.monotonic() + segundos
+    while time.monotonic() < fin:
+        for c in auto.GetRootControl().GetChildren():
+            try:
+                if c.ClassName == "Chrome_WidgetWin_1" and psutil.Process(c.ProcessId).name().lower() == "spotify.exe":
+                    return c
+            except Exception:
+                pass
+        time.sleep(0.5)
+    return None
+
+
+def _en_pantalla(c) -> bool:
+    """Spotify tiene controles ocultos con rectángulo (0,0,0,0); darles clic manda el ratón a la esquina."""
+    try:
+        r = c.BoundingRectangle
+        return r.width() > 0 and r.height() > 0
+    except Exception:
+        return False
+
+
+def _clic_visible(control, doble: bool = False) -> None:
+    import pyautogui
+    r = control.BoundingRectangle
+    if r.width() <= 0 or r.height() <= 0:
+        raise RuntimeError(f"«{control.Name}» no está en pantalla")
+    pyautogui.moveTo(r.left + r.width() // 2, r.top + r.height() // 2, duration=0.5, tween=pyautogui.easeInOutQuad)
+    (pyautogui.doubleClick if doble else pyautogui.click)()
+
+
+_PLAY = ("reproducir ", "play ")          # Spotify en español o en inglés
+_PAUSA = ("pausar", "pausa", "pause")
+
+
+def _poner_con_uia(query: str, player=None) -> tuple[bool, str]:
+    """Como una persona, con el ratón a la vista: abre Spotify, clic en Buscar, escribe, clic en el play del resultado.
+
+    Usa UI Automation (posiciones exactas que da la propia app, sin mandar capturas a ningún modelo). (ok, nota).
+    """
+    try:
+        import os
+        os.startfile("spotify:")
+        w = _ventana_spotify()
+        if w is None:
+            return False, "no apareció la ventana de Spotify"
+        try:
+            w.SetActive()
+        except Exception:
+            pass
+        caja = _esperar_control(w, lambda c: c.ControlTypeName in ("EditControl", "ComboBoxControl") and _en_pantalla(c), 8.0)
+        if caja is not None:
+            _clic_visible(caja)
+            import pyautogui
+            pyautogui.hotkey("ctrl", "a")
+            try:
+                from actions.text_input import escribir
+                escribir(query)
+            except Exception:
+                pyautogui.write(query, interval=0.03)
+            pyautogui.press("enter")
+        else:            # sin buscador visible, la búsqueda llega escrita por el URI
+            _abrir_en_spotify(query)
+        q = _normal(query)
+
+        def es_play(c):
+            n = _normal(c.Name)
+            return c.ControlTypeName == "ButtonControl" and n.startswith(_PLAY) and q in n and _en_pantalla(c)
+
+        time.sleep(1.5)
+        exacto = _esperar_control(w, lambda c: es_play(c) and _normal(c.Name).split(" ", 1)[1] == q, 6.0)
+        boton = exacto or _esperar_control(w, es_play, 3.0)
+        if boton is None:
+            return False, "no encontré el botón de play de los resultados"
+        nombre = boton.Name
+        _clic_visible(boton)
+        pausa = _esperar_control(w, lambda c: c.ControlTypeName == "ButtonControl" and _normal(c.Name) in _PAUSA, 5.0)
+        return (pausa is not None), f"clic en «{nombre}»" + ("" if pausa else ", pero no veo que esté sonando")
+    except Exception as e:
+        return False, f"{type(e).__name__}: {e}"
+
+
+def _poner_con_raton(query: str, player=None, limite_s: float = 34.0) -> tuple[bool, str]:
+    """Abre Spotify con la búsqueda de `query` y da clic en el play del resultado con el ratón. (ok, nota)."""
+    try:
+        from actions.visual_click import tarea_raton
+        if limite_s < 12:
+            return False, "no quedó tiempo para intentarlo mirando la pantalla"
+        if not _abrir_en_spotify(query):
+            return False, "no pude abrir Spotify"
+        time.sleep(2.0)          # que cargue la búsqueda antes de la primera captura
+        # shortcut: la búsqueda llega escrita por el URI (cada mirada tarda ~10 s y la herramienta tiene 45 s);
+        # si la visión se vuelve más rápida, que el ratón también dé clic en Buscar y escriba.
+        ok, nota, _ = tarea_raton(
+            f"Spotify está abierto con la búsqueda «{query}». Reproduce la canción que mejor coincida: doble clic "
+            f"en su fila de la lista 'Canciones' (o clic en el botón verde de play de 'Resultado principal'). Si la búsqueda no "
+            f"aparece, da clic en el buscador de arriba, escribe «{query}» y pulsa Enter. Termina en 'listo' cuando "
+            f"la barra de abajo muestre una canción de esa búsqueda sonando (botón de pausa).",
+            pasos_max=5, log=getattr(player, "write_log", None), limite_s=limite_s)
+        return ok, nota
+    except Exception as e:
+        return False, f"{type(e).__name__}: {e}"
+
+
 def spotify_control(parameters: dict, player=None) -> str:
     """Controla la música. Sin `query`, reanuda o repite lo último escuchado."""
     action = (parameters.get("action") or "").lower().strip()
@@ -91,15 +224,27 @@ def spotify_control(parameters: dict, player=None) -> str:
         # ── Reproducir algo concreto ─────────────────────────────────────────
         if action in ("play", "search", "playlist") and query:
             _recordar_musica(query)
+            # Primero, como lo haría una persona: abrir Spotify, buscar y dar clic en el resultado, con el ratón a la
+            # vista. Antes solo se abría la búsqueda y se pulsaba play/pause, que reanudaba lo que ya estuviera cargado.
+            t0 = time.monotonic()
+            from actions.raton import _cursor
+            with _cursor():                     # la bolita de VIERNES junto al puntero mientras mueve el ratón
+                ok, nota = _poner_con_uia(query, player)
+            if not ok:          # respaldo: el ciclo de visión, con lo que quede del tope de 45 s
+                ok, nota = _poner_con_raton(query, player, limite_s=40.0 - (time.monotonic() - t0))
+            if ok:
+                if player:
+                    try:
+                        player.write_log(f"🎵 Sonando «{query}» en Spotify.")
+                    except Exception:
+                        pass
+                return f"Puse «{query}» en Spotify: lo busqué y le di clic al resultado ({nota})."
             if not _abrir_en_spotify(query):
                 return ("No pude abrir Spotify en este equipo. "
                         "¿Está instalado?")
-            # Spotify tarda un momento en cargar la búsqueda; sin la espera, el
-            # play se pierde porque todavía no hay nada seleccionado.
-            time.sleep(2.5)
-            _pulsar("playpause")
-            msg = (f"Abrí «{query}» en Spotify y le di al play. "
-                   f"Si no arrancó lo exacto, dime y lo ajusto.")
+            # Sin play/pause a ciegas: si el ratón ya había dejado algo sonando, la tecla lo pausaba.
+            msg = (f"Abrí la búsqueda de «{query}» en Spotify, pero no logré darle play yo solo ({nota}). "
+                   f"Dale clic al primer resultado o dime y lo intento otra vez.")
 
         # ── Reproducir sin decir qué: lo último que escuchó ──────────────────
         elif action in ("play", "resume", "toggle", "pause") and not query:

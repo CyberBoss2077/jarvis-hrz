@@ -30,6 +30,7 @@
     rutinas:   { color: '#2dd4bf', icono: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
     salud:     { color: '#f87171', icono: '<path d="M3 12h4l2-5 4 10 2-5h6"/>' },
     proyectos: { color: '#34d399', icono: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
+    chats:     { color: '#38bdf8', icono: '' },
     otros:     { color: '#94a3b8', icono: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>' },
   };
   const PALETA = ['#2dd4bf', '#c084fc', '#fb923c', '#4ade80', '#e879f9', '#93c5fd'];
@@ -167,6 +168,9 @@
   function construir(g) {
     const viejos = red.porId, pos = leerPos();
     red.nodos = []; red.porId = new Map(); red.enlaces = []; red.vecinos = new Map(); red.porPar = new Map();
+    // Neurona «Chats»: no es un tema de la memoria; al tocarla se abren los chats guardados.
+    g = Object.assign({}, g, { nodos: (g.nodos || []).concat([{ id: 'chats', tipo: 'categoria', cat: 'chats', label: 'Chats' }]),
+      enlaces: (g.enlaces || []).concat([['nucleo', 'chats']]) });
     (g.nodos || []).forEach((n) => {
       const prev = viejos.get(n.id);
       const nodo = Object.assign({}, n, {
@@ -207,7 +211,7 @@
     return _anchos.get(k);
   }
   function textoNodo(n) {
-    let t = n.tipo === 'nucleo' ? 'J.A.R.V.I.S' : (n.label || '');
+    let t = n.tipo === 'nucleo' ? 'V.I.E.R.N.E.S' : (n.label || '');
     if (n.tipo === 'dato') t = t.charAt(0).toUpperCase() + t.slice(1);
     else t = t.toUpperCase();
     return t.length > 34 ? t.slice(0, 33) + '…' : t;
@@ -602,7 +606,7 @@
   // ---------------------------------------------------------------- panel lateral de la ventana
   function pintarLado() {
     const datos = red.nodos.filter((n) => n.tipo === 'dato');
-    const cats = red.nodos.filter((n) => n.tipo === 'categoria');
+    const cats = red.nodos.filter((n) => n.tipo === 'categoria' && n.id !== 'chats');
     const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     set('cbHudRecuerdos', datos.length);
     set('cbHudConexiones', red.enlaces.length);
@@ -653,6 +657,7 @@
   }
 
   function seleccionar(n, iluminar) {
+    if (n && n.id === 'chats') { onda(n, n.color, 1.2); abrirChats(); return; }
     red.sel = n || null;
     if (n && iluminar) { n.act = 1; onda(n, n.color, 1.2); }
     pintarLado();
@@ -710,11 +715,115 @@
     red.raf = 0;
   }
 
+  // ================================================================ CHATS (carpetas General y Diario)
+  const CH = { carpeta: 'general', lista: [], abierto: null };
+  const ROL = { usuario: 'Tú', viernes: 'VIERNES', herramienta: '' };
+
+  async function abrirChats() {
+    const box = $('cbChats');
+    if (!box) return;
+    box.hidden = false;
+    await cargarChats();
+    cargarLocales();
+  }
+  async function cargarChats() {
+    const a = api();
+    if (!a || !a.chats_lista) return;
+    let lista = [];
+    try { const r = await a.chats_lista(); lista = (r && r.ok && r.chats) || []; } catch (e) { /* vacío */ }
+    const firma = (l) => l.map((c) => c.id + ':' + c.mensajes).join(',');
+    if (CH.lista.length && firma(lista) === firma(CH.lista)) return;      // nada nuevo: no repintar
+    const antes = CH.lista.find((x) => x.id === CH.abierto), ahora = lista.find((x) => x.id === CH.abierto);
+    CH.lista = lista;
+    pintarChats();
+    if (ahora && antes && ahora.mensajes !== antes.mensajes) abrirChat(ahora.id);
+  }
+  // Rutas (C:\...\index.html) y localhost de los mensajes se vuelven links que abre VIERNES.
+  const RE_LINK = /https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?[^\s<>"']*|[A-Za-z]:\\(?:[^\s<>"|?*\\]+(?: [^\s<>"|?*\\]+)*\\)*[^\s<>"|?*\\]*/g;
+  function conLinks(html) {
+    return html.replace(RE_LINK, (m) => {
+      const t = m.replace(/[.,;:)]+$/, ''), resto = m.slice(t.length);
+      return `<a href="#" class="cbc-link" data-ir="${t}">${t}</a>${resto}`;
+    });
+  }
+  function pintarChats() {
+    document.querySelectorAll('#cbChats .cbc-carpetas button').forEach((b) => b.classList.toggle('activa', b.dataset.carpeta === CH.carpeta));
+    const nota = $('cbcNota');
+    if (nota) nota.textContent = CH.carpeta === 'diario'
+      ? 'La plática del día a día. Cada chat se borra solo 24 h después de crearse.'
+      : 'Lo que le pediste crear o trabajar. Se guarda completo y no se borra solo.';
+    const items = CH.lista.filter((c) => c.carpeta === CH.carpeta);
+    const cont = $('cbcItems');
+    if (!cont) return;
+    cont.innerHTML = items.length ? items.map((c) => `
+      <button type="button" class="cbc-item${CH.abierto === c.id ? ' activa' : ''}" data-id="${c.id}">
+        <span class="cbc-it-tit">${esc(c.titulo || 'Chat')}</span>
+        <span class="cbc-it-meta">${esc(c.fecha)} · ${c.mensajes} mensajes · ${esc(c.modelo || 'Gemini Live')}${
+          c.borra_en_h != null ? ` · se borra en ${c.borra_en_h} h` : ''}</span>
+      </button>`).join('') : '<div class="cbc-vacio">Todavía no hay chats aquí.</div>';
+    cont.querySelectorAll('.cbc-item').forEach((b) => b.addEventListener('click', () => abrirChat(+b.dataset.id)));
+  }
+  async function abrirChat(id) {
+    const a = api(), v = $('cbcVista');
+    if (!a || !a.chat_abrir || !v) return;
+    CH.abierto = id; pintarChats();
+    const c = CH.lista.find((x) => x.id === id) || {};
+    let msgs = [];
+    try { const r = await a.chat_abrir(id); msgs = (r && r.ok && r.mensajes) || []; } catch (e) { /* vacío */ }
+    v.innerHTML = `
+      <div class="cbc-vcab">
+        <div><b>${esc(c.titulo || 'Chat')}</b>
+          <span>${esc(c.fecha || '')} · Responde: ${esc(c.modelo || 'Gemini Live')}${
+            (c.herramientas || []).length ? ' · Herramientas: ' + esc(c.herramientas.join(', ')) : ''}</span></div>
+        ${c.puente ? '<button type="button" class="cbc-borrar cbc-abrir">Seguir en la app</button>' : ''}
+        <button type="button" class="cbc-borrar">Borrar chat</button>
+      </div>
+      <div class="cbc-msgs">${msgs.map((m) => m.rol === 'herramienta'
+        ? `<div class="cbc-tool"><i></i>${conLinks(esc(m.texto))}</div>`
+        : `<div class="cbc-msg ${m.rol === 'usuario' ? 'yo' : 'ia'}">
+             <div class="cbc-quien">${ROL[m.rol] || esc(m.rol)} · ${esc(m.hora)}${m.modelo && m.rol !== 'usuario' ? ' · ' + esc(m.modelo) : ''}</div>
+             <div class="cbc-txt">${conLinks(esc(m.texto))}</div></div>`).join('')}</div>`;
+    v.querySelectorAll('.cbc-link').forEach((l) => l.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      try { const r = await a.abrir_enlace(l.dataset.ir); if (r && !r.ok) l.title = r.error || 'No se pudo abrir'; }
+      catch (e) { /* nada */ }
+    }));
+    const lst = v.querySelector('.cbc-msgs'); if (lst) lst.scrollTop = lst.scrollHeight;
+    const ab = v.querySelector('.cbc-abrir');
+    if (ab) ab.addEventListener('click', async () => {
+      try { const r = await a.chat_externo(id); if (r && !r.ok) ab.textContent = r.error || 'No se pudo abrir'; }
+      catch (e) { ab.textContent = 'No se pudo abrir'; }
+    });
+    v.querySelector('.cbc-borrar:not(.cbc-abrir)').addEventListener('click', () => confirmar('Borrar chat',
+      c.puente ? 'Se borra la copia de VIERNES. El trabajo y la sesión siguen en ' + ((c.modelo || '').split(' · ')[0] || 'la app') + '.'
+               : 'Se borra este chat completo y no se puede recuperar.', async () => {
+        try { await a.chat_borrar(id); } catch (e) { /* nada */ }
+        CH.abierto = null; v.innerHTML = '<div class="cbc-vacio">Elige un chat</div>'; cargarChats();
+      }));
+  }
+  async function cargarLocales() {
+    const a = api(), box = $('cbcLocales');
+    if (!a || !a.herramientas_locales || !box) return;
+    let l = [];
+    try { const r = await a.herramientas_locales(false); l = (r && r.ok && r.lista) || []; } catch (e) { /* nada */ }
+    box.innerHTML = l.map((h) => `<div class="cbc-local${h.instalado ? ' si' : ''}"><i></i><span>${esc(h.nombre)}</span><em>${
+      h.instalado ? esc(h.version || 'instalado') : 'no detectado'}</em></div>`).join('');
+  }
+
   function enganchar() {
     const ov = $('cerebroOverlay'), cv = $('cerebroCanvas');
     ['cbBtnRed', 'btnCerebroSidebar'].forEach((id) => { const b = $(id); if (b) b.addEventListener('click', abrirRed); });
     if (ov) new MutationObserver(() => { if (ov.classList.contains('hidden') && red.abierta) alCerrarRed(); })
       .observe(ov, { attributes: true, attributeFilter: ['class'] });
+    const bch = $('cbBtnChats');
+    if (bch) bch.addEventListener('click', abrirChats);
+    // En vivo: mientras Chats está abierto, revisa cada 3 s si hay mensajes nuevos (una consulta local, sin IA).
+    setInterval(() => { const b = $('cbChats'); if (b && !b.hidden && !document.hidden) cargarChats(); }, 3000);
+    const cx = $('cbcCerrar');
+    if (cx) cx.addEventListener('click', () => { $('cbChats').hidden = true; });
+    document.querySelectorAll('#cbChats .cbc-carpetas button').forEach((b) => b.addEventListener('click', () => {
+      CH.carpeta = b.dataset.carpeta; pintarChats();
+    }));
     const reorg = $('cbReorganizar');
     if (reorg) reorg.addEventListener('click', () => {
       localStorage.removeItem(CLAVE_POS);
@@ -722,7 +831,11 @@
       colocar(true); encuadrar();
     });
     const rec = $('cbRecargar');
-    if (rec) rec.addEventListener('click', () => { cargarRed(); cargarLateral(); });
+    if (rec) rec.addEventListener('click', () => {
+      cargarRed(); cargarLateral();
+      const b = $('cbChats');
+      if (b && !b.hidden) { CH.lista = []; cargarChats().then(() => { if (CH.abierto) abrirChat(CH.abierto); }); }
+    });
     const carpeta = $('cbAbrirCarpeta');
     if (carpeta) carpeta.addEventListener('click', () => { const a = api(); if (a && a.cerebro_abrir_carpeta) a.cerebro_abrir_carpeta(); });
     const hist = $('cbLimpiarHist');

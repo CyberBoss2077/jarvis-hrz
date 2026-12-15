@@ -21,7 +21,7 @@ from __future__ import annotations
 import time
 from typing import Callable, Optional
 
-from . import metricas
+from . import config, metricas
 
 ESCUCHANDO, USUARIO_HABLA, PENSANDO, HABLANDO, HERRAMIENTA = (
     "ESCUCHANDO", "USUARIO_HABLA", "PENSANDO", "HABLANDO", "HERRAMIENTA")
@@ -39,6 +39,8 @@ class Turnos:
     def __init__(self, cfg: dict, audio, empujar: Callable[[str], None], reconectar: Callable[[Optional[str]], None],
                  on_estado: Callable[[str, str], None], log: Callable[[str], None] = print):
         self.cfg_i, self.cfg_s = cfg["interrupcion"], cfg["supervisor"]
+        # Filtro de ruido: la voz de fondo no pausa ni corta a VIERNES (0 = como antes).
+        self.umbral_cercano = config.umbral_cercano(cfg.get("atencion"))
         self.audio = audio
         self._empujar, self._reconectar, self._on_estado, self.log = empujar, reconectar, on_estado, log
         self.estado = ESCUCHANDO
@@ -226,7 +228,8 @@ class Turnos:
             self._cont_ms = 0
             # Si estábamos en pausa por sospecha y el usuario sigue hablando en el silencio del cuarto:
             if self._barge_t and getattr(self.audio, "pausado", False):
-                if nivel_limpio > umbral:
+                # Antes bastaba el umbral de sala (~0.003): la tele confirmaba la pausa y cortaba la respuesta.
+                if nivel_limpio > max(umbral, self.umbral_cercano):
                     self._cont_silencio_voz += 10
                     # 150 ms de voz sostenida en silencio confirman que es el usuario: corte definitivo
                     if self._cont_silencio_voz >= 150:
@@ -238,7 +241,7 @@ class Turnos:
         self._cont_silencio_voz = 0
         if self._residuo == 0.0:
             self._residuo = min(0.008, nivel_limpio)
-        umbral = max(float(self.cfg_i["nivel_min"]), self._residuo * float(self.cfg_i["factor_residuo"]))
+        umbral = max(float(self.cfg_i["nivel_min"]), self._residuo * float(self.cfg_i["factor_residuo"]), self.umbral_cercano)
 
         # Calentamiento inicial (~350 ms): el cancelador de eco WebRTC se adapta.
         if ahora - self._t_inicio_modelo < float(self.cfg_i.get("calentamiento_s", 0.35)):

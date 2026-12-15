@@ -697,6 +697,18 @@ class _Api:
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
+    def set_filtro_ruido(self, nivel):
+        """Filtro de ruido de fondo: 0 apagado, 1 bajo, 2 medio, 3 alto. Se aplica en caliente."""
+        try:
+            cfg = _leer_cfg()
+            cfg["noise_filter"] = max(0, min(int(nivel), 3))
+            _guardar_cfg(cfg)
+            if self.ui.on_config_saved:
+                self.ui.on_config_saved(cfg)
+            return {"ok": True, "nivel": cfg["noise_filter"]}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
     def set_escucha_continua(self, enabled, ventana=None):
         """Guarda los ajustes de escucha continua y los aplica al instante.
 
@@ -949,7 +961,7 @@ class _Api:
             from core import uso_modelos
             from core.proveedores import NOMBRES
             r = uso_modelos.resumen(max(1, min(int(dias or 30), 90)))
-            r["nombres"] = NOMBRES
+            r["nombres"] = {**NOMBRES, "claude_code": "Claude Code", "codex": "Codex", "gemini_cli": "Gemini CLI"}
             return r
         except Exception as e:
             return {"proveedores": [], "error": str(e)}

@@ -36,6 +36,9 @@ DEFECTOS: dict = {
     # Las conversaciones palabra por palabra y el registro de herramientas quedan apagados.
     "guardar_conversaciones": False,
     "guardar_acciones": False,
+    # Chats de la red neuronal (memoria/chats.py): trabajo permanente; el diario se borra a las tantas horas.
+    "guardar_chats": True,
+    "chats_diario_h": 24,
 }
 
 _PARADAS = set("""
@@ -197,6 +200,9 @@ class Memoria:
         self._t_copia = time.time()
         self._hilo = threading.Thread(target=self._escritor, name="memoria-escritor", daemon=True)
         self._hilo.start()
+        from memoria.chats import Chats
+        self.chats = Chats(self._enc, self._lector_corto, self.cfg)
+        self.chats.purgar()
         self._enc(lambda c: db.copia_del_dia(c, self._carpeta_copias, int(self.cfg["copias_conservar"])), copia=True)
 
     # ------------------------------------------------------------------ hilo escritor
@@ -300,6 +306,8 @@ class Memoria:
 
     def registrar_turno(self, rol: str, texto: str) -> None:
         """Acumula un trozo transcrito. No toca el disco: se escribe al cambiar de rol, al `fin_turno` o cada ~20 s."""
+        if self._chats_on() and texto:
+            self.chats.turno(rol, secretos.limpiar(texto))
         if not self.cfg.get("guardar_conversaciones") or self._privado or not texto or self._cerrada:
             return
         with self._lock_buf:
@@ -311,7 +319,25 @@ class Memoria:
             self._buf_rol = rol
             self._buf.append(texto)
 
+    def chat_tarjeta(self, nombre: str, titulo: str, detalle: str = "") -> None:
+        """La tarjeta de herramienta que se ve en el chat («Buscando en internet · canción…») queda en el chat."""
+        if self._chats_on():
+            self.chats.tarjeta(nombre, titulo, secretos.limpiar(detalle or "")[:200])
+
+    def chat_puente(self, clave: str, titulo: str, modelo: str, pedido: str, respuesta: str, enlace) -> None:
+        """Lo que hizo Claude Code/Codex por el puente: un chat de trabajo (General) por proyecto."""
+        if self._chats_on():
+            self.chats.puente(clave, titulo, modelo, secretos.limpiar(pedido), secretos.limpiar(respuesta or ""), enlace)
+
+    def _chats_on(self) -> bool:
+        return bool(self.cfg.get("guardar_chats")) and not self._privado and not self._cerrada
+
     def fin_turno(self) -> None:
+        if self._chats_on():
+            try:
+                self.chats.cerrar()
+            except Exception as e:                      # un chat que falla nunca rompe la memoria
+                self._log(f"[MEMORIA] chat no guardado: {e}")
         with self._lock_buf:
             self._cerrar_buf_locked()
 
@@ -330,6 +356,11 @@ class Memoria:
 
     def registrar_evento(self, tipo: str, nombre: str = "", detalle: str = "") -> None:
         """Lo que VIERNES hizo (herramientas ejecutadas): así puede responder «¿qué hiciste ayer?»."""
+        if self._chats_on():
+            if tipo == "herramienta":
+                self.chats.herramienta(nombre)
+            elif tipo == "modelo":
+                self.chats.modelo(nombre)
         if not self.cfg.get("guardar_acciones") or self._privado or self._cerrada:
             return
         sid, ts = self.sesion_id, time.time()

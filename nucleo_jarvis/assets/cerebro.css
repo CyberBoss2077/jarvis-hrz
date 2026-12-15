@@ -445,3 +445,65 @@
 .cb-det-olvidar { margin-top: 12px; }
 
 @media (max-width: 900px) { .cb-lado { display: none; } }
+
+/* ---------------- Chats (neurona «Chats» de la red) ---------------- */
+.cb-chats {
+  position: absolute; inset: 0; z-index: 5; display: flex;
+  background: #0b0b0c; color: var(--white, #f2f2f3);
+}
+.cb-chats[hidden] { display: none; }
+.cbc-lista { width: 290px; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1px solid var(--cb-linea); min-height: 0; }
+.cbc-cab { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; font-size: 15px; }
+.cbc-x { background: none; border: 0; color: var(--text-secondary, #9a9aa0); font-size: 22px; cursor: pointer; line-height: 1; }
+.cbc-x:hover { color: #fff; }
+.cbc-carpetas { display: flex; gap: 6px; padding: 0 12px; }
+.cbc-carpetas button {
+  flex: 1; padding: 7px 0; border-radius: 8px; border: 1px solid var(--cb-linea); background: transparent;
+  color: var(--text-secondary, #9a9aa0); font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.cbc-carpetas button.activa { background: #1c1c1e; color: #fff; border-color: rgba(255, 255, 255, 0.14); }
+.cbc-nota { margin: 8px 14px 6px; font-size: 11px; color: var(--text-secondary, #9a9aa0); line-height: 1.4; }
+.cbc-items { flex: 1; overflow-y: auto; padding: 0 8px 8px; min-height: 0; }
+.cbc-item {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 9px 10px; margin-top: 2px;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.cbc-item:hover { background: #161618; }
+.cbc-item.activa { background: #1c1c1e; }
+.cbc-it-tit { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cbc-it-meta { font-size: 11px; color: var(--text-secondary, #9a9aa0); }
+.cbc-vacio { padding: 24px 14px; font-size: 12.5px; color: var(--text-secondary, #9a9aa0); text-align: center; }
+.cbc-locales { border-top: 1px solid var(--cb-linea); padding: 10px 14px 12px; }
+.cbc-sub { font-size: 10.5px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-secondary, #9a9aa0); margin-bottom: 6px; }
+.cbc-local { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 2px 0; }
+.cbc-local i { width: 7px; height: 7px; border-radius: 50%; background: #3a3a3c; flex-shrink: 0; }
+.cbc-local.si i { background: #34d399; }
+.cbc-local em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--text-secondary, #9a9aa0); }
+.cbc-vista { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cbc-vcab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--cb-linea); }
+.cbc-vcab b { display: block; font-size: 14px; }
+.cbc-vcab span { font-size: 11.5px; color: var(--text-secondary, #9a9aa0); }
+.cbc-borrar {
+  flex-shrink: 0; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(220, 38, 38, 0.4); background: transparent;
+  color: #f87171; font: inherit; font-size: 12px; cursor: pointer;
+}
+.cbc-borrar:hover { background: rgba(220, 38, 38, 0.12); }
+.cbc-msgs { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.cbc-msg { max-width: 78%; }
+.cbc-msg.yo { align-self: flex-end; }
+.cbc-msg.ia { align-self: flex-start; }
+.cbc-quien { font-size: 10.5px; color: var(--text-secondary, #9a9aa0); margin: 0 4px 3px; }
+.cbc-msg.yo .cbc-quien { text-align: right; }
+.cbc-txt { padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+.cbc-msg.yo .cbc-txt { background: #262628; border-bottom-right-radius: 4px; }
+.cbc-msg.ia .cbc-txt { background: #141416; border: 1px solid var(--cb-linea); border-bottom-left-radius: 4px; }
+.cbc-tool {
+  align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
+  border: 1px solid var(--cb-linea); background: #101012; font-size: 12px; color: var(--text-secondary, #b4b4b9);
+}
+.cbc-tool i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+.cbc-abrir { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; margin-right: 6px; }
+.cbc-abrir:hover { background: rgba(56, 189, 248, 0.12); }
+
+.cbc-link { color: var(--cb-acento, #7dd3fc); text-decoration: underline; cursor: pointer; word-break: break-all; }
+.cbc-link:hover { opacity: .8; }

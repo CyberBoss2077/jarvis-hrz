@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
-from . import legado
+from . import config, legado
 
 ACTIVO, ARMADO, DORMIDO = "ACTIVE", "ARMED", "ASLEEP"       # mismos nombres que los estados de la esfera de V3
 
@@ -43,7 +43,8 @@ class Atencion:
         """Nombres de V4 (`config/motor.json`) -> nombres que entiende el gestor de V3."""
         return {"attention_window_sec": a.get("ventana_s", 10.0), "attention_voice_grace_sec": a.get("gracia_voz_s", 2.5),
                 "attention_voice_cap_sec": a.get("techo_voz_s", 45.0), "attention_vad_threshold": a.get("umbral_voz", 0.012),
-                "continuous_listening": bool(a.get("escucha_continua", True))}
+                "continuous_listening": bool(a.get("escucha_continua", True)),
+                "attention_near_threshold": config.umbral_cercano(a)}
 
     def cargar_modelo(self, ruta) -> bool:
         """El modelo de voz local llegó (descarga del primer arranque): se activa la palabra clave en caliente."""

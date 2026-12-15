@@ -53,6 +53,13 @@ BRAND = {
 # ---------------------------------------------------------------------------
 def _desktop_path() -> Path:
     """Devuelve la ruta al Escritorio del usuario (con fallback)."""
+    try:    # el Escritorio real (OneDrive lo mueve a OneDrive\Desktop)
+        import ctypes
+        buf = ctypes.create_unicode_buffer(260)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, buf) == 0 and Path(buf.value).is_dir():
+            return Path(buf.value)
+    except Exception:
+        pass
     up = os.environ.get("USERPROFILE") or os.path.expanduser("~")
     desktop = Path(up) / "Desktop"
     if not desktop.exists():
@@ -2766,6 +2773,11 @@ def document_creator(parameters: dict, player=None) -> str:
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     ext = ext_map[action]
+    es_html = action == "text" and (content.lstrip()[:15].lower().startswith(("<!doctype html", "<html"))
+                                    or str(title).lower().endswith(".html"))
+    if es_html:
+        ext = ".html"
+        title = re.sub(r"\.html?$", "", str(title), flags=re.I)
     if save_path:
         resolved = _resolve_path(str(save_path))
         looks_like_dir = (
@@ -2805,6 +2817,9 @@ def document_creator(parameters: dict, player=None) -> str:
             path = _create_presentation(title, content, file_path, subtitle)
         elif action == "powerpoint":
             path = _create_pptx(title, content, file_path, subtitle)
+        elif es_html:      # la página tal cual, sin el encabezado de texto
+            file_path.write_text(content, encoding="utf-8")
+            path = str(file_path)
         else:  # text
             path = _create_text(title, content, file_path, subtitle)
 
@@ -2823,14 +2838,16 @@ def document_creator(parameters: dict, player=None) -> str:
             "text": "de texto", "presentation": "Presentación (PDF)",
             "powerpoint": "PowerPoint",
         }[action]
+        if es_html:
+            tipo = "página web (HTML)"
         if apertura == "abierto":
-            return f"Documento {tipo} '{final.name}' creado en {final.parent} y abierto."
+            return f"Documento {tipo} creado y abierto: {final}"
         if apertura == "carpeta":
-            return (f"Documento {tipo} '{final.name}' creado en {final.parent}. En este equipo no hay ningún "
+            return (f"Documento {tipo} creado: {final}. En este equipo no hay ningún "
                     f"programa para abrir archivos {final.suffix}, así que abrí la carpeta con el archivo "
                     f"seleccionado. Díselo al usuario (para abrirlo necesita Office u otro programa compatible; "
                     f"en PDF sí se abre).")
-        return (f"Documento {tipo} '{final.name}' creado en {final.parent}, pero no pude abrirlo. "
+        return (f"Documento {tipo} creado: {final}, pero no pude abrirlo. "
                 f"Díselo al usuario.")
 
     except ImportError as e:

@@ -430,83 +430,10 @@
   html[data-diseno="holograma"] .halo { opacity: .9; inset: -6px; }
   html[data-diseno="holograma"] .btn { z-index: 1; background: rgba(var(--jc), .14); border-radius: 50%; }
 
-  /* --- Orbe: la esfera sola, en una baldosa pequeña ---
-     Sin rótulo, sin onda y sin botón: una ventana casi cuadrada con la nube de
-     partículas llenándola. El estado se lee por el color y por la velocidad de
-     giro, como en los demás diseños.
-
-     OJO con el fondo: NO se pone transparente. WebView2 pinta su propia
-     superficie opaca (#202020) e ignora `transparent=True`, y recortar la
-     ventana con SetWindowRgn tampoco funciona porque el navegador compone por
-     encima (ver la cabecera de ui/widget.py). Dejarlo transparente no da una
-     esfera flotando: da un cuadrado gris. Así que la baldosa lleva su propio
-     fondo oscuro y de redondearla se encarga DWM.
-
-     Al desplegarse (clic, o al abrir la vista en vivo) vuelve la barra
-     completa: `body.abierto` lo marca Python, y a partir de ahí manda la
-     maqueta normal, así no hay un segundo diseño que mantener. */
-  html[data-diseno="orbe"] #app {
-    justify-content: center;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(var(--jc), 0.16) 0%, transparent 62%),
-      radial-gradient(circle at 50% 50%, #061a2c 0%, #020b14 78%);
-    box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.22);
-  }
-  html[data-diseno="orbe"] body.st-speaking #app { box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.5); }
-  html[data-diseno="orbe"] #app::before { display: none; }
-  html[data-diseno="orbe"] .barra {
-    height: auto;
-    padding: 0;
-    justify-content: center;
-  }
-  html[data-diseno="orbe"] .info,
-  html[data-diseno="orbe"] .onda-zona,
-  html[data-diseno="orbe"] .barra > .btn { display: none; }
-  html[data-diseno="orbe"] .esfera-zona {
-    width: 92px;
-    height: 92px;
-    cursor: grab;
-  }
-  /* El halo se agranda con la esfera; si no, quedaba un anillo apretado contra
-     el borde que parecía un recorte mal hecho. */
-  html[data-diseno="orbe"] .halo { inset: -10px; opacity: .7; }
-  html[data-diseno="orbe"] body.activo .halo { opacity: 1; }
-
-  /* Desplegado: deja de ser un orbe y se comporta como el diseño clásico. */
-  html[data-diseno="orbe"] body.abierto .barra { height: 56px; padding: 0 10px 0 9px; justify-content: flex-start; }
-  html[data-diseno="orbe"] body.abierto .info,
-  html[data-diseno="orbe"] body.abierto .onda-zona,
-  html[data-diseno="orbe"] body.abierto .barra > .btn { display: flex; }
-  html[data-diseno="orbe"] body.abierto .esfera-zona { width: 40px; height: 40px; }
-  html[data-diseno="orbe"] body.abierto .halo { inset: -3px; }
-  html[data-diseno="orbe"] body.abierto #app {
-    background: rgba(8, 12, 18, .82);
-    box-shadow: inset 0 0 0 1px rgba(var(--jc), .22);
-    border-radius: 14px;
-  }
-
-  /* Emote del orbe: un globito con emoji que cambia con el estado. Solo en el
-     orbe recogido; el borde y el brillo siguen el color del tema (--jc). */
-  .emote { display: none; }
-  html[data-diseno="orbe"] body:not(.abierto) .emote {
-    display: flex; align-items: center; justify-content: center;
-    position: absolute; top: 5px; right: 5px; z-index: 3;
-    width: 26px; height: 26px; border-radius: 50%;
-    font-size: 14px; line-height: 1; pointer-events: none;
-    background: rgba(2, 11, 20, .88);
-    box-shadow: 0 0 0 1px rgba(var(--jc), .5), 0 0 9px rgba(var(--jc), .4);
-    animation: emoteFlota 2.4s ease-in-out infinite;
-  }
-  html[data-diseno="orbe"] body:not(.abierto) .emote.pop {
-    animation: emotePop .45s cubic-bezier(.3, 1.6, .5, 1), emoteFlota 2.4s ease-in-out .45s infinite;
-  }
-  @keyframes emoteFlota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-  @keyframes emotePop { 0% { transform: scale(0) rotate(-25deg); } 100% { transform: scale(1) rotate(0); } }
 </style>
 </head>
 <body class="st-muted">
 <div id="app">
-  <div class="emote" id="wEmote" aria-hidden="true"></div>
   <!-- Vista en vivo: VIERNES mirando la pantalla, integrada en el propio widget -->
   <div class="vista" id="wVista">
     <div class="vista-cab">
@@ -567,11 +494,6 @@
     // en `_ETIQUETAS[_estado] || _estado`.
     BOOTING: 'Iniciando…',
   };
-  const _EMOTES = {
-    MUTED: '💤', ASLEEP: '😴', ARMED: '👋', LISTENING: '👂',
-    THINKING: '🤔', SPEAKING: '💬', WRITING: '✍️', BOOTING: '⚡',
-  };
-
   // Los colores vienen del tema elegido en Configuración (temas_esfera.js),
   // así la esfera del widget y la de la interfaz de voz siempre coinciden.
   let _tema = (window.TemasEsfera && window.TemasEsfera.DEFECTO) || 'cyan';
@@ -845,11 +767,6 @@
     _objetivo = (_COLORES[_estado] || _COLORES.MUTED).slice();
     const expandido = document.body.classList.contains('expandido');
     const abierto = document.body.classList.contains('abierto');
-    const em = _el('wEmote'), cara = _EMOTES[_estado] || '';
-    if (em && em.textContent !== cara) {
-      em.textContent = cara;
-      em.classList.remove('pop'); void em.offsetWidth; em.classList.add('pop');
-    }
     // El reposo no cuenta como 'activo' visualmente (está en pausa), pero
     // tampoco es inactivo: mantiene su propia clase st-asleep con latido lento.
     // BOOTING también cuenta como pausa: mientras carga no está operativo, así
@@ -1015,12 +932,7 @@
     window.wVistaRecargar = cargar;
   })();
 
-  window.wSetDiseno = function (d) { document.documentElement.dataset.diseno = d || 'clasico'; };
-  /* Recogido / desplegado. Solo lo mira el diseño "orbe": en los demás la
-     maqueta es la misma en ambos casos. Lo manda Python, que es quien conoce
-     el tamaño real de la ventana; deducirlo aquí daría un parpadeo entre que
-     cambia la clase y llega el resize. */
-  window.wSetAbierto = function (on) { document.body.classList.toggle('abierto', !!on); };
+  window.wSetDiseno = function (d) { document.documentElement.dataset.diseno = (d && d !== 'orbe') ? d : 'clasico'; };
 
   window.addEventListener('pywebviewready', () => {
     const api = _api();

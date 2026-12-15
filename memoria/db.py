@@ -75,6 +75,10 @@ CREATE TRIGGER IF NOT EXISTS turnos_au AFTER UPDATE OF texto ON turnos BEGIN
     INSERT INTO turnos_fts(turnos_fts, rowid, texto) VALUES ('delete', old.id, old.texto);
     INSERT INTO turnos_fts(rowid, texto) VALUES (new.id, new.texto);
 END;
+CREATE TABLE IF NOT EXISTS chats(id INTEGER PRIMARY KEY, carpeta TEXT NOT NULL, clave TEXT UNIQUE, titulo TEXT,
+    inicio REAL, fin REAL, modelo TEXT, herramientas TEXT);
+CREATE TABLE IF NOT EXISTS chat_msgs(id INTEGER PRIMARY KEY, chat_id INTEGER NOT NULL, ts REAL, rol TEXT, texto TEXT, modelo TEXT);
+CREATE INDEX IF NOT EXISTS chat_msgs_chat ON chat_msgs(chat_id, ts);
 """
 
 

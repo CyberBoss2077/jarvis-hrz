@@ -13,6 +13,8 @@ La interfaz (banco de pruebas hoy, `JarvisUI` real en F5) se pasa como objeto co
 from __future__ import annotations
 
 import asyncio
+import os
+import re
 import threading
 import time
 from typing import Optional
@@ -33,6 +35,59 @@ from .turnos import Turnos, nombre_ui, ESCUCHANDO, USUARIO_HABLA, PENSANDO, HABL
 from .vision import VisionEnVivo, DECLARACION as DECL_VISTA, PREGUNTA_PANTALLA, listar_monitores, describir_monitores
 from .vision import captura_para_telefono
 
+# La transcripción de Gemini Live a veces se le «va» a otro idioma (chino, japonés) a media frase: es un fallo del
+# modelo, no un ataque. Esos caracteres no se muestran ni se guardan.
+# Ruta completa de un archivo en el resultado de una herramienta («…creado y abierto: C:\\…\\pagina.html»).
+_RUTA_CREADA = re.compile(r"[A-Za-z]:\\[^\n\"'<>|?*]*?\.[A-Za-z0-9]{2,5}\b")
+_CJK = re.compile(r"[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]+")
+# Palabras con las que el usuario pide de verdad la cámara (Gemini a veces la encendía por su cuenta).
+_PIDE_CAMARA = re.compile(r"c[aá]mara|webcam|m[ií]rame|ve(r)?me\b|mi cara|c[oó]mo me veo|selfie", re.I)
+
+DECL_PUENTE = {
+    "name": "puente_ia",
+    "description": "Pasa un trabajo a una IA de código instalada en la PC (Claude Code por defecto, o Codex), que "
+                   "trabaja sola dentro de la carpeta de un proyecto y devuelve el resultado. Úsala cuando el usuario "
+                   "pida crear o programar algo de varios archivos (una página web, una app, un script, arreglar un "
+                   "programa), continuar un proyecto («continúa con el proyecto X», «sigue con Jarvis») o cambiar algo "
+                   "en su Notion. NO la uses para lo que ya hacen tus otras herramientas (notas, carpetas, agenda, PDF, "
+                   "documentos, abrir apps, música). Tarda minutos: trabaja en segundo plano y el resultado te llega "
+                   "solo; no lo inventes.",
+    "parameters": {"type": "OBJECT", "properties": {
+        "pedido": {"type": "STRING", "description": "Lo que quiere el usuario, completo y con sus palabras."},
+        "proyecto": {"type": "STRING", "description": "El proyecto a retomar si lo nombró (o el título de un "
+                     "trabajo que acaba de hacer el puente, para pedirle cambios). Vacío = trabajo nuevo."},
+        "herramienta": {"type": "STRING", "enum": ["claude", "codex", "gemini"],
+                        "description": "Solo si el usuario la nombró. Por defecto claude."}},
+        "required": ["pedido"]},
+}
+
+DECL_RATON = {
+    "name": "raton",
+    "description": "Usa el ratón y el teclado de la PC, a la vista del usuario (sale una bolita de VIERNES junto al "
+                   "puntero). Es local y rápido: lee los botones y campos que da Windows, sin capturas. MANDA TODOS LOS "
+                   "PASOS QUE YA SEPAS EN UNA SOLA LLAMADA con «pasos»: cada llamada extra tarda segundos. La respuesta "
+                   "trae la ventana activa y los nombres de sus controles, para seguir con nombres reales. Acciones: "
+                   "abrir (una app por el menú Inicio, cuando open_app falla o no estás seguro del nombre), clic / "
+                   "doble_clic / clic_derecho (objetivo = nombre del botón, campo o elemento), escribir (objetivo = el "
+                   "texto; en = el campo; en un navegador en='barra de direcciones' usa Ctrl+L), tecla (enter, ctrl+t, "
+                   "alt+f4…), zoom (objetivo = '67', 'menos', 'más', 'normal'; en navegadores pone el porcentaje exacto), "
+                   "desplazar (objetivo = 'abajo', 'arriba 3', 'inicio', 'final'), tarea (último recurso: describe el "
+                   "objetivo y se resuelve mirando la pantalla con visión, más lento). Ejemplo «abre Firefox y busca X "
+                   "en Google»: pasos=[{abrir Firefox}, {escribir X en barra de direcciones}, {tecla enter}]. Para "
+                   "música usa spotify_control. BORRAR, MANDAR, PAGAR, COMPRAR o MOVER fuera de la carpeta del usuario: "
+                   "pregúntale antes por voz y llama con confirmado=true solo si dijo que sí; borrar va a la papelera.",
+    "parameters": {"type": "OBJECT", "properties": {
+        "accion": {"type": "STRING", "enum": ["abrir", "clic", "doble_clic", "clic_derecho", "escribir", "tecla",
+                                               "zoom", "desplazar", "tarea"]},
+        "objetivo": {"type": "STRING", "description": "App, nombre del control, texto a escribir, tecla, zoom, o la tarea completa."},
+        "en": {"type": "STRING", "description": "Solo con escribir: el campo donde va el texto."},
+        "pasos": {"type": "ARRAY", "description": "Varias acciones seguidas, en orden (en vez de accion/objetivo).",
+                  "items": {"type": "OBJECT", "properties": {
+                      "accion": {"type": "STRING"}, "objetivo": {"type": "STRING"}, "en": {"type": "STRING"}},
+                      "required": ["accion", "objetivo"]}},
+        "confirmado": {"type": "BOOLEAN", "description": "true solo si es algo delicado y el usuario ya dijo que sí."}}},
+}
+
 DECL_PANTALLA_TEL = {
     "name": "mostrar_pantalla_en_telefono",
     "description": (
@@ -48,7 +103,8 @@ DECL_PANTALLA_TEL = {
 # imagen nueva en cuanto VIERNES queda libre (así comprueba el resultado en vez de razonar con la imagen vieja).
 ACCIONES_PANTALLA = frozenset({
     "browser_control", "visual_click", "computer_control", "app_control", "open_app", "pestanas", "web_navigation",
-    "text_input", "youtube_video", "spotify_control", "file_controller", "computer_settings", "contextual_control"})
+    "text_input", "youtube_video", "spotify_control", "file_controller", "computer_settings", "contextual_control",
+    "raton"})
 
 
 
@@ -456,6 +512,10 @@ class Motor:
         except Exception as e:
             self._log(f"[PESTANAS] no disponible: {type(e).__name__}: {e}")
         # «Muéstrame mi pantalla» desde el teléfono: la captura del PC aparece en la app del teléfono.
+        # Puente a Claude Code / Codex (motor/puente_ia.py): trabajos de código y proyectos, en segundo plano.
+        self._pia_ult: Optional[dict] = None
+        self._pia_ocupado = False
+        self.registro.registrar(Herramienta("puente_ia", DECL_PUENTE, self._tool_puente, timeout_s=20.0))
         self.registro.registrar(Herramienta("mostrar_pantalla_en_telefono", DECL_PANTALLA_TEL,
                                             self._tool_pantalla_telefono, timeout_s=15.0))
         # «¿Quién es X?»: página tipo periódico con su foto, ficha y trayectoria (Wikipedia + Wikidata).
@@ -504,8 +564,17 @@ class Motor:
                 self.puente = puente_v3.instalar(self.registro, self.cfg, ctx, self._log)
             except Exception as e:                      # sin las herramientas de V3 VIERNES sigue hablando
                 self._log(f"[V3] no pude instalar las herramientas de V3 ({type(e).__name__}: {e}).")
+        # Ratón y teclado a la vista (actions/visual_click.py). Va tras V3, que deja `actions` importable.
+        try:
+            from actions import visual_click as _vc
+            _vc.AL_FALLAR = self._raton_fallo
+            self.registro.registrar(Herramienta("raton", DECL_RATON, self._tool_raton, timeout_s=90.0))
+        except Exception as e:
+            self._log(f"[RATON] no disponible: {type(e).__name__}: {e}")
         self._cerebro = ""
         self._hist_cerebro: list[dict] = []
+        self._ult_usuario = ""                  # lo último que dijo/escribió el usuario (para no encender la cámara solo)
+        self._t_usuario = 0.0
         self._aplicar_cerebro(self._leer_cerebro())
 
     # ------------------------------------------------------------------ cerebro externo (GPT, Claude, Grok...)
@@ -547,18 +616,131 @@ class Motor:
             texto = proveedores.chat(self._cerebro, sistema, mensaje, 800,
                                      historial=self._hist_cerebro[-12:], tarea="conversacion")
         except Exception as e:
-            self._log(f"[CEREBRO] {self._cerebro} falló: {str(e)[:160]}")
+            prov, err = self._cerebro, str(e)
+            self._log(f"[CEREBRO] {prov} falló: {err[:160]}")
+            try:                                  # que el fallo se vea en «Uso de los modelos», no solo en el log
+                from core import uso_modelos
+                uso_modelos.registrar(prov, "?", "error")
+            except Exception:
+                pass
+            if any(c in err for c in ("401", "402", "403", "Incorrect API key", "invalid_api_key", "insufficient_quota")):
+                # Clave mala o sin saldo: no tiene caso reintentar en cada frase. Se avisa una vez y contesta Gemini
+                # hasta que se cambie la clave o el modelo en Configuración.
+                self._aplicar_cerebro("")
+                nombre = proveedores.NOMBRES.get(prov, prov)
+                motivo = "no tiene saldo" if ("quota" in err or "402" in err) else "rechazó la API key"
+                import json as _json
+                self.ui._eval_js("window.mostrarToast && mostrarToast(" + _json.dumps(
+                    f"{nombre} {motivo}. Mientras, VIERNES conversa con Gemini Live. Revísala en Configuración.")
+                    + ", 'error');")
             return ("[ERROR] El modelo externo no respondió. Contesta tú al usuario con normalidad, "
                     "sin mencionar el fallo.")
         texto = texto.strip()
+        self._mem("registrar_evento", "modelo", proveedores.NOMBRES.get(self._cerebro, self._cerebro))
         self._hist_cerebro += [{"role": "user", "content": mensaje}, {"role": "assistant", "content": texto}]
         del self._hist_cerebro[:-24]
         return "RESPUESTA (dila tal cual, completa, sin agregar nada):\n" + texto
+
+    def _tool_raton(self, args: dict) -> str:
+        from actions.raton import ejecutar
+        args = dict(args or {})
+        if not args.get("accion") and args.get("tarea"):          # forma vieja: solo «tarea»
+            args["accion"] = "tarea"
+        self._cancelado.clear()
+        return ejecutar(args, log=self._log, cancelado=self._cancelado)
+
+    def _raton_fallo(self, tarea: str, resumen: str, hechos: list) -> None:
+        """Una tarea de ratón que no terminó queda en el chat General (un chat por día)."""
+        detalle = resumen + ("\n\nPasos:\n" + "\n".join(f"- {h}" for h in hechos) if hechos else "")
+        self._mem("chat_puente", f"raton|{time.strftime('%Y-%m-%d')}", f"Ratón: errores del {time.strftime('%d/%m/%Y')}",
+                  "ratón", tarea, detalle, None)
+
+    def _tool_puente(self, args: dict) -> str:
+        from . import puente_ia as pia
+        pedido = str(args.get("pedido") or "").strip()
+        if not pedido:
+            return "[ERROR] Falta el pedido."
+        herr = str(args.get("herramienta") or "claude").lower().strip()
+        herr = herr if herr in pia.HERRAMIENTAS else "claude"
+        nombre = pia.HERRAMIENTAS[herr]
+        if self._pia_ocupado:
+            return f"[OCUPADO] {nombre} sigue con el pedido anterior. Dile al usuario que en cuanto termine sigues."
+        proyecto = str(args.get("proyecto") or "").strip()
+        ult, sesion, bifurcar = self._pia_ult, None, False
+        if proyecto and ult and ult["herr"] == herr and pia._palabras(proyecto) & pia._palabras(
+                ult["titulo"] + " " + os.path.basename(ult["cwd"])):
+            cwd, sesion, titulo = ult["cwd"], ult["sesion"], ult["titulo"]
+        elif proyecto:
+            s = pia.buscar(proyecto) if herr == "claude" else None
+            if s is None:
+                recientes = ", ".join(f"«{x['titulo']}»" for x in pia.sesiones()[:6])
+                return (f"[NO ENCONTRADO] No hay un proyecto de {nombre} que se llame «{proyecto}». Los más recientes "
+                        f"son: {recientes}. Pregúntale al usuario cuál es, o si empiezas uno nuevo.")
+            cwd, sesion, titulo, bifurcar = s["carpeta"], s["id"], s["titulo"], True
+        else:
+            cwd, titulo = str(pia.carpeta_nueva(pedido)), pedido[:70]
+        self._pia_ocupado = True
+        threading.Thread(target=self._puente_correr, args=(herr, pedido, cwd, sesion, bifurcar, titulo),
+                         name="puente-ia", daemon=True).start()
+        return (f"{nombre} ya está trabajando en «{titulo}» (carpeta {cwd}). Dile al usuario en una frase que quedó en "
+                f"marcha y que le avisas cuando termine. Para cambios a este mismo trabajo, llama otra vez con "
+                f"proyecto=«{titulo}».")
+
+    def _puente_correr(self, herr, pedido, cwd, sesion, bifurcar, titulo) -> None:
+        from . import puente_ia as pia
+        nombre, clave = pia.HERRAMIENTAS[herr], f"puente|{herr}|{cwd}"
+        try:
+            r = pia.ejecutar(herr, pedido, cwd, sesion, bifurcar)
+        except Exception as e:
+            self._pia_ocupado = False
+            self._log(f"[PUENTE] {nombre} falló: {str(e)[:200]}")
+            self._mem("chat_puente", clave, titulo, nombre, pedido, f"No se pudo: {e}", None)
+            self.hablar(f"[RESULTADO DE {nombre.upper()}: FALLÓ] {str(e)[:300]}\nDíselo al usuario en una frase.")
+            return
+        self._pia_ult = {"herr": herr, "cwd": cwd, "sesion": r["sesion"], "titulo": titulo}
+        self._pia_ocupado = False
+        try:
+            from core import uso_modelos
+            uso_modelos.registrar({"claude": "claude_code", "gemini": "gemini_cli"}.get(herr, herr), r["modelo"],
+                                  "puente", r["entrada"], r["salida"])
+        except Exception:
+            pass
+        abrir = pia.destino(cwd, r["texto"])
+        self._mem("chat_puente", clave, titulo, f"{nombre} · {r['modelo']}", pedido, f"{r['texto']}\n\nAbrir: {abrir}",
+                  {"herr": herr, "cwd": cwd, "sesion": r["sesion"]})
+        self._mem("chat_tarjeta", "puente_ia", f"{nombre} terminó «{titulo}»", abrir)     # el link también en Diario
+        bloq = (f"\nNo lo dejé hacer esto por permisos: {', '.join(sorted(set(r['bloqueado'])))}. Dile al usuario que "
+                f"lo puede permitir siguiendo el trabajo en la app (botón en Chats > General).") if r["bloqueado"] else ""
+        self.hablar(f"[RESULTADO DE {nombre.upper()} sobre «{titulo}»]\n{r['texto'][:1500]}{bloq}\n"
+                    "Cuéntale al usuario el resultado en dos o tres frases. El detalle completo quedó en Chats > General.")
+
+    def _oir_usuario(self, texto: str) -> None:
+        ahora = time.monotonic()
+        if ahora - self._t_usuario > 15:        # frase nueva: la transcripción llega en pedazos
+            self._ult_usuario = ""
+        self._ult_usuario = (self._ult_usuario + " " + texto)[-400:]
+        self._t_usuario = ahora
+
+    def _sin_permiso_vista(self, modo: str) -> str:
+        """Por qué no se debe encender la vista ahora ('' = sí se puede). Apagar o consultar siempre se puede."""
+        if modo in ("", "apagar", "estado", "ventanas") or self.vision.modo:
+            return ""
+        if time.monotonic() - self._t_usuario > 60:
+            return ("[NO EJECUTADO] El usuario no ha pedido nada en el último minuto: no enciendas la cámara ni la "
+                    "pantalla por tu cuenta.")
+        if modo in ("camara", "cámara") and not _PIDE_CAMARA.search(self._ult_usuario):
+            return ("[NO EJECUTADO] El usuario no pidió la cámara. No la enciendas por tu cuenta; si de verdad la "
+                    "necesitas, pregúntale primero.")
+        return ""
 
     async def _tool_vista(self, args: dict) -> str:
         modo = str(args.get("modo", "")).lower().strip()
         if modo == "estado":
             return self.vision.estado()
+        no = self._sin_permiso_vista(modo)
+        if no:
+            self._log(f"[VISTA] bloqueé «{modo}»: el usuario no lo pidió ({self._ult_usuario[-80:]!r}).")
+            return no
         guiar = str(args.get("guiar", "")).lower() in ("true", "1", "si", "sí", "yes")
         loop = asyncio.get_running_loop()
         r = await loop.run_in_executor(
@@ -789,6 +971,10 @@ class Motor:
                             pcm = bytes(len(pcm))
                     self.audio.reproducir(pcm)
             elif tipo == "modelo_texto":
+                if not str(self.cfg.get("idioma") or "es").lower().startswith(("zh", "ja", "ko")):
+                    d["texto"] = _CJK.sub("", d["texto"])
+                    if not d["texto"].strip():
+                        return
                 self.turnos.on_modelo_texto(d["texto"])
                 if not self.turnos.descartando:
                     self.ui.jarvis(d["texto"])
@@ -799,6 +985,7 @@ class Motor:
                 self.turnos.on_usuario_texto(d["texto"])
                 self._atn("renovar", "usuario hablando")
                 self.ui.usuario(d["texto"])
+                self._oir_usuario(d["texto"])
                 self._mem("registrar_turno", "usuario", d["texto"])
                 if self.telefono is not None:
                     self.telefono.texto("usuario", d["texto"])
@@ -853,6 +1040,8 @@ class Motor:
                     clave = f"h{self._n_actividad}"
                     info = actividad.describir(nombre_real, args_real)
                     self.ui.herramienta_inicio(clave, nombre_real, info)
+                    self._mem("chat_tarjeta", nombre_real, str(info.get("titulo") or nombre_real),
+                              str(info.get("detalle") or ""))
                     if self.telefono is not None:          # el teléfono muestra lo que está haciendo
                         self.telefono.actividad(clave, str(info.get("titulo") or nombre_real),
                                                 "trabajando", str(info.get("detalle") or ""))
@@ -870,6 +1059,9 @@ class Motor:
                     res = (getattr(r, "response", None) or {}).get("result", "")
                     est = actividad.resultado_estado(res)
                     self.ui.herramienta_fin(clave, est, time.monotonic() - t0)
+                    ruta = _RUTA_CREADA.search(str(res)) if not str(res).startswith("[ERROR]") else None
+                    if ruta:
+                        self._mem("chat_tarjeta", actividad.real(fc)[0], "Archivo creado", ruta.group(0))
                     if self.telefono is not None:
                         self.telefono.actividad(clave, "", est)
                 except Exception:
@@ -1147,6 +1339,16 @@ class Motor:
                 self._en_loop(self.sesion.reconectar, True)     # instrucciones y herramientas nuevas
         except Exception as e:
             self._log(f"[CEREBRO] no pude cambiar el modelo de conversación: {e}")
+        if cfg_v3 and "noise_filter" in cfg_v3:            # filtro de ruido de fondo (Configuración > Escucha)
+            try:
+                a = self.cfg.setdefault("atencion", {})
+                n = int(cfg_v3["noise_filter"])
+                if a.get("filtro_ruido") != n:
+                    a["filtro_ruido"] = n
+                    config.guardar_cambios({"atencion": {"filtro_ruido": n}})    # el motor arranca leyendo motor.json
+                self.turnos.umbral_cercano = cfg_v3["attention_near_threshold"] = config.umbral_cercano(a)
+            except Exception as e:
+                self._log(f"[CONFIG] no pude aplicar el filtro de ruido: {e}")
         try:
             if self.atencion is not None and cfg_v3:
                 self.atencion.g.aplicar_config(cfg_v3)
@@ -1229,6 +1431,7 @@ class Motor:
         def _hacer():
             self.despertar("mensaje escrito")
             self.turnos.on_usuario_texto(texto)
+            self._oir_usuario(texto)
             self._mem("registrar_turno", "usuario", texto)
             self._tarea(self.sesion.enviar_texto(texto, True))
         self._en_loop(_hacer)
@@ -1261,6 +1464,7 @@ class Motor:
         def _hacer():
             self.despertar("imagen en el chat")
             self.turnos.on_usuario_texto(pedido or "[imagen]")
+            self._oir_usuario(pedido or "[imagen]")
             self._mem("registrar_turno", "usuario", (pedido + " [imagen adjunta]").strip())
             self._tarea(self.sesion.enviar_imagen_con_texto(jpeg, nota, True))
         self._en_loop(_hacer)

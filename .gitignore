@@ -32,3 +32,4 @@ nucleo_jarvis/config/vosk_model/
 
 # Uso de tokens por modelo (datos personales)
 uso_modelos.json
+@AutomationLog.txt
