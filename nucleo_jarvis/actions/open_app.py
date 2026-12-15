@@ -264,6 +264,25 @@ def _scan_start_menu(name: str):
 
 # --------------------------- Main entrypoint -------------------------
 
+def _ventana_de(name: str, target: str) -> int:
+    """hwnd de una ventana visible cuyo PROCESO es la app (no por título: una pestaña «Spotify» no cuenta). 0 = no está abierta."""
+    try:
+        import psutil
+        from actions.app_control import _enum_windows
+        import ctypes, ctypes.wintypes
+        stems = {Path(target).stem.rstrip(":").lower(), name.replace(" ", "")} - {"", "explorer"}  # explorer.exe también es el escritorio
+        for hwnd, _t in _enum_windows():
+            pid = ctypes.wintypes.DWORD()
+            ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            try:
+                if Path(psutil.Process(pid.value).name()).stem.lower() in stems:
+                    return hwnd
+            except psutil.Error:
+                continue
+    except Exception:
+        pass
+    return 0
+
 def open_app(parameters: dict, response=None, player=None) -> str:
     """Launch a desktop application by spoken name."""
     raw = (parameters or {}).get("app_name", "") or ""
@@ -282,6 +301,14 @@ def open_app(parameters: dict, response=None, player=None) -> str:
                 player.write_log(msg)
             except Exception:
                 pass
+
+    # 0. Ya abierta: se trae al frente en vez de abrir otra instancia.
+    hwnd = _ventana_de(name, target)
+    if hwnd:
+        from actions.app_control import _bring_to_front
+        _bring_to_front(hwnd)
+        _log(f"{raw} ya estaba abierta: al frente")
+        return f"{raw} ya estaba abierta; la traje al frente."
 
     # 1. URI scheme (ms-settings:, whatsapp:, https://, etc.)
     if _is_uri(target):
@@ -309,7 +336,7 @@ def open_app(parameters: dict, response=None, player=None) -> str:
         return f"Abriendo {raw}."
 
     # 4. Windows `start` with the mapped target if it looks like a real exe path
-    if (target.lower().endswith(".exe") or "\\" in target or "/" in target):
+    if ("\\" in target or "/" in target) and Path(os.path.expandvars(target)).exists():
         if _try_start_command(target):
             _log(f"Opening {raw}")
             return f"Abriendo {raw}."

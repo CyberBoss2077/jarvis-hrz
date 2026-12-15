@@ -2795,10 +2795,10 @@ class MockRoot:
         #
         # Con "webview_sin_gpu": true en config/motor.json se le pide a WebView2
         # que componga por software. Si los destellos desaparecen, la causa era
-        # esa; si siguen igual, hay que buscar en otro lado. Está apagado por
-        # defecto porque compositar por software gasta más CPU.
+        # esa; si siguen igual, hay que buscar en otro lado. Encendido por
+        # defecto; con "webview_sin_gpu": false se vuelve a la GPU (menos CPU).
         try:
-            if _leer_cfg().get("webview_sin_gpu"):
+            if _leer_cfg().get("webview_sin_gpu", True):   # por defecto: el destello verde seguía saliendo (reporte 2026-12-15)
                 previo = os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
                 os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
                     previo + " --disable-gpu-compositing"

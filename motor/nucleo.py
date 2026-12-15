@@ -42,6 +42,9 @@ _RUTA_CREADA = re.compile(r"[A-Za-z]:\\[^\n\"'<>|?*]*?\.[A-Za-z0-9]{2,5}\b")
 _CJK = re.compile(r"[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]+")
 # Palabras con las que el usuario pide de verdad la cámara (Gemini a veces la encendía por su cuenta).
 _PIDE_CAMARA = re.compile(r"c[aá]mara|webcam|m[ií]rame|ve(r)?me\b|mi cara|c[oó]mo me veo|selfie", re.I)
+# shortcut: palabras sueltas, no entiende el contexto; si bloquea pedidos legítimos, ampliar la lista.
+_PIDE_PANTALLA = re.compile(r"pantalla|monitor|m[ií]ra|f[ií]jate|\bves\b|\bveas\b|gu[ií]a|ens[eé]ña|s[ií]gueme|"
+                            r"lee\b|l[eé]eme|aqu[ií]|esto\b|ventana|qu[eé] (dice|hay|tengo)|ay[uú]dame con", re.I)
 
 DECL_PUENTE = {
     "name": "puente_ia",
@@ -723,14 +726,19 @@ class Motor:
 
     def _sin_permiso_vista(self, modo: str) -> str:
         """Por qué no se debe encender la vista ahora ('' = sí se puede). Apagar o consultar siempre se puede."""
-        if modo in ("", "apagar", "estado", "ventanas") or self.vision.modo:
+        camara = modo in ("camara", "cámara")
+        # Con la pantalla ya encendida antes se saltaba todo: pasar de pantalla a cámara no pedía permiso.
+        if modo in ("", "apagar", "estado", "ventanas") or (self.vision.modo and camara == (self.vision.modo == "camara")):
             return ""
         if time.monotonic() - self._t_usuario > 60:
             return ("[NO EJECUTADO] El usuario no ha pedido nada en el último minuto: no enciendas la cámara ni la "
                     "pantalla por tu cuenta.")
-        if modo in ("camara", "cámara") and not _PIDE_CAMARA.search(self._ult_usuario):
+        if camara and not _PIDE_CAMARA.search(self._ult_usuario):
             return ("[NO EJECUTADO] El usuario no pidió la cámara. No la enciendas por tu cuenta; si de verdad la "
                     "necesitas, pregúntale primero.")
+        if not camara and not _PIDE_PANTALLA.search(self._ult_usuario):
+            return ("[NO EJECUTADO] El usuario no pidió que mires su pantalla. No la mires por tu cuenta; si de verdad "
+                    "lo necesitas, pregúntale primero.")
         return ""
 
     async def _tool_vista(self, args: dict) -> str:
