@@ -949,6 +949,12 @@ class _Api:
             if provider and provider not in PROVEEDORES:
                 return {"ok": False, "error": "Proveedor inválido."}
             cfg = _leer_cfg()
+            if provider and provider != "chatgpt":
+                from config.api_pool import get_keys
+                if not get_keys(provider, cfg):
+                    from core.proveedores import NOMBRES
+                    return {"ok": False, "error": f"Primero pega la clave de {NOMBRES.get(provider, provider)} "
+                                                  "en su tarjeta (APIs) y guárdala."}
             cfg["proveedor_texto"] = provider
             _guardar_cfg(cfg)
             return {"ok": True}
@@ -963,6 +969,12 @@ class _Api:
             if provider and provider != "chatgpt" and provider not in PROVEEDORES:
                 return {"ok": False, "error": "Proveedor inválido."}
             cfg = _leer_cfg()
+            if provider and provider != "chatgpt":
+                from config.api_pool import get_keys
+                if not get_keys(provider, cfg):
+                    from core.proveedores import NOMBRES
+                    return {"ok": False, "error": f"Primero pega la clave de {NOMBRES.get(provider, provider)} "
+                                                  "en su tarjeta (APIs) y guárdala."}
             cfg["cerebro_conversacion"] = provider
             _guardar_cfg(cfg)
             if self.ui.on_config_saved:      # el motor reconecta la sesión con el modo nuevo

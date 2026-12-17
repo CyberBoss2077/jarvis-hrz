@@ -138,6 +138,9 @@ class Registro:
             extra["error"] = str(resultado).strip()[:400]
         extra["estado"] = estado or verificar.estado_de(resultado)
         if not dedupe:
-            lecciones.anotar(extra.get("real") or nombre, args, resultado)
+            real = extra.get("real") or nombre
+            lecciones.anotar(real, args, resultado)
+            if str(resultado).lstrip().startswith(("[ERROR]", "[NO PUDE]")):
+                resultado = str(resultado) + lecciones.pista(real)
         metricas.registrar("herramienta", nombre=nombre, seg=seg, dedupe=dedupe, **extra)
         return types.FunctionResponse(id=getattr(fc, "id", None), name=nombre, response={"result": resultado})

@@ -25,7 +25,6 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-import os
 import threading
 import time
 from pathlib import Path

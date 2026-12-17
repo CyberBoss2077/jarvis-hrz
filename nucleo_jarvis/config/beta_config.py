@@ -1,6 +1,5 @@
 """beta_config.py — Clean configurations and tool checks."""
 from __future__ import annotations
-import json
 from pathlib import Path
 
 # Ruta del estado de la app. Se resuelve con config/paths.py para que apunte a

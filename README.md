@@ -10,6 +10,13 @@
 > 5. Dile al usuario que abra **VIERNES** desde el escritorio y pegue su clave de Gemini
 >    ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) cuando la app la pida.
 >
+> 6. Comprueba: `& "$env:USERPROFILE\Documents\VIERNES\.venv\Scripts\python.exe" -c "import webview, google.genai"` no debe dar error. Si falla, borra `.venv` y repite el paso 4.
+>
+> **¿Solo quieres copiar y pegar?** Dile a tu IA (Claude Code o Codex): *«Instala en mi PC https://github.com/CyberBoss2077/jarvis-hrz siguiendo su README»*.
+>
+> **Después, opcional:** en Configuración puedes conectar IAs gratis (Groq, NVIDIA, OpenRouter, ChatGPT vía Codex) o locales (Ollama,
+> LM Studio, desde Agentes). También puedes pedírselo a VIERNES: «ayúdame a conectar una IA gratis». El repositorio no trae claves de nadie.
+>
 > Detalles y problemas comunes: [INSTALAR.md](INSTALAR.md).
 
 > El asistente se llama **VIERNES** (FRIDAY en inglés). El ejecutable instalado,

@@ -12,7 +12,7 @@ expone lo que el Motor necesita. Qué hacer ante cada estado (sonidos, interfaz,
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable, Iterable, Optional
+from typing import Callable, Iterable
 
 from . import config, legado
 

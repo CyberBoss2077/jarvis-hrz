@@ -19,7 +19,6 @@ Todo se puede apagar en config/api_keys.json:  "fluidez": false
 
 import array
 import asyncio
-import json
 import math
 import random
 import threading
