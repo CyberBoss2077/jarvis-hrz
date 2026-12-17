@@ -412,11 +412,20 @@ document.addEventListener('DOMContentLoaded', function () {
         i.style.width = v.restante + '%';
         barra.appendChild(i);
         var fila = el('div', 'plan-fila' + (poco ? ' poco' : ''));
-        fila.append(el('strong', '', n ? '' : p.nombre), el('span', '', v.nombre), barra,
+        fila.append(el('strong', n ? '' : 'con-ico ico-' + p.nombre.split(' ')[0].toLowerCase(), n ? '' : p.nombre), el('span', '', v.nombre), barra,
           el('b', '', v.restante + '%'), el('small', '', v.reinicia || ''));
         caja.appendChild(fila);
       });
       cont.appendChild(caja);
+    });
+    // Los de API key no publican cuánto queda: se enseña lo gastado.
+    var u = await llamar('get_model_usage', 30);
+    ((u && u.proveedores) || []).forEach(function (p) {
+      if (p.proveedor === 'claude' || p.proveedor === 'codex') return;
+      var fila = el('div', 'plan uso-cab');
+      fila.append(el('strong', 'con-ico ico-' + p.proveedor, ((u.nombres && u.nombres[p.proveedor]) || p.proveedor)),
+        el('span', '', 'hoy ' + fmt(p.hoy) + ' · 30 días ' + fmt(p.entrada + p.salida) + ' tokens'));
+      cont.appendChild(fila);
     });
   }
 

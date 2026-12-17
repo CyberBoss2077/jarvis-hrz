@@ -947,3 +947,9 @@ html.ds .cfg-layout.en-inicio .cfg-menu { display: none; }
 .plan-fila.poco .uso-barra i { background: var(--ds-aviso); }
 html.ds .uso-pop { min-width: min(400px, 92vw); }
 .ag-uso { margin-bottom: 14px; }
+
+.con-ico::before { content: '✦'; display: inline-block; width: 18px; margin-right: 6px; border-radius: 5px; text-align: center; background: var(--ds-s3); color: var(--ds-acento); }
+.ico-claude::before { content: '✳'; color: #d97757; }
+.ico-codex::before, .ico-openai::before { content: '◎'; color: #10a37f; }
+.ico-gemini::before { content: '✦'; color: #4e8cff; }
+.ico-groq::before { content: '⚡'; color: #f55036; }

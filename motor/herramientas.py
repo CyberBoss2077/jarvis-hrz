@@ -18,7 +18,7 @@ from typing import Any, Callable, Optional
 
 from google.genai import types
 
-from . import actividad, entrada, metricas, verificar
+from . import actividad, entrada, lecciones, metricas, verificar
 
 _EJECUTOR = ThreadPoolExecutor(max_workers=8, thread_name_prefix="herramienta")
 
@@ -137,5 +137,7 @@ class Registro:
         if str(resultado).lstrip().startswith(("[ERROR]", "[PLAN]")):
             extra["error"] = str(resultado).strip()[:400]
         extra["estado"] = estado or verificar.estado_de(resultado)
+        if not dedupe:
+            lecciones.anotar(extra.get("real") or nombre, args, resultado)
         metricas.registrar("herramienta", nombre=nombre, seg=seg, dedupe=dedupe, **extra)
         return types.FunctionResponse(id=getattr(fc, "id", None), name=nombre, response={"result": resultado})

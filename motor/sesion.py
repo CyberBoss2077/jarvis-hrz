@@ -142,7 +142,7 @@ class Sesion:
         try:
             fijo = int(len(kw["system_instruction"]) / 3.6) + 2500
             kw["context_window_compression"] = types.ContextWindowCompressionConfig(
-                trigger_tokens=fijo + 32000, sliding_window=types.SlidingWindow(target_tokens=fijo + 10000))
+                trigger_tokens=fijo + 14000, sliding_window=types.SlidingWindow(target_tokens=fijo + 6000))
         except Exception:
             pass
         return types.LiveConnectConfig(**kw)

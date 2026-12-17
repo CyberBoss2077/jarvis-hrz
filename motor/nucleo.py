@@ -12,6 +12,8 @@ La interfaz (banco de pruebas hoy, `JarvisUI` real en F5) se pasa como objeto co
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import asyncio
 import os
 import re
@@ -144,6 +146,27 @@ CEREBRO_REGLAS = (
     "emojis ni encabezados; frases breves y naturales para escuchar. Aquí no tienes herramientas: las acciones ya "
     "las hizo VIERNES (vienen entre corchetes) y nunca digas que vas a llamar a una herramienta."
 )
+
+def _por_codex(sistema: str, mensaje: str, historial: list) -> str:
+    """Respaldo cuando el proveedor con API falla: `codex exec` en solo lectura y en una carpeta vacía."""
+    import shutil
+    import subprocess
+    import tempfile
+    exe = shutil.which("codex")
+    if not exe:
+        return ""
+    previo = "\n".join(f"{m['role']}: {m['content']}" for m in historial)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            salida = Path(d) / "respuesta.txt"
+            subprocess.run([exe, "exec", "--skip-git-repo-check", "-s", "read-only", "-o", str(salida), "-"],
+                           input=f"{sistema[:6000]}\n\n{previo}\nuser: {mensaje}\nResponde solo lo que se diría en voz.",
+                           cwd=d, timeout=45, capture_output=True, encoding="utf-8",
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            return salida.read_text(encoding="utf-8").strip()[:2000]
+    except Exception:
+        return ""
+
 
 class UIVacia:
     def __getattr__(self, nombre):
@@ -292,6 +315,10 @@ class Motor:
                 "ya dicho; opina con criterio, anticipa el siguiente paso y, si ayuda, cierra con una pregunta corta. "
                 "Contesta breve salvo que pidan detalle. Antes de decir que no puedes, revisa tus herramientas; "
                 "si algo falla, di qué falló e intenta otro camino.")
+        from . import lecciones
+        txt += lecciones.texto()
+        txt += (" Si una herramienta falla, lee el motivo, corrige y reintenta una vez de otra forma. Si el usuario "
+                "te corrige o enseña algo, guárdalo en tu memoria en ese momento.")
         decl = self.registro.declaraciones()
         mem_decl = [d for d in decl if d.get("name") in HERRAMIENTAS_MEMORIA]
         self._log(f"[PERSONA] prompt ~{persona.tokens_aprox(txt)} tokens (ficha ~{persona.tokens_aprox(ficha)}); "
@@ -648,8 +675,11 @@ class Motor:
                 motivo = "no tiene saldo" if ("quota" in err or "HTTP 402" in err) else "rechazó la API key"
                 import json as _json
                 self.ui._eval_js("window.mostrarToast && mostrarToast(" + _json.dumps(
-                    f"{nombre} {motivo}. Mientras, VIERNES conversa con Gemini Live. Revísala en Configuración.")
+                    f"{nombre} {motivo}. Mientras, VIERNES conversa con Gemini Live. OpenAI necesita una clave sk- de platform.openai.com (tu cuenta de ChatGPT o Codex no sirve como clave).")
                     + ", 'error');")
+            elif (texto := _por_codex(sistema, mensaje, self._hist_cerebro[-6:])):
+                self._log("[CEREBRO] contestó Codex de respaldo.")
+                return "RESPUESTA (dila tal cual, completa, sin agregar nada):\n" + texto
             return ("[ERROR] El modelo externo no respondió. Contesta tú al usuario con normalidad, "
                     "sin mencionar el fallo.")
         texto = texto.strip()
