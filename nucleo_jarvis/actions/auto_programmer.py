@@ -60,6 +60,9 @@ def auto_programmer(parameters: dict, player=None) -> str:
     y registrar dinámicamente el plugin en memoria (main.py) y persistencia (custom_tools.json).
     """
     action = parameters.get("action", "create_tool").lower()
+    if not parameters.get("confirm"):
+        return ("[NO PUDE] Esto instala código nuevo en VIERNES. Dile al usuario qué vas a crear y vuelve a "
+                "llamar con confirm=true solo si dijo que sí.")
     tool_name = parameters.get("tool_name", "")
     description = parameters.get("description", "")
     parameters_schema_str = parameters.get("parameters_schema", "{}")

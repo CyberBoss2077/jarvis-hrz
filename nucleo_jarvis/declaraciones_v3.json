@@ -2253,6 +2253,10 @@
     "python_code": {
      "type": "STRING",
      "description": "Código Python con la función def <tool_name>(parameters: dict, player=None, speak=None) -> str:"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true solo después de que el usuario aprobó por voz este cambio."
     }
    },
    "required": [
@@ -2415,6 +2419,10 @@
     "test_parameters": {
      "type": "OBJECT",
      "description": "Parámetros mock de prueba para evaluar la ejecución de la función en el sandbox"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true solo después de que el usuario aprobó por voz este cambio."
     }
    },
    "required": [
@@ -2456,6 +2464,10 @@
     "backup_name": {
      "type": "STRING",
      "description": "Para restore_backup: nombre del archivo .bak a restaurar"
+    },
+    "confirm": {
+     "type": "BOOLEAN",
+     "description": "true solo después de que el usuario aprobó por voz este cambio."
     }
    },
    "required": [

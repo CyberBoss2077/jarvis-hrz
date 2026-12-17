@@ -16,6 +16,9 @@ def tool_creator(parameters: dict, player=None, speak=None) -> str:
     Creates and registers a new tool dynamically.
     """
     tool_name = str(parameters.get("tool_name", "") or "").strip().lower()
+    if not parameters.get("confirm"):
+        return ("[NO PUDE] Esto instala código nuevo en VIERNES. Dile al usuario qué vas a crear y vuelve a "
+                "llamar con confirm=true solo si dijo que sí.")
     description = parameters.get("description", "")
     parameters_schema_str = parameters.get("parameters_schema", "{}")
     python_code = parameters.get("python_code", "")

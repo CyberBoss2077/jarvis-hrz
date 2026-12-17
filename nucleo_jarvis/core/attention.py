@@ -242,7 +242,8 @@ _ANTES_DE_DIA = frozenset((
 # positivos caen en picado. Todas están en el vocabulario del modelo pequeño de
 # español; las que no lo estén, Vosk las ignora sin avisar.
 _DISTRACTORES = (
-    "oye", "hey", "che", "escucha", "ya", "para", "gracias", "bueno",
+    # Formas de llamarla: «oye/hey/ey/ok/hola viernes», «hey friday».
+    "oye", "hey", "ey", "ei", "ok", "okey", "hola", "che", "escucha", "ya", "para", "gracias", "bueno",
     "claro", "vamos", "dale", "servicio",
     # Determinantes que acompañan a "viernes" cuando es el día. Están aquí para
     # que Vosk PUEDA transcribirlos y _ANTES_DE_DIA tenga algo que mirar.

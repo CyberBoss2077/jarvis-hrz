@@ -61,6 +61,9 @@ def self_edit(parameters: dict, player=None) -> str:
     Acciones: read_file, edit_file, append_file, create_file, list_backups, restore_backup
     """
     action = parameters.get("action", "").lower()
+    if action not in ("read_file", "list_backups") and not parameters.get("confirm"):
+        return ("[NO PUDE] Esto cambia el código de VIERNES. Dile al usuario en una frase qué vas a cambiar y por "
+                "qué, y vuelve a llamar con confirm=true solo si dijo que sí.")
     file_ref = parameters.get("file", "")
     
     # ── READ ──────────────────────────────────────────────────────────────
