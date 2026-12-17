@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 import urllib.error
 import urllib.request
 
@@ -43,6 +44,7 @@ _NO_CHAT = ("embed", "tts", "whisper", "audio", "realtime", "image", "dall",
             "rerank", "vision")
 
 _modelo_elegido: dict[tuple[str, str], str] = {}
+_en_pausa: dict[tuple[str, str], tuple[float, str]] = {}   # (prov, clave) con 429 -> (hasta cuándo, motivo)
 
 
 def _cfg() -> dict:
@@ -139,6 +141,12 @@ def pedir(prov: str, mensajes: list[dict], max_tokens: int = 3000, *, tarea: str
     ultimo: Exception | None = None
     for _ in range(max(1, key_count(prov))):
         base, clave = _base_y_clave(prov, get_active_key(prov))
+        hasta, motivo = _en_pausa.get((prov, clave), (0.0, ""))
+        if time.time() < hasta:                  # sigue sin cuota: ni se llama
+            ultimo = RuntimeError(motivo)
+            rotate_key(prov, "en pausa por cuota")
+            continue
+        modelo = ""
         try:
             modelo = _modelo(prov, base, clave)
             r = _peticion(base + "/chat/completions", clave,
@@ -151,18 +159,28 @@ def pedir(prov: str, mensajes: list[dict], max_tokens: int = 3000, *, tarea: str
             if (msg.get("content") or "").strip() or msg.get("tool_calls"):
                 return msg
             ultimo = RuntimeError(f"{prov} devolvió una respuesta vacía")
+            uso_modelos.registrar(prov, "respuesta vacía", "error")
             break
         except urllib.error.HTTPError as e:
-            cuerpo = e.read().decode("utf-8", errors="replace")[:200]
-            ultimo = RuntimeError(f"{prov} HTTP {e.code}: {cuerpo}")
+            cuerpo = e.read().decode("utf-8", errors="replace")[:400]
+            ultimo = RuntimeError(f"{prov} HTTP {e.code} ({modelo or 'sin modelo'}): {cuerpo}")
+            print(f"[PROVEEDORES] {ultimo}")
+            uso_modelos.registrar(prov, f"HTTP {e.code}", "error")
             if e.code == 404:
                 _modelo_elegido.pop((prov, base), None)  # el modelo desapareció: se vuelve a elegir
+            if e.code == 429:
+                try:
+                    espera = min(float((e.headers or {}).get("retry-after") or 0), 900.0)
+                except ValueError:
+                    espera = 0.0
+                _en_pausa[(prov, clave)] = (time.time() + espera, str(ultimo))
             if e.code in (401, 402, 403, 429):
                 rotate_key(prov, f"HTTP {e.code}")
                 continue
             break
         except Exception as e:
             ultimo = RuntimeError(f"{prov}: {e}")
+            uso_modelos.registrar(prov, type(e).__name__, "error")
             break
     raise ultimo or RuntimeError(f"{prov} no respondió")
 
@@ -247,4 +265,24 @@ if __name__ == "__main__":
     assert _base_y_clave("local", "") == ("http://localhost:11434/v1", "")
     assert _base_y_clave("local", "a" * 32 + ".b") == ("https://ollama.com/v1", "a" * 32 + ".b")
     assert _base_y_clave("groq", "k")[1] == "k"
+    # Un 429 pausa la clave: la segunda llamada no sale a la red y conserva el motivo real.
+    import io
+    from config import api_pool
+    from core import uso_modelos
+    llamadas, usos = [], []
+    api_pool.get_active_key, api_pool.key_count, api_pool.rotate_key = lambda p: "k", lambda p: 1, lambda *a: "k"
+    uso_modelos.registrar = lambda *a, **k: usos.append(a)
+
+    def _peticion(url, *a):
+        llamadas.append(url)
+        raise urllib.error.HTTPError(url, 429, "x", {"retry-after": "60"}, io.BytesIO(b"limite TPM"))
+
+    _modelo = lambda *a: "m"
+    for _ in range(2):
+        try:
+            pedir("groq", [])
+            raise AssertionError("debía fallar")
+        except RuntimeError as e:
+            assert "HTTP 429" in str(e) and "limite TPM" in str(e)
+    assert len(llamadas) == 1 and usos == [("groq", "HTTP 429", "error")]
     print("ok")

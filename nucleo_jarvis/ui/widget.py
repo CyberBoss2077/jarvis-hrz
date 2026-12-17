@@ -82,7 +82,7 @@ _ALTO_EXPANDIDO = 132       # con el panel de respuesta abierto (bajo a propósi
 _ALTO_VISTA_CAB = 34        # cabecera de la vista en vivo (estado + selector + cerrar)
 # Diseños del widget (Configuración > Segundo plano). El primero es el de siempre.
 DISENOS = {"clasico": "Clásico", "minimal": "Minimal", "hud": "HUD táctico",
-           "holograma": "Holograma"}
+           "holograma": "Holograma", "pildora": "Píldora"}
 
 
 
@@ -424,6 +424,14 @@ class WidgetApi:
 
     def __init__(self, widget: "JarvisWidget"):
         self._w = widget
+
+    def get_ui_prefs(self):
+        """Expone al widget el tema global para mantenerlo coherente con la app."""
+        try:
+            from core import apariencia
+            return {"ok": True, "prefs": apariencia.leer(_leer_cfg().get("ui_prefs"))}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
 
     # ---- Arrastre manual ----
     def drag_start(self):
@@ -862,10 +870,13 @@ class JarvisWidget:
 
     def set_tema(self, tema: str):
         """Cambia el color de la esfera en caliente (se elige en Configuración)."""
-        limpio = "".join(c for c in str(tema or "") if c.isalnum() or c == "_")[:24]
+        limpio = "".join(c for c in str(tema or "") if c.isalnum() or c in "_#")[:24]
         if not limpio:
             return
         self._eval(f"if(window.wSetTema) wSetTema('{limpio}');")
+
+    def recargar_apariencia(self):
+        self._eval("if(window.wRecargarApariencia) wRecargarApariencia();")
 
     def set_texto(self, texto: str):
         """Muestra en el widget lo que VIERNES está diciendo.

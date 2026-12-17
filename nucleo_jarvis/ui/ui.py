@@ -1392,7 +1392,7 @@ class _Api:
     # Ordenados por tono, recorriendo el círculo cromático.
     _TEMAS_ESFERA = (
         "cyan", "azul", "indigo", "violeta", "magenta",
-        "rosa", "rojo", "naranja", "oro", "lima",
+        "rosa", "rojo", "coral", "naranja", "oro", "lima",
         "verde", "esmeralda", "hielo", "acero", "arena",
         "grafito",
     )
@@ -1428,8 +1428,9 @@ class _Api:
         """Tema de color elegido para la esfera."""
         try:
             cfg = _leer_cfg()
+            from core.apariencia import hex_valido
             tema = str(cfg.get("sphere_theme") or "").strip().lower()
-            if tema not in self._TEMAS_ESFERA:
+            if tema not in self._TEMAS_ESFERA and not hex_valido(tema):
                 tema = self._TEMA_ESFERA_DEFECTO
             return {
                 "ok": True,
@@ -1444,7 +1445,8 @@ class _Api:
         """Guarda el color de la esfera y lo propaga al widget flotante."""
         try:
             tema = str(theme or "").strip().lower()
-            if tema not in self._TEMAS_ESFERA:
+            from core.apariencia import hex_valido
+            if tema not in self._TEMAS_ESFERA and not hex_valido(tema):
                 return {"ok": False, "error": "Tema desconocido."}
 
             cfg = _leer_cfg()
@@ -1465,6 +1467,181 @@ class _Api:
             return {"ok": True, "theme": tema}
         except Exception as e:
             print(f"[CONFIG] Error guardando el color de la esfera: {e}")
+            return {"ok": False, "error": str(e)}
+
+    # ---- Preferencias visuales de la interfaz (tema, colores, fuente, fondo) ----
+    # El color de acento NO va aquí: es el de la esfera (sphere_theme).
+
+    def get_ui_prefs(self):
+        """Preferencias visuales guardadas, con defecto para lo que falte o no valga."""
+        try:
+            from core import apariencia
+            return {"ok": True, "prefs": apariencia.leer(_leer_cfg().get("ui_prefs"))}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def _guardar_apariencia(self, cfg, prefs):
+        if prefs:
+            cfg["ui_prefs"] = prefs
+        else:
+            cfg.pop("ui_prefs", None)
+        _guardar_cfg(cfg)
+        try:
+            self.ui.aplicar_apariencia_widget()
+        except Exception:
+            pass
+
+    def save_ui_prefs(self, cambios):
+        """Guarda una o varias preferencias visuales. Rechaza claves o valores desconocidos."""
+        try:
+            from core import apariencia
+            cfg = _leer_cfg()
+            try:
+                prefs = apariencia.combinar(cfg.get("ui_prefs"), cambios)
+            except ValueError as e:
+                return {"ok": False, "error": f"Valor no válido: {e}"}
+            self._guardar_apariencia(cfg, prefs)
+            return {"ok": True}
+        except Exception as e:
+            print(f"[CONFIG] Error guardando la apariencia: {e}")
+            return {"ok": False, "error": str(e)}
+
+    def recordar_look(self):
+        """Foto del aspecto actual, para «Volver a mi look anterior»."""
+        try:
+            cfg = _leer_cfg()
+            cfg["look_anterior"] = {"ui_prefs": cfg.get("ui_prefs") or {}, "sphere_theme": cfg.get("sphere_theme") or ""}
+            _guardar_cfg(cfg)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def volver_look(self):
+        try:
+            from core import apariencia
+            cfg = _leer_cfg()
+            previo = cfg.get("look_anterior")
+            if not isinstance(previo, dict):
+                return {"ok": False, "error": "No hay un look anterior guardado."}
+            base = apariencia.leer({})
+            prefs = {k: v for k, v in apariencia.leer(previo.get("ui_prefs")).items() if v != base[k]}
+            r = self.save_sphere_theme(previo.get("sphere_theme") or self._TEMA_ESFERA_DEFECTO)
+            if not r.get("ok"):
+                return r
+            self._guardar_apariencia(_leer_cfg(), prefs)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    # La imagen de fondo va en su propio archivo: no debe engordar la config.
+    def get_fondo_imagen(self):
+        try:
+            from core import apariencia
+            p = _config_dir() / "fondo_ui.txt"
+            url = p.read_text(encoding="ascii") if p.is_file() else ""
+            return {"ok": True, "imagen": url if apariencia.imagen_valida(url) else ""}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def save_fondo_imagen(self, data_url):
+        """Guarda la imagen de fondo (data URL); vacío = quitarla."""
+        try:
+            from core import apariencia
+            p = _config_dir() / "fondo_ui.txt"
+            if not data_url:
+                p.unlink(missing_ok=True)
+                return {"ok": True}
+            if not apariencia.imagen_valida(data_url):
+                return {"ok": False, "error": "La imagen debe ser JPG, PNG o WebP de hasta 4 MB."}
+            p.parent.mkdir(parents=True, exist_ok=True)
+            tmp = p.with_suffix(".tmp")
+            tmp.write_text(data_url, encoding="ascii")
+            os.replace(tmp, p)
+            return {"ok": True}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def get_planes(self, forzar=False):
+        try:
+            from core import uso_planes
+            return {"ok": True, "planes": uso_planes.planes(bool(forzar))}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    # ---- Agentes locales, conectores y tareas en curso ----
+
+    def get_agentes(self, forzar=False):
+        try:
+            from core import agentes
+            from motor import ia_locales
+            return {"ok": True, "lista": agentes.estado(ia_locales.detectar(bool(forzar)))}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def iniciar_sesion_agente(self, ident):
+        try:
+            from core import agentes
+            return agentes.iniciar_sesion(ident)
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def instalar_agente(self, ident):
+        """La interfaz ya confirmó con el usuario; el comando sale de la lista fija de core/agentes."""
+        try:
+            from core import agentes
+            return agentes.instalar(ident)
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    # ---- Spotify (sin cuenta: sesión de medios de Windows) ----
+
+    def get_spotify(self):
+        try:
+            from core import tarjeta_spotify
+            return tarjeta_spotify.estado()
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def spotify_orden(self, accion):
+        try:
+            from core import tarjeta_spotify
+            return tarjeta_spotify.orden(str(accion))
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+    def abrir_spotify(self):
+        from core import tarjeta_spotify
+        return tarjeta_spotify.abrir()
+
+    def get_actividad(self):
+        """Conectores configurados y trabajo en segundo plano. Solo lee lo local (sin red)."""
+        try:
+            cfg = _leer_cfg()
+            conectores = []
+            try:
+                from actions import telegram_bot as _tg
+                conectores.append({"nombre": "Telegram", "estado": "activo" if _tg.is_running() and _tg._get_token()
+                                   else ("configurado" if _tg._get_token() else "sin configurar")})
+            except Exception:
+                pass
+            try:
+                from actions.google_auth import status as _gs
+                st = _gs()
+                conectores.append({"nombre": "Google", "estado": "conectado" if st.get("gmail_token") or st.get("calendar_token")
+                                   else "sin configurar"})
+            except Exception:
+                pass
+            conectores.append({"nombre": "GitHub", "estado": "configurado" if str(cfg.get("github_token") or "").strip()
+                               else "sin configurar"})
+            sp = self.get_spotify()
+            if sp.get("ok"):
+                conectores.append({"nombre": "Spotify", "estado": "sonando" if sp["sonando"]
+                                   else ("abierto" if sp["abierto"] else "cerrado")})
+            g = getattr(self.ui, "_gancho_motor", None)
+            motor = g() if g is not None else None
+            tareas = ["Un agente de código está trabajando"] if getattr(motor, "_pia_ocupado", False) else []
+            return {"ok": True, "conectores": conectores, "tareas": tareas}
+        except Exception as e:
             return {"ok": False, "error": str(e)}
 
     # ---- Atajos de teclado globales ----
@@ -1999,6 +2176,8 @@ class _Api:
                 items.append("Atajos de teclado")
             if cfg.get("user_honorifics"):
                 items.append("Forma de dirigirse a ti")
+            if cfg.get("ui_prefs"):
+                items.append("Apariencia de la interfaz")
             if cfg.get("sphere_theme"):
                 items.append("Color de la esfera")
             if any(k.startswith("sound_") for k in cfg):
@@ -2059,6 +2238,7 @@ class _Api:
                 cfg_dir / "google_token_calendar.json",
                 cfg_dir / "user_profile.json",
                 cfg_dir / "goals.json",
+                cfg_dir / "fondo_ui.txt",
                 cfg_dir / "api_keys.json.bak",
             ]
             for f in objetivos:
@@ -3795,6 +3975,15 @@ class JarvisUI:
                 print(f"[UI] No se pudo preparar el widget: {e}")
                 return None
         return self._widget
+
+    def aplicar_apariencia_widget(self):
+        """Tema y colores al widget flotante, si está abierto."""
+        if self._widget is None or not self._widget.visible:
+            return
+        try:
+            self._widget.recargar_apariencia()
+        except Exception as e:
+            print(f"[WIDGET] apariencia: {e}")
 
     def aplicar_tema_widget(self, tema: str):
         """Propaga el color de la esfera al widget flotante, si está abierto.

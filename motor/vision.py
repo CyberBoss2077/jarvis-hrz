@@ -747,7 +747,7 @@ class VisionEnVivo:
                         self._ventanas_ocultas |= _nuevas
                 img = self._capturar(cap, sct)
                 if img is None:
-                    time.sleep(0.5)
+                    self._parar.wait(0.5)   # «para» corta al instante
                     continue
                 mini = img.convert("L").resize((64, 36))
                 ahora = time.time()

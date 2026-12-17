@@ -61,6 +61,10 @@ playwright                 # WhatsApp Web; tras instalar: playwright install chr
 comtypes;      sys_platform == "win32"
 pycaw;         sys_platform == "win32"
 uiautomation;  sys_platform == "win32"
+winrt-runtime; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Foundation.Collections; sys_platform == "win32"
+winrt-Windows.Media.Control; sys_platform == "win32"
 
 # ---- Opcional ----
 # Cancelacion de eco acustico. motor/audio_io.py la importa dentro de un try y

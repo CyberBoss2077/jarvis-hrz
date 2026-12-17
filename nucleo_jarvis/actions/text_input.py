@@ -240,6 +240,25 @@ def _pegar(texto: str) -> bool:
                 pass
 
 
+def campo_corto(max_largo: int = 200, c=None) -> bool:
+    """¿El control (por defecto, el que tiene el foco) es un campo de una línea que se puede vaciar sin riesgo?
+
+    Si no se puede comprobar, NO: un Ctrl+A en el cuerpo de un documento lo borra entero al escribir.
+    """
+    try:
+        import re
+        import uiautomation as auto
+        if c is None:
+            c = auto.GetFocusedControl()
+        if c is None or c.ControlTypeName not in ("EditControl", "ComboBoxControl"):
+            return False
+        if re.search(r"document|edici|editing|content|cuerpo|body|mensaje|message", (c.Name or "").lower()):
+            return False
+        return len(c.GetValuePattern().Value or "") <= max_largo
+    except Exception:
+        return False
+
+
 @contextmanager
 def _estado_escribiendo(player):
     """Pone la barra en rojo con el rótulo 'Escribiendo' mientras se teclea.
@@ -331,8 +350,13 @@ def _escribir_unicode(texto: str, interval: float, enter_como_salto: bool) -> bo
     except ImportError:
         pyautogui = None
 
+    try:
+        from motor.entrada import revisar      # «para» u orden vencida: SendInput no pasa por pyautogui
+    except Exception:
+        revisar = lambda: None
     fallos = 0
     for ch in texto:
+        revisar()
         if ch == "\n":
             if enter_como_salto and pyautogui is not None:
                 # Shift+Enter: salto de línea sin enviar el mensaje.

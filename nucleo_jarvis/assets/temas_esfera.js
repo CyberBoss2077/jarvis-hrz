@@ -65,6 +65,8 @@
     magenta:   { nombre: 'Magenta',   descripcion: 'Fucsia de neón',          h: 310, s: 95,  l: 58 },
     rosa:      { nombre: 'Rosa',      descripcion: 'Claro y cálido',          h: 342, s: 95,  l: 74 },
     rojo:      { nombre: 'Rojo',      descripcion: 'Directo, sin rodeos',     h: 4,   s: 88,  l: 54 },
+    // Coral: mismo arco que el rojo pero mucho más claro; se separa por luz.
+    coral:     { nombre: 'Coral',     descripcion: 'Cálido y sereno',         h: 11,  s: 100, l: 68 },
     naranja:   { nombre: 'Naranja',   descripcion: 'Intenso, tipo reactor',   h: 30,  s: 95,  l: 54 },
     // El tramo naranja→verde del círculo es estrecho: entre 30° y 95° solo
     // caben DOS colores que el ojo lea como distintos. Poner tres (ámbar,
@@ -133,6 +135,16 @@
     };
   }
 
+  // Luminancia relativa WCAG y elección del texto (negro/blanco) con más contraste.
+  function _lumRel(a) {
+    var c = a.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function _contraste(a) {
+    var L = _lumRel(a);
+    return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#101012' : '#ffffff';
+  }
+
   var TEMAS = {};
   Object.keys(DEF).forEach(function (k) { TEMAS[k] = _construir(DEF[k]); });
 
@@ -142,7 +154,17 @@
     // Devuelve el tema pedido. Si la clave no existe (config vieja, valor
     // corrupto o llamada sin argumento) se cae al de por defecto en vez de
     // romper: quien llama siempre recibe un tema completo.
-    return TEMAS[clave] || TEMAS[DEFECTO];
+    if (TEMAS[clave]) return TEMAS[clave];
+    return /^#[0-9a-f]{6}$/i.test(clave) ? _deHex(clave) : TEMAS[DEFECTO];
+  }
+
+  /** Acento libre (#rrggbb): mismo cálculo de variantes que los temas con nombre. */
+  function _deHex(hex) {
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+    var h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    var s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    return _construir({ nombre: 'Personalizado', descripcion: hex.toUpperCase(), h: h * 60, s: s * 100, l: l * 100 });
   }
 
   function rgb(arr) {
@@ -195,6 +217,8 @@
     el.style.setProperty('--esfera-color', rgb(t.activo));
     el.style.setProperty('--esfera-color-alpha', rgba(t.activo, 0.23));
     el.style.setProperty('--esfera-color-suave', rgba(t.activo, 0.08));
+    // Texto legible encima del acento (botones rellenos): negro o blanco, el de más contraste.
+    el.style.setProperty('--jarvis-on', _contraste(t.base));
     return t;
   }
 

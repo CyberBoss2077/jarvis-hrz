@@ -14,6 +14,28 @@ import time
 _lock = threading.Lock()
 _ids = itertools.count(1)
 _actual: dict = {}          # {"id", "dueno", "accion", "ventana", "desde", "vence"}; vacío = libre
+_hilo = threading.local()   # .id = turno con el que corre este hilo (0: sin candado)
+_parar: threading.Event | None = None
+
+
+def revisar() -> None:
+    """Corta antes de cada tecla o movimiento si el usuario dijo «para» o si el turno de este hilo ya venció
+    (al pasar el tope, el hilo sigue vivo: sin esto seguía tecleando sobre la orden siguiente)."""
+    import pyautogui
+    if _parar is not None and _parar.is_set():
+        raise pyautogui.FailSafeException("cancelado por el usuario")
+    t = getattr(_hilo, "id", 0)
+    if t and _actual.get("id") != t:
+        raise pyautogui.FailSafeException("la orden ya venció")
+
+
+def con_turno(turno: int, fn, *args):
+    """Corre `fn` marcando el hilo con su turno; lo desmarca al salir (los hilos del pool se reutilizan)."""
+    _hilo.id = turno
+    try:
+        return fn(*args)
+    finally:
+        _hilo.id = 0
 
 
 def _ventana_activa() -> str:
@@ -64,11 +86,12 @@ def conectar_parar(evento: threading.Event) -> None:
         import pyautogui
     except Exception:
         return
+    global _parar
+    _parar = evento
     original = pyautogui.failSafeCheck
 
     def _check():
-        if evento.is_set():
-            raise pyautogui.FailSafeException("cancelado por el usuario")
+        revisar()
         original()
     pyautogui.failSafeCheck = _check     # _genericPyAutoGUIChecks lo busca en el módulo en cada llamada
 
@@ -87,4 +110,11 @@ if __name__ == "__main__":
         pyautogui.position(); pyautogui.moveRel(0, 0); raise SystemExit("no cortó")
     except pyautogui.FailSafeException:
         pass
+    ev.clear(); t = tomar("raton", "w", 5); _hilo.id = t; revisar()     # turno vigente: no corta
+    soltar(t)
+    try:
+        revisar(); raise SystemExit("no cortó el turno vencido")
+    except pyautogui.FailSafeException:
+        pass
+    _hilo.id = 0; revisar()
     print("entrada ok")

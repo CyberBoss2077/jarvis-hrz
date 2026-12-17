@@ -930,13 +930,13 @@
  },
  "spotify_control": {
   "name": "spotify_control",
-  "description": "Música: reproducir algo concreto, pausar, reanudar, siguiente, anterior y volumen. SIEMPRE llamar esta herramienta para CUALQUIER pedido de música.\nSi te dice «poné música» o «poné algo» SIN decir qué, llamala con action='play' y SIN query: ella reanuda o repite lo último que escuchó. NO preguntes qué quiere escuchar si no hace falta.\nRecuerda lo último que se reprodujo, así que 'lo de siempre' o 'lo de anoche' se resuelven con action='play' sin query.\nNo puede leer qué suena ahora mismo ni manejar playlists, aleatorio o favoritos: eso necesita la cuenta de Spotify conectada.",
+  "description": "Tú mismo controlas el reproductor con esta herramienta: di que lo hiciste tú (\"ya la cambié\"), no que no puedes saberlo. Música: reproducir algo concreto, pausar, reanudar, siguiente, anterior y volumen. SIEMPRE llamar esta herramienta para CUALQUIER pedido de música.\nSi te dice «poné música» o «poné algo» SIN decir qué, llamala con action='play' y SIN query: ella reanuda o repite lo último que escuchó. NO preguntes qué quiere escuchar si no hace falta.\nRecuerda lo último que se reprodujo, así que 'lo de siempre' o 'lo de anoche' se resuelven con action='play' sin query.\naction='current' dice qué suena ahora. Al poner algo, rellena SIEMPRE type: si pide una playlist o lista es type='playlist', nunca una canción. No maneja aleatorio ni favoritos.",
   "parameters": {
    "type": "OBJECT",
    "properties": {
     "action": {
      "type": "STRING",
-     "description": "play | pause | resume | toggle | next | previous | volume | current | search"
+     "description": "play | pause | resume | toggle | next | previous | volume | current | search. search SOLO abre la búsqueda sin reproducir («busca X»); para «pon/reproduce X» usa play"
     },
     "query": {
      "type": "STRING",
@@ -944,11 +944,11 @@
     },
     "type": {
      "type": "STRING",
-     "description": "track | album | playlist | artist (default: track)"
+     "description": "track | album | playlist | artist: lo que pidió oír (canción = track)"
     },
     "value": {
      "type": "STRING",
-     "description": "Valor para volume (0-100), shuffle (true/false), repeat (off/track/context)"
+     "description": "Valor para volume: up, down o 0-100"
     }
    },
    "required": [

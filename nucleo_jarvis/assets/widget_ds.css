@@ -1,0 +1,118 @@
+/* ============================================================
+   VIERNES · widget flotante con el estilo Grafito (fase 1)
+   Capa encima del <style> de widget.html: no lo reemplaza.
+   - Todo cuelga de `html.ds`: si se quita esa clase de <html> en
+     widget.html, el widget vuelve a verse exactamente como antes.
+   - Solo cambia el diseño «Clásico» del widget (el de por defecto).
+     Minimal, HUD y Holograma son elecciones explícitas del usuario y
+     se quedan como estaban.
+   - Acento = color de la esfera (--jarvis-base, lo escribe
+     temas_esfera.js). --jc sigue siendo el color del estado actual
+     de la esfera y es el que mueve borde, punto y órbita.
+   - Procesando y escribiendo usan los colores de estado fijos.
+   - Sin márgenes ni border-radius en #app: WebView2 pinta un fondo
+     opaco y el redondeado lo pone DWM (ver el aviso en widget.html).
+   ============================================================ */
+
+/* shortcut: copia de los tokens de viernes_ds.css (no se importa ese archivo
+   porque trae reglas de la ventana principal); si cambian allí, cambiar aquí. */
+html.ds {
+  --ds-s1: #141416;
+  --ds-s2: #19191c;
+  --ds-s3: #222226;
+  --ds-s4: #2b2b30;
+  --ds-borde: #26262b;
+  --ds-borde-2: #34343a;
+  --ds-texto: #ececef;
+  --ds-texto-2: #a3a3ad;
+  --ds-texto-3: #74747e;
+  --ds-acento: rgb(var(--jarvis-base, 0, 255, 255));
+  --ds-acento-borde: rgba(var(--jarvis-base, 0, 255, 255), 0.42);
+  --ds-aviso: #f5b83d;
+  --ds-error: #f0605d;
+  --ds-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+html.ds[data-diseno="clasico"] body,
+html.ds[data-diseno="clasico"] .vista-sel { font-family: var(--ds-font); }
+
+/* ---- Lienzo: grafito sólido, sin rejilla ni degradado de neón ---- */
+html.ds[data-diseno="clasico"] #app {
+  background: var(--ds-s1);
+  box-shadow: inset 0 0 0 1px var(--ds-borde-2);
+}
+html.ds[data-diseno="clasico"] body.activo #app { box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.38); }
+html.ds[data-diseno="clasico"] body.st-speaking #app { box-shadow: inset 0 0 0 1px rgba(var(--jc), 0.6); }
+html.ds[data-diseno="clasico"] #app::before { display: none; }
+
+/* ---- Barra ---- */
+html.ds[data-diseno="clasico"] .punto { box-shadow: none; }
+html.ds[data-diseno="clasico"] .estado {
+  color: var(--ds-texto);
+  font-weight: 600;
+  letter-spacing: 0.9px;
+}
+html.ds[data-diseno="clasico"] .frase { color: var(--ds-texto-2); }
+
+html.ds[data-diseno="clasico"] body.st-muted .estado { color: var(--ds-texto-3); }
+html.ds[data-diseno="clasico"] body.st-muted .punto { background: var(--ds-texto-3); }
+html.ds[data-diseno="clasico"] body.st-thinking .estado { color: var(--ds-aviso); }
+/* Escribiendo: sigue latiendo y en rojo (VIERNES tiene el teclado tomado),
+   pero sin el resplandor de neón. */
+html.ds[data-diseno="clasico"] body.st-writing .estado { color: var(--ds-error); text-shadow: none; }
+html.ds[data-diseno="clasico"] body.st-writing .punto {
+  background: var(--ds-error);
+  box-shadow: 0 0 0 3px rgba(240, 96, 93, 0.25);
+}
+html.ds[data-diseno="clasico"] .tachado { background: var(--ds-error); box-shadow: none; }
+
+html.ds[data-diseno="clasico"] .btn {
+  background: var(--ds-s3);
+  border-color: var(--ds-borde-2);
+  color: var(--ds-texto-2);
+}
+html.ds[data-diseno="clasico"] .btn:hover {
+  background: var(--ds-s4);
+  border-color: var(--ds-acento-borde);
+  color: var(--ds-texto);
+}
+html.ds[data-diseno="clasico"] .btn:focus-visible,
+html.ds[data-diseno="clasico"] .vista-sel:focus-visible {
+  outline: 2px solid var(--ds-acento);
+  outline-offset: 1px;
+}
+
+/* ---- Panel de respuesta ---- */
+html.ds[data-diseno="clasico"] .sep { background: var(--ds-borde); }
+html.ds[data-diseno="clasico"] .titulo { color: var(--ds-acento); letter-spacing: 0.8px; }
+html.ds[data-diseno="clasico"] .texto {
+  color: var(--ds-texto);
+  scrollbar-color: var(--ds-s4) transparent;
+}
+html.ds[data-diseno="clasico"] .texto::-webkit-scrollbar-thumb { background: var(--ds-s4); }
+html.ds[data-diseno="clasico"] .texto code { background: var(--ds-s3); color: var(--ds-texto); }
+html.ds[data-diseno="clasico"] .cursor { background: var(--ds-acento); }
+html.ds[data-diseno="clasico"] .foto {
+  background: var(--ds-s2);
+  box-shadow: 0 0 0 1px var(--ds-borde-2);
+}
+html.ds[data-diseno="clasico"] .foto::after {
+  background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, 0.06) 50%, transparent 75%);
+  background-size: 220% 100%;
+}
+
+/* ---- Vista en vivo ---- */
+html.ds[data-diseno="clasico"] .vista-cab { border-bottom-color: var(--ds-borde); }
+html.ds[data-diseno="clasico"] .vista-rec { background: var(--ds-error); box-shadow: none; }
+html.ds[data-diseno="clasico"] .vista-et { color: var(--ds-texto-2); }
+html.ds[data-diseno="clasico"] .vista-sel {
+  background: var(--ds-s2);
+  color: var(--ds-texto);
+  border-color: var(--ds-borde-2);
+}
+html.ds[data-diseno="clasico"] .vista-sel:focus-visible { border-color: var(--ds-acento-borde); }
+html.ds[data-diseno="clasico"] .vista-sel option,
+html.ds[data-diseno="clasico"] .vista-sel optgroup { background: var(--ds-s2); color: var(--ds-texto); }
+html.ds[data-diseno="clasico"] .vista-img::after { display: none; }
+html.ds[data-diseno="clasico"] .vista-esp { color: var(--ds-texto-3); }
+html.ds[data-diseno="clasico"].con-vista .vista + .panel { border-top-color: var(--ds-borde); }

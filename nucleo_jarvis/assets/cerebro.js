@@ -40,6 +40,10 @@
     for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return { color: PALETA[h % PALETA.length], icono: CAT.otros.icono };
   }
+  function colorTema() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--jarvis-base').split(',').map(Number);
+    return v.length === 3 && v.every(Number.isFinite) ? '#' + v.map((n) => n.toString(16).padStart(2, '0')).join('') : '#7dd3e8';
+  }
   const NUCLEO = '#667085';
   const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   const rgba = (hex, a) => { const [r, g, b] = rgb(hex); return `rgba(${r},${g},${b},${a})`; };
@@ -468,6 +472,7 @@
 
     // --- Fondo: solo un brillo suave alrededor del núcleo (sin anillo exterior: los recuerdos no quedan «encerrados»).
     const RM = R_MEMB * z;
+    const acento = colorTema();
     const fondo = ctx.createRadialGradient(cx, cy, 0, cx, cy, RM * 1.1);
     fondo.addColorStop(0, `rgba(14,60,78,${0.28 + red.pensando * 0.25 + red.membrana * 0.12})`);
     fondo.addColorStop(0.5, 'rgba(24,24,25,0.14)');
@@ -498,9 +503,9 @@
     red.enlaces.forEach((e) => {
       const [x1, y1] = aPant(e.a.x, e.a.y), [x2, y2] = aPant(e.b.x, e.b.y);
       const enFoco = foco && foco.has(e.a.id) && foco.has(e.b.id);
-      let a = e.asoc ? 0.18 : 0.2, w = 1, col = '#7dd3e8';
+      let a = e.asoc ? 0.18 : 0.2, w = 1, col = acento;
       if (foco) { a = enFoco ? 0.75 : 0.05; if (enFoco) { col = red.sel.color; w = 1.5; } }
-      if (e.act > 0.02) { a = Math.max(a, 0.3 + e.act * 0.7); w = Math.max(w, 1.2 + e.act * 1.8); col = '#67e8f9'; }
+      if (e.act > 0.02) { a = Math.max(a, 0.3 + e.act * 0.7); w = Math.max(w, 1.2 + e.act * 1.8); col = acento; }
       e.act *= 0.985;
       a *= Math.min(e.a.nace, e.b.nace);
       ctx.strokeStyle = rgba(col, a); ctx.lineWidth = w;

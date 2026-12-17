@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-diseno="clasico">
+<html lang="es" class="ds" data-diseno="clasico">
 <head>
 <meta charset="UTF-8" />
 <title>VIERNES</title>
@@ -361,6 +361,25 @@
   /* ================= DISEÑOS (Configuración > Segundo plano) =================
      Todos usan la misma estructura y el mismo tamaño; solo cambia el aspecto. */
 
+  /* --- Píldora: X · puntos · palomita, con los colores del tema --- */
+  .pil { display: none; }
+  html[data-diseno="pildora"] .pil { display: flex; }
+  html[data-diseno="pildora"] .esfera-zona, html[data-diseno="pildora"] .info,
+  html[data-diseno="pildora"] .onda-zona, html[data-diseno="pildora"] #btnAbrir,
+  html[data-diseno="pildora"] #app::before { display: none; }
+  html[data-diseno="pildora"] #app { background: #111214; }
+  html[data-diseno="pildora"] .btn.pil { border-radius: 50%; width: 34px; height: 34px; flex: 0 0 34px;
+    align-items: center; justify-content: center; }
+  html[data-diseno="pildora"] #pilX { background: rgba(255,255,255,.1); color: #fff; }
+  html[data-diseno="pildora"] #pilOk { background: #fff; color: #111214; }
+  .puntos { flex: 1; align-self: stretch; align-items: center; justify-content: center; gap: 6px; cursor: grab; }
+  .puntos i { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--jc)); opacity: .45; }
+  body.activo .puntos i { animation: pil 1s ease-in-out infinite; }
+  .puntos i:nth-child(3n+2) { animation-delay: .15s; }
+  .puntos i:nth-child(3n) { animation-delay: .3s; }
+  @keyframes pil { 50% { opacity: 1; transform: scaleY(2.2); } }
+  @media (prefers-reduced-motion: reduce) { .puntos i { animation: none !important; } }
+
   /* --- Minimal: limpio, sin rejilla ni ondas; tipografía normal --- */
   html[data-diseno="minimal"] #app {
     background: linear-gradient(180deg, #0f1318 0%, #0a0d11 100%);
@@ -431,6 +450,9 @@
   html[data-diseno="holograma"] .btn { z-index: 1; background: rgba(var(--jc), .14); border-radius: 50%; }
 
 </style>
+<!-- Estilo Grafito (fase 1). Para volver al aspecto anterior basta quitar class="ds" de <html>. -->
+<link rel="stylesheet" href="widget_ds.css?v=20261216e">
+<script src="viernes_ds.js?v=20261216e"></script>
 </head>
 <body class="st-muted">
 <div id="app">
@@ -464,6 +486,9 @@
       <div class="tachado"></div>
     </div>
 
+    <button class="btn pil" id="pilX" title="Silenciar micrófono" aria-label="Silenciar micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="pil puntos" id="wPuntos" title="Arrastra para mover"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="btn pil" id="pilOk" title="Escuchar" aria-label="Activar micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-11"/></svg></button>
     <div class="info">
       <div class="fila">
         <span class="punto"></span>
@@ -483,7 +508,7 @@
   </div>
 </div>
 
-<script src="temas_esfera.js"></script>
+<script src="temas_esfera.js?v=20261216e"></script>
 <script>
   const _ETIQUETAS = {
     MUTED: 'Inactivo', LISTENING: 'Escuchando',
@@ -932,10 +957,24 @@
     window.wVistaRecargar = cargar;
   })();
 
+  _el('pilX').addEventListener('click', () => { const a = _api(); if (a && _estado !== 'MUTED') a.toggle_mic(); });
+  _el('pilOk').addEventListener('click', () => { const a = _api(); if (a && _estado === 'MUTED') a.toggle_mic(); });
+  _el('wPuntos').addEventListener('mousedown', (ev) => {   // reutiliza el arrastre de la esfera
+    _el('zonaArrastre').dispatchEvent(new MouseEvent('mousedown', ev));
+  });
   window.wSetDiseno = function (d) { document.documentElement.dataset.diseno = (d && d !== 'orbe') ? d : 'clasico'; };
 
   window.addEventListener('pywebviewready', () => {
     const api = _api();
+    // Tema y colores de Configuración > Apariencia (la imagen de fondo es solo de la ventana).
+    window.wRecargarApariencia = () => {
+      if (api && api.get_ui_prefs) {
+        api.get_ui_prefs().then((r) => {
+          if (r && r.ok && r.prefs) window.ViernesDS.aplicar(r.prefs);
+        }).catch(() => {});
+      }
+    };
+    window.wRecargarApariencia();
     if (api && api.get_design) {
       api.get_design().then((r) => { if (r && r.ok) window.wSetDiseno(r.design); }).catch(() => {});
     }

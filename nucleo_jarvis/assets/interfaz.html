@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="ds">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,7 +8,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>VIERNES</title>
-  <link rel="stylesheet" href="interfaz_nueva.css?v=20261214b">
+  <link rel="stylesheet" href="interfaz_nueva.css?v=20261216e">
   <link rel="stylesheet" href="cerebro.css?v=20261214c">
   <link rel="stylesheet" href="whatsapp.css?v=20261213">
   <link rel="stylesheet" href="telefono.css?v=20261213">
@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Oswald:wght@600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
   <link rel="stylesheet" href="periodico.css">
   <!-- Estética HUD común a todas las ventanas emergentes + paneles de Clima y Sismos. Van al final para ganar la cascada. -->
-  <link rel="stylesheet" href="modales.css?v=20261213">
-  <link rel="stylesheet" href="clima_sismos.css?v=20261213">
-  <link rel="stylesheet" href="domotica.css?v=20261213">
+  <link rel="stylesheet" href="modales.css?v=20261216e">
+  <link rel="stylesheet" href="clima_sismos.css?v=20261216e">
+  <link rel="stylesheet" href="domotica.css?v=20261216e">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <!-- KaTeX: fórmulas matemáticas en las respuestas del chat ($...$ y $$...$$) -->
@@ -118,7 +118,7 @@
     /* Escribiendo: rojo y palpitante. VIERNES tiene tomado el teclado del
        usuario, así que conviene que se vea a distancia. */
     body.modo-escribiendo .jhrz-estado {
-      color: #ff4646;
+      color: color-mix(in srgb, #ff4646, var(--ds-texto, #fff) var(--ds-mezcla, 0%));
       text-shadow: 0 0 14px #ff2d2d, 0 0 34px rgba(255, 45, 45, .8);
       background: rgba(60, 0, 0, 0.42);
       animation: jhrzEscribiendo 1s ease-in-out infinite;
@@ -147,9 +147,9 @@
        ningún tema de la esfera y se lee limpio sobre cualquier color de fondo;
        lo que marca que VIERNES todavía no oye es el latido, no el tono. */
     body.modo-arranque .jhrz-estado {
-      color: #ffffff;
+      color: var(--ds-texto, #ffffff);
       letter-spacing: 3px;
-      text-shadow: 0 0 10px rgba(255, 255, 255, .75);
+      text-shadow: 0 0 10px rgba(var(--tinta, 255,255,255), .75);
       background: rgba(20, 20, 21, 0.5);
       animation: jhrzArranque 1.6s ease-in-out infinite;
     }
@@ -163,9 +163,9 @@
        puedes hablar" la da que el rótulo DEJA DE LATIR y gana brillo, que es un
        cambio igual de claro y no introduce un color de la nada. */
     body.modo-arranque.arranque-listo .jhrz-estado {
-      color: #ffffff;
-      text-shadow: 0 0 16px rgba(255, 255, 255, .95),
-                   0 0 34px rgba(255, 255, 255, .5);
+      color: var(--ds-texto, #ffffff);
+      text-shadow: 0 0 16px rgba(var(--tinta, 255,255,255), .95),
+                   0 0 34px rgba(var(--tinta, 255,255,255), .5);
       background: rgba(20, 20, 21, 0.5);
       animation: none;
       opacity: 1;
@@ -225,10 +225,10 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(var(--tinta, 255,255,255),0.15);
+      background: rgba(var(--tinta, 255,255,255),0.04);
       backdrop-filter: blur(8px);
-      color: #888;
+      color: var(--ds-texto-2, #888);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -237,8 +237,8 @@
     }
 
     .jhrz-mute-btn:hover {
-      background: rgba(255,255,255,0.1);
-      color: #fff;
+      background: rgba(var(--tinta, 255,255,255),0.1);
+      color: var(--ds-texto, #fff);
     }
 
     .jhrz-mute-btn svg { width: 20px; height: 20px; }
@@ -251,19 +251,19 @@
       right: 24px !important;
     }
     .jhrz-chat-btn:hover {
-      background: rgba(255,255,255,0.1);
-      color: #fff;
+      background: rgba(var(--tinta, 255,255,255),0.1);
+      color: var(--ds-texto, #fff);
     }
 
     /* Estado muteado del botón de la esfera */
     .jhrz-mute-btn.muted {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.45);
-      color: #f87171;
+      color: color-mix(in srgb, #f87171, var(--ds-texto, #fff) var(--ds-mezcla, 0%));
     }
     .jhrz-mute-btn.muted:hover {
       background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
+      color: color-mix(in srgb, #fca5a5, var(--ds-texto, #fff) var(--ds-mezcla, 0%));
     }
     /* Tachado diagonal sobre el ícono cuando está muteado */
     .jhrz-mute-btn .mute-slash {
@@ -286,8 +286,8 @@
       width: 46px;
       height: 46px;
       border-radius: var(--radius-md, 12px);
-      background: var(--surface, rgba(255,255,255,0.04));
-      border: 1px solid var(--border, rgba(255,255,255,0.08));
+      background: var(--surface, rgba(var(--tinta, 255,255,255),0.04));
+      border: 1px solid var(--border, rgba(var(--tinta, 255,255,255),0.08));
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -298,9 +298,9 @@
     }
     .btn-volver-esfera svg { width: 18px; height: 18px; }
     .btn-volver-esfera:hover {
-      background: var(--surface-hover, rgba(255,255,255,0.07));
-      color: #fff;
-      border-color: var(--border-light, rgba(255,255,255,0.15));
+      background: var(--surface-hover, rgba(var(--tinta, 255,255,255),0.07));
+      color: var(--ds-texto, #fff);
+      border-color: var(--border-light, rgba(var(--tinta, 255,255,255),0.15));
     }
 
     /* Modo chat: zona del chat de texto (oculta por defecto) */
@@ -338,7 +338,7 @@
       font-size: 13px;
       font-weight: 600;
       line-height: 1;
-      color: #f87171;
+      color: color-mix(in srgb, #f87171, var(--ds-texto, #fff) var(--ds-mezcla, 0%));
       background: rgba(220, 38, 38, 0.10);
       border: 1px solid rgba(220, 38, 38, 0.42);
       border-radius: var(--radius-sm, 10px);
@@ -350,7 +350,7 @@
     .btn-logout:hover {
       background: rgba(220, 38, 38, 0.20);
       border-color: rgba(220, 38, 38, 0.7);
-      color: #fca5a5;
+      color: color-mix(in srgb, #fca5a5, var(--ds-texto, #fff) var(--ds-mezcla, 0%));
     }
     .btn-logout:hover svg { opacity: 1; }
     .btn-logout:active { transform: translateY(1px); }
@@ -360,15 +360,18 @@
     }
     .uso-modelos { display:flex; flex-direction:column; gap:10px; font-size:12.5px; }
     .uso-modelos[hidden] { display:none; }
-  .uso-prov { border:1px solid var(--border, rgba(255,255,255,.08)); border-radius:10px; padding:10px 12px; }
+  .uso-prov { border:1px solid var(--border, rgba(var(--tinta, 255,255,255),.08)); border-radius:10px; padding:10px 12px; }
   .uso-prov-cab, .uso-detalle { display:flex; justify-content:space-between; gap:12px; }
   .uso-prov-cab span, .uso-detalle { color:var(--text-muted); }
   .uso-detalle { padding-top:6px; font-size:12px; }
-  .uso-barra { height:6px; margin-top:6px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden; }
+  .uso-barra { height:6px; margin-top:6px; border-radius:3px; background:rgba(var(--tinta, 255,255,255),.06); overflow:hidden; }
   .uso-barra i { display:block; height:100%; border-radius:3px; background:var(--accent, #8ab4f8); min-width:2px; }
   .uso-barra.chica { height:4px; margin-top:3px; }
   .uso-barra.chica i { opacity:.6; }
 </style>
+  <!-- Sistema de diseño (fase 1): va al final para pisar estilos anteriores. -->
+  <link rel="stylesheet" href="viernes_ds.css?v=20261216e">
+  <script src="viernes_ds.js?v=20261216e"></script>
 </head>
 <body>
 
@@ -385,7 +388,7 @@
         <div class="sidebar-separador"></div>
 
         <!-- Cerebro: abre la red neuronal de la memoria (sustituye a los chats). -->
-        <button class="sidebar-icono" id="btnCerebroSidebar" title="Ver red neuronal" style="color:#667085;">
+        <button class="sidebar-icono" id="btnCerebroSidebar" title="Ver red neuronal" style="color:var(--ds-texto-2, #667085);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
             <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
@@ -420,13 +423,19 @@
           <span class="wa-badge" id="waBadge" hidden></span>
         </button>
 
-        <button class="sidebar-icono" id="btnGithubSidebar" title="GitHub" style="color:#fff;">
+        <button class="sidebar-icono" id="btnGithubSidebar" title="GitHub" style="color:var(--ds-texto, #fff);">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
           </svg>
         </button>
 
-        <button class="sidebar-icono" id="btnTelefonoSidebar" title="Conectar el teléfono" aria-label="Conectar el teléfono" style="color:#667085;position:relative;">
+        <button class="sidebar-icono" id="btnSpotifySidebar" title="Spotify" aria-label="Spotify" style="color:#1db954;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.6 10 1M7.5 13c2.8-.7 5.6-.4 8 .9M8 16.2c2.2-.5 4.2-.3 6 .7"/>
+          </svg>
+        </button>
+
+        <button class="sidebar-icono" id="btnTelefonoSidebar" title="Conectar el teléfono" aria-label="Conectar el teléfono" style="color:var(--ds-texto-2, #667085);position:relative;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>
           </svg>
@@ -435,7 +444,7 @@
 
         <div class="sidebar-separador"></div>
 
-        <button class="sidebar-icono" id="btnTareasSidebar" title="Tareas (pendientes / listo)" style="color:#a78bfa;">
+        <button class="sidebar-icono" id="btnTareasSidebar" title="Tareas (pendientes / listo)" style="color:color-mix(in srgb, #a78bfa, var(--ds-texto, #fff) var(--ds-mezcla, 0%));">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 11l3 3L22 4"/>
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
@@ -450,7 +459,7 @@
           </svg>
         </button>
 
-        <button class="sidebar-icono" id="btnClimaSidebar" title="Clima" style="color:#fbbf24;">
+        <button class="sidebar-icono" id="btnClimaSidebar" title="Clima" style="color:color-mix(in srgb, #fbbf24, var(--ds-texto, #fff) var(--ds-mezcla, 0%));">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2v2"/>
             <path d="m4.93 4.93 1.41 1.41"/>
@@ -578,8 +587,10 @@
           </button>
         </div>
 
-        <!-- El header queda limpio: la lectura de voz y el segundo plano
-             se controlan desde Configuración. -->
+        <div class="header-derecha">
+          <button type="button" id="btnUso" class="uso-boton" aria-haspopup="dialog" aria-expanded="false">Uso</button>
+          <div id="usoPop" class="uso-pop" role="dialog" aria-label="Uso de los modelos" hidden></div>
+        </div>
       </header>
 
       <!-- ZONA ESFERA (reemplaza el chat) -->
@@ -790,6 +801,7 @@
           </div>
         </div>
         <div class="panel-acciones">
+          <input type="search" id="cfgBuscar" class="cfg-buscar" placeholder="Buscar en ajustes" aria-label="Buscar en ajustes" autocomplete="off">
           <span id="configMsg" style="font-size:12px;margin-right:8px;"></span>
           <button class="panel-cerrar" data-close="configOverlay">&times;</button>
         </div>
@@ -813,38 +825,46 @@
           </div>
 
           <div class="cfg-menu-lista" role="tablist" aria-orientation="vertical">
-            <div class="cfg-menu-titulo" role="presentation">VIERNES</div>
-            <button type="button" class="cfg-menu-item activo" data-seccion="ia" role="tab" aria-selected="true">
+            <button type="button" class="cfg-menu-item activo" data-seccion="inicio" data-desc="Todos los ajustes" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></svg>
+              <span>Inicio</span>
+            </button>
+            <div class="cfg-menu-titulo" role="presentation">Tu IA</div>
+            <button type="button" class="cfg-menu-item" data-seccion="ia" data-desc="Proveedores, claves y cerebro" role="tab" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
               <span>Modelo de IA</span>
             </button>
-            <button type="button" class="cfg-menu-item" data-seccion="voz" role="tab" aria-selected="false">
+            <button type="button" class="cfg-menu-item" data-seccion="agentes" data-desc="IAs de código y modelos locales" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v2M15 13v2"/></svg>
+              <span>Agentes</span>
+            </button>
+            <button type="button" class="cfg-menu-item" data-seccion="voz" data-desc="Voz, idioma y sonidos" role="tab" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
               <span>Voz e idioma</span>
             </button>
-            <button type="button" class="cfg-menu-item" data-seccion="escucha" role="tab" aria-selected="false">
+            <button type="button" class="cfg-menu-item" data-seccion="escucha" data-desc="Dispositivos y cuándo te oye" role="tab" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
               <span>Micrófono y escucha</span>
             </button>
-            <button type="button" class="cfg-menu-item" data-seccion="ubicacion" role="tab" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-              <span>Ubicación</span>
-            </button>
-            <div class="cfg-menu-titulo" role="presentation">Personalización</div>
-            <button type="button" class="cfg-menu-item" data-seccion="apariencia" role="tab" aria-selected="false">
+            <div class="cfg-menu-titulo" role="presentation">Tu espacio</div>
+            <button type="button" class="cfg-menu-item" data-seccion="apariencia" data-desc="Tema, color y fondo" role="tab" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.9-4.5-8.6-10-8.6z"/></svg>
               <span>Apariencia</span>
             </button>
-            <button type="button" class="cfg-menu-item" data-seccion="trato" role="tab" aria-selected="false">
+            <button type="button" class="cfg-menu-item" data-seccion="trato" data-desc="Cómo se dirige a ti" role="tab" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
               <span>Personalidad y trato</span>
             </button>
-            <button type="button" class="cfg-menu-item" data-seccion="control" role="tab" aria-selected="false">
+            <button type="button" class="cfg-menu-item" data-seccion="control" data-desc="Teclas y segundo plano" role="tab" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
               <span>Atajos y ventana</span>
             </button>
-            <div class="cfg-menu-sep"></div>
-            <button type="button" class="cfg-menu-item cfg-menu-item-peligro" data-seccion="cuenta" role="tab" aria-selected="false">
+            <button type="button" class="cfg-menu-item" data-seccion="ubicacion" data-desc="Para clima y rutas" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Ubicación</span>
+            </button>
+            <div class="cfg-menu-titulo" role="presentation">Soporte y privacidad</div>
+            <button type="button" class="cfg-menu-item cfg-menu-item-peligro" data-seccion="cuenta" data-desc="Perfil, versión y borrado de datos" role="tab" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span>Cuenta y datos</span>
             </button>
@@ -853,7 +873,34 @@
 
         <div class="panel-cuerpo cfg-contenido" id="cfgContenido">
 
-        <section class="cfg-seccion" data-seccion="ia">
+        <section class="cfg-seccion" data-seccion="inicio">
+          <div class="cfg-seccion-head">
+            <h3 class="cfg-seccion-titulo">Ajustes</h3>
+          </div>
+          <div id="cfgInicio" class="ini-grid"></div>
+        </section>
+
+        <section class="cfg-seccion" data-seccion="agentes" hidden>
+          <div class="cfg-seccion-head">
+            <h3 class="cfg-seccion-titulo">Agentes</h3>
+            <p class="cfg-seccion-desc">IAs de código y modelos locales de esta PC. Instalar abre una terminal visible con el comando oficial.</p>
+          </div>
+          <div id="agLista" class="filas-limpias" aria-live="polite"></div>
+          <button type="button" class="ap-btn" id="agRevisar">Volver a revisar</button>
+          <dialog id="agDialogo" class="ag-dialogo" aria-labelledby="agNombre">
+            <form method="dialog">
+              <h3>Instalar <span id="agNombre"></span></h3>
+              <p>Se abrirá una terminal visible que ejecutará este comando:</p>
+              <code id="agComando"></code>
+              <div class="ag-acciones">
+                <button class="ap-btn" value="no" autofocus>Cancelar</button>
+                <button class="ap-btn ap-btn-primario" value="ok">Instalar</button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+
+        <section class="cfg-seccion" data-seccion="ia" hidden>
           <div class="cfg-seccion-head">
             <h3 class="cfg-seccion-titulo">Modelo de IA</h3>
             <p class="cfg-seccion-desc">El cerebro de VIERNES: qué proveedor usa y con qué claves se conecta.</p>
@@ -869,7 +916,7 @@
             <div class="cfg-card-body">
               <div class="api-grid">
               <button type="button" class="tarjeta-api" data-abrir-api="gemini">
-                <span class="tarjeta-api-icono" style="background:rgba(66,133,244,0.12);color:#8ab4f8;">
+                <span class="tarjeta-api-icono" style="background:rgba(66,133,244,0.12);color:color-mix(in srgb, #8ab4f8, var(--ds-texto, #fff) var(--ds-mezcla, 0%));">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.3L20.5 12l-6.3 2.2L12 21l-2.2-6.8L3.5 12l6.3-2.7L12 3z"/></svg>
                 </span>
                 <span class="tarjeta-api-texto">
@@ -880,7 +927,7 @@
               </button>
 
               <button type="button" class="tarjeta-api" data-abrir-api="openrouter">
-                <span class="tarjeta-api-icono" style="background:rgba(139,92,246,0.12);color:#c4b5fd;">
+                <span class="tarjeta-api-icono" style="background:rgba(139,92,246,0.12);color:color-mix(in srgb, #c4b5fd, var(--ds-texto, #fff) var(--ds-mezcla, 0%));">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>
                 </span>
                 <span class="tarjeta-api-texto">
@@ -1210,38 +1257,48 @@
         </section>
 
         <section class="cfg-seccion" data-seccion="apariencia" hidden>
-          <div class="cfg-seccion-head">
+          <div class="cfg-seccion-head ap-head">
             <h3 class="cfg-seccion-titulo">Apariencia</h3>
-            <p class="cfg-seccion-desc">Cómo se ve VIERNES: el color de la esfera y la interfaz minimizada.</p>
+            <button type="button" class="ap-btn" id="apVolver">Volver a mi look anterior</button>
           </div>
-          <div class="config-grid">
-          <section class="cfg-card">
-            <div class="cfg-card-head">
-              <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18"/><circle cx="12" cy="12" r="3.2"/></svg></span>
-              <div class="cfg-card-titulos">
-                <h3>Color de la esfera</h3>
-                <p>Se aplica al modo voz y al widget flotante.</p>
-              </div>
-            </div>
-            <div class="cfg-card-body">
-              <div class="tema-preview" id="temaPreview">
-                <span class="tema-preview-orbe" id="temaPreviewOrbe"></span>
-                <div class="tema-preview-textos">
-                  <span class="tema-preview-nombre" id="temaPreviewNombre">Cian</span>
-                  <span class="tema-preview-desc" id="temaPreviewDesc">El clásico de VIERNES</span>
+          <div class="ap-tabs" role="tablist">
+            <button type="button" role="tab" data-tab="tema" aria-selected="true">Tema</button>
+            <button type="button" role="tab" data-tab="fondo" aria-selected="false">Fondo y efectos</button>
+          </div>
+          <div class="ap-cols">
+            <div data-ap-panel="tema">
+              <section class="ap-card">
+                <h4>Tema y colores</h4>
+                <div class="ap-temas" id="apTemas" role="radiogroup" aria-label="Tema"></div>
+                <div class="tema-preview" id="temaPreview">
+                  <span class="tema-preview-orbe" id="temaPreviewOrbe"></span>
+                  <div class="tema-preview-textos">
+                    <span class="tema-preview-nombre" id="temaPreviewNombre">Cian</span>
+                    <span class="tema-preview-desc" id="temaPreviewDesc">El clásico de VIERNES</span>
+                  </div>
                 </div>
-              </div>
-
-              <div class="temas-paleta" id="temasPaleta" role="radiogroup"
-                   aria-label="Color de la esfera de VIERNES"></div>
-
-              <small>
-                Los estados con significado propio no cambian: <b>naranja</b> cuando
-                procesa y <b>rojo</b> cuando está escribiendo por ti.
-              </small>
-            </div>
-          </section>
-          <section class="cfg-card">
+                <div class="temas-paleta" id="temasPaleta" role="radiogroup" aria-label="Color de acento"></div>
+                <div class="ap-color ap-acento">
+                  <span>Cualquier color</span>
+                  <input type="color" id="apAcento" aria-label="Color de acento: selector">
+                  <input type="text" id="apAcentoHex" maxlength="7" spellcheck="false" aria-label="Color de acento: código hex">
+                </div>
+                <small>El acento pinta la esfera, el halo y el widget. Procesando (naranja) y escribiendo (rojo) no cambian.</small>
+              </section>
+              <details class="ap-card ap-personalizar">
+                <summary>Personalizar colores <em id="apPersonalizado" hidden>Personalizado</em></summary>
+                <div id="apColores"></div>
+                <button type="button" class="ap-btn" id="apRestaurarTodo">Restaurar colores de este tema</button>
+              </details>
+              <section class="ap-card">
+                <h4>Fuente</h4>
+                <div class="ap-fuentes" id="apFuentes" role="radiogroup" aria-label="Fuente"></div>
+              </section>
+              <section class="ap-card">
+                <h4>Tamaño del texto del chat</h4>
+                <div class="ds-segmentado" data-ds-pref="texto" role="radiogroup" aria-label="Tamaño del texto"><button type="button" role="radio" data-valor="chico">Chico</button><button type="button" role="radio" data-valor="normal">Normal</button><button type="button" role="radio" data-valor="grande">Grande</button><button type="button" role="radio" data-valor="enorme">Muy grande</button></div>
+              </section>
+          <section class="cfg-card ap-widget">
             <div class="cfg-card-head">
               <span class="cfg-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="12" width="7" height="7" rx="1.5"/></svg></span>
               <div class="cfg-card-titulos">
@@ -1261,6 +1318,10 @@
                     <span class="wd-prev wd-p-minimal"><i class="wd-esf"></i><b>Escuchando</b></span>
                     <span class="wd-nombre">Minimal</span>
                   </button>
+                  <button type="button" class="wd-op" data-d="pildora" role="radio" aria-checked="false">
+                    <span class="wd-prev wd-p-minimal" style="border-radius:99px"><b>✕ &nbsp;• • • • • •&nbsp; ✓</b></span>
+                    <span class="wd-nombre">Píldora</span>
+                  </button>
                   <button type="button" class="wd-op" data-d="hud" role="radio" aria-checked="false">
                     <span class="wd-prev wd-p-hud"><i class="wd-esf"></i><b>[ ESCUCHANDO ]</b></span>
                     <span class="wd-nombre">HUD táctico</span>
@@ -1274,6 +1335,36 @@
               </div>
             </div>
           </section>
+            </div>
+            <div data-ap-panel="fondo" hidden>
+              <section class="ap-card">
+                <h4>Fondo</h4>
+                <div class="ds-segmentado" data-ds-pref="fondo" role="radiogroup" aria-label="Fondo"><button type="button" role="radio" data-valor="liso">Liso</button><button type="button" role="radio" data-valor="cuadricula">Cuadrícula</button><button type="button" role="radio" data-valor="puntos">Puntos</button><button type="button" role="radio" data-valor="imagen">Imagen</button></div>
+                <div class="ap-acciones">
+                  <button type="button" class="ap-btn" id="apElegirImg">Elegir imagen</button>
+                  <button type="button" class="ap-btn" id="apQuitarImg" hidden>Quitar imagen</button>
+                  <input type="file" id="apArchivo" accept="image/png,image/jpeg,image/webp" hidden>
+                </div>
+              </section>
+              <section class="ap-card">
+                <h4>Imagen de fondo</h4>
+                <label class="ap-rango">Atenuar <input type="range" id="ap_velo" min="0" max="95" step="5"><output id="ap_velo_v"></output></label>
+                <label class="ap-rango">Desenfocar <input type="range" id="ap_desenfoque" min="0" max="24" step="1"><output id="ap_desenfoque_v"></output></label>
+              </section>
+            </div>
+            <aside class="ap-vista" aria-hidden="true">
+              <h4>Vista previa en vivo</h4>
+              <div class="ds-preview">
+                <div class="ds-preview-lado"><i class="on"></i><i></i><i></i></div>
+                <div class="ds-preview-main">
+                  <span class="ds-preview-estado">ESCUCHANDO</span>
+                  <div class="ds-preview-burbuja">Buenos días. ¿En qué le ayudo?</div>
+                  <div class="ds-preview-burbuja yo">Pon el clima de hoy</div>
+                  <div class="ds-preview-puntos"><b></b><b></b><b></b></div>
+                  <div class="ds-preview-entrada"><span></span><b></b></div>
+                </div>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -1350,7 +1441,7 @@
                   <select id="cfgHotkeyInterrupt"></select>
                 </div>
               </div>
-              <span id="cfgHotkeyAviso" style="display:none;font-size:11px;color:#fbbf24;margin-top:8px;"></span>
+              <span id="cfgHotkeyAviso" style="display:none;font-size:11px;color:color-mix(in srgb, #fbbf24, var(--ds-texto, #fff) var(--ds-mezcla, 0%));margin-top:8px;"></span>
             </div>
           </section>
           <section class="cfg-card" id="cfgCardSegundoPlano">
@@ -1632,7 +1723,7 @@
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <!-- Mismos selectores visuales que recordatorios/alarmas -->
             <div class="grupo-config" style="flex:1;min-width:140px;margin-bottom:0;position:relative;">
-              <label>Fecha <span style="color:#ef4444;">*</span></label>
+              <label>Fecha <span style="color:color-mix(in srgb, #ef4444, var(--ds-texto, #fff) var(--ds-mezcla, 0%));">*</span></label>
               <input type="hidden" id="tareaFecha" />
               <button type="button" id="tareaFechaTrigger" class="picker-trigger">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -2041,7 +2132,7 @@
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <div class="grupo-config" style="flex:1;min-width:140px;margin-bottom:0;position:relative;">
-              <label>Fecha <span style="color:#ef4444;">*</span></label>
+              <label>Fecha <span style="color:color-mix(in srgb, #ef4444, var(--ds-texto, #fff) var(--ds-mezcla, 0%));">*</span></label>
               <input type="hidden" id="recFecha" />
               <button type="button" id="recFechaTrigger" class="picker-trigger">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -2064,7 +2155,7 @@
               </div>
             </div>
             <div class="grupo-config" style="flex:1;min-width:120px;margin-bottom:0;position:relative;">
-              <label>Hora <span style="color:#ef4444;">*</span></label>
+              <label>Hora <span style="color:color-mix(in srgb, #ef4444, var(--ds-texto, #fff) var(--ds-mezcla, 0%));">*</span></label>
               <input type="hidden" id="recHora" />
               <button type="button" id="recHoraTrigger" class="picker-trigger">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
@@ -2250,6 +2341,44 @@
         <div id="sismosContenido">
           <div class="sismos-cargando">Buscando actividad sísmica…</div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Spotify -->
+  <div id="spotifyOverlay" class="overlay hidden">
+    <div class="panel panel-integracion">
+      <div class="panel-cabecera">
+        <div class="cab-integracion">
+          <div class="cab-textos">
+            <h2>Spotify</h2>
+            <p>Controla la app de esta PC · sin cuenta ni claves</p>
+          </div>
+        </div>
+        <div class="panel-acciones">
+          <button class="panel-cerrar" data-close="spotifyOverlay" aria-label="Cerrar">&times;</button>
+        </div>
+      </div>
+      <div class="panel-cuerpo">
+        <div class="barra-integracion">
+          <div class="estado-integracion">
+            <span id="spDot" class="estado-dot"></span>
+            <span id="spEstado" class="estado-texto">Comprobando…</span>
+          </div>
+        </div>
+        <div class="seccion-integracion" aria-live="polite">
+          <strong id="spTitulo">—</strong>
+          <p id="spArtista"></p>
+          <div class="ap-acciones">
+            <button type="button" class="ap-btn" data-sp="prev" aria-label="Anterior" title="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg></button>
+            <button type="button" class="ap-btn ap-btn-primario" id="spPlay" data-sp="play" aria-label="Reproducir" title="Reproducir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <button type="button" class="ap-btn" data-sp="next" aria-label="Siguiente" title="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-integracion">
+        <button class="btn-cancel" data-close="spotifyOverlay">Cerrar</button>
+        <button type="button" class="ap-btn" id="spAbrir">Abrir Spotify</button>
       </div>
     </div>
   </div>
@@ -2530,7 +2659,8 @@
     </div>
   </div>
 
-  <script src="temas_esfera.js"></script>
+  <script src="temas_esfera.js?v=20261216e"></script>
+  <script src="ajustes.js?v=20261216e"></script>
   <script src="interfaz_nueva.js"></script>
   <script src="clima_sismos.js?v=20261012"></script>
   <script src="periodico.js"></script>
@@ -3768,6 +3898,7 @@
         // Cada sección arranca desde arriba: heredar el scroll de la anterior
         // dejaba la nueva a media altura.
         cont.scrollTop = 0;
+        document.dispatchEvent(new CustomEvent('cfg:seccion', { detail: id }));
       }
 
       // El gating por plan la usa para salir de una sección que quedó bloqueada.
@@ -3798,7 +3929,7 @@
 
       // Al abrir el panel siempre se vuelve a la primera sección: dejarlo donde
       // quedó la última vez desorienta más de lo que ayuda.
-      window._resetSeccionConfig = () => mostrar('ia');
+      window._resetSeccionConfig = () => { document.dispatchEvent(new Event('cfg:abrir')); mostrar('inicio'); };
     })();
 
     // El atajo del header solo tiene sentido si el modo segundo plano está
@@ -7297,6 +7428,8 @@
         b.tabIndex = suyo ? 0 : -1;
       });
       _pintarPreview(clave);
+      document.getElementById('apAcento').value = T.tema(clave).base.reduce((h, v) => h + v.toString(16).padStart(2, '0'), '#');
+      document.getElementById('apAcentoHex').value = document.getElementById('apAcento').value;
     }
 
     // Construir la cuadrícula una sola vez.
@@ -7332,6 +7465,9 @@
         }
       } catch (e) { console.warn('tema esfera:', e); }
     }
+
+    window.elegirAcento = _elegir;
+    window.recargarAcento = () => _cargar();
 
     // Navegación con flechas dentro de la paleta.
     paleta.addEventListener('keydown', (e) => {

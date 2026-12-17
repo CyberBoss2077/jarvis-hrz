@@ -100,7 +100,7 @@
 }
 .overlay > .panel .cab-icono svg { width: 19px; height: 19px; }
 .overlay > .panel .cab-icono.cfg-icon-peligro {
-  color: #f87171; background: rgba(239, 68, 68, .1); border-color: rgba(239, 68, 68, .45); box-shadow: 0 0 14px rgba(239, 68, 68, .15);
+  color: color-mix(in srgb, #f87171, var(--ds-texto, #fff) var(--ds-mezcla, 0%)); background: rgba(239, 68, 68, .1); border-color: rgba(239, 68, 68, .45); box-shadow: 0 0 14px rgba(239, 68, 68, .15);
 }
 
 /* Botón cerrar (igual que .tel-cerrar) */
@@ -110,7 +110,7 @@
   flex-shrink: 0;
   border-radius: 9px;
   border: 1px solid var(--hud-borde);
-  background: rgba(0, 0, 0, .35);
+  background: rgba(0, 0, 0, calc(.35 * var(--ds-hundir, 1)));
   color: var(--hud-sub);
   font-size: 18px;
   transition: color .15s, border-color .15s, box-shadow .15s;
@@ -119,7 +119,7 @@
 .overlay > .panel .panel-cerrar:hover {
   color: var(--hud-cian-f);
   border-color: var(--hud-cian);
-  background: rgba(0, 0, 0, .35);
+  background: rgba(0, 0, 0, calc(.35 * var(--ds-hundir, 1)));
   box-shadow: 0 0 10px rgba(142, 142, 147, .2);
 }
 
@@ -162,13 +162,13 @@
 .overlay > .panel input:not([type]),
 .overlay > .panel select,
 .overlay > .panel textarea {
-  background-color: rgba(0, 0, 0, .45);
+  background-color: rgba(0, 0, 0, calc(.45 * var(--ds-hundir, 1)));
   border: 1px solid var(--hud-borde);
   color: var(--hud-texto);
   border-radius: 8px;
 }
 .overlay > .panel input::placeholder,
-.overlay > .panel textarea::placeholder { color: #646465; }
+.overlay > .panel textarea::placeholder { color: var(--ds-texto-2, #646465); }
 .overlay > .panel input:focus,
 .overlay > .panel select:focus,
 .overlay > .panel textarea:focus {
@@ -188,7 +188,7 @@
 .overlay > .panel .btn-pequeno,
 .overlay > .panel .btn-ver-guia,
 .overlay > .panel .gm-btn {
-  background: rgba(0, 0, 0, .35);
+  background: rgba(0, 0, 0, calc(.35 * var(--ds-hundir, 1)));
   border: 1px solid var(--hud-borde);
   color: var(--hud-texto);
   border-radius: 8px;
@@ -197,7 +197,7 @@
 .overlay > .panel .btn-pequeno:hover,
 .overlay > .panel .btn-ver-guia:hover,
 .overlay > .panel .gm-btn:hover {
-  background: rgba(0, 0, 0, .35);
+  background: rgba(0, 0, 0, calc(.35 * var(--ds-hundir, 1)));
   border-color: var(--hud-cian);
   color: var(--hud-cian-f);
 }
@@ -205,7 +205,7 @@
 .overlay > .panel .btn-guardar-config,
 .overlay > .panel .gm-btn-azul {
   background: linear-gradient(180deg, rgba(142, 142, 147, .28), rgba(142, 142, 147, .14));
-  color: #e6fdff;
+  color: var(--ds-texto, #e6fdff);
   border: 1px solid var(--hud-cian) !important;
   border-radius: 8px;
   font-weight: 600;
@@ -221,10 +221,10 @@
 .overlay > .panel .btn-delete {
   background: rgba(239, 68, 68, .14);
   border: 1px solid rgba(239, 68, 68, .6);
-  color: #fca5a5;
+  color: color-mix(in srgb, #fca5a5, var(--ds-texto, #fff) var(--ds-mezcla, 0%));
   border-radius: 8px;
 }
-.overlay > .panel .btn-delete:hover { background: rgba(239, 68, 68, .24); border-color: #ef4444; color: #fff; }
+.overlay > .panel .btn-delete:hover { background: rgba(239, 68, 68, .24); border-color: #ef4444; color: var(--ds-texto, #fff); }
 
 /* ---- Pies de modal ---- */
 .overlay > .panel .footer-integracion,
@@ -239,12 +239,12 @@
 .overlay > .panel .estado-integracion {
   border-radius: 10px;
   border: 1px solid var(--hud-borde);
-  background: rgba(0, 0, 0, .35);
+  background: rgba(0, 0, 0, calc(.35 * var(--ds-hundir, 1)));
 }
 .overlay > .panel .seccion-integracion + .seccion-integracion { border-top-color: var(--hud-borde); }
 
 /* ---- Menú lateral de Configuración ---- */
-.overlay > .panel .cfg-menu { border-right-color: var(--hud-borde); background: rgba(0, 0, 0, .22); }
+.overlay > .panel .cfg-menu { border-right-color: var(--hud-borde); background: rgba(0, 0, 0, calc(.22 * var(--ds-hundir, 1))); }
 .overlay > .panel .cfg-menu-item { color: var(--hud-sub); }
 .overlay > .panel .cfg-menu-item:hover { background: rgba(142, 142, 147, .06); color: var(--hud-texto); }
 .overlay > .panel .cfg-menu-item.activo {
@@ -268,7 +268,7 @@
 .overlay > .panel .cfg-menu-lista .cfg-menu-titulo:first-child { margin-top: 0; }
 
 /* Tarjetas: misma estética que las del teléfono */
-.overlay > .panel .cfg-card { border-color: var(--hud-borde); background: rgba(0, 0, 0, .28); border-radius: 12px; }
+.overlay > .panel .cfg-card { border-color: var(--hud-borde); background: rgba(0, 0, 0, calc(.28 * var(--ds-hundir, 1))); border-radius: 12px; }
 .overlay > .panel .cfg-card-head { border-bottom-color: var(--hud-borde); }
 .overlay > .panel .cfg-card-icon { color: var(--hud-cian-f); background: rgba(142, 142, 147, .08); border-color: var(--hud-borde-f); }
 .overlay > .panel .cfg-seccion-head { border-bottom-color: var(--hud-borde); }
@@ -278,6 +278,6 @@
 .ia-proximos { display: flex; flex-wrap: wrap; gap: 6px; }
 .ia-chip {
   padding: 4px 10px; border-radius: 100px; border: 1px dashed var(--hud-borde); color: var(--hud-sub);
-  font-size: 11.5px; background: rgba(0, 0, 0, .25);
+  font-size: 11.5px; background: rgba(0, 0, 0, calc(.25 * var(--ds-hundir, 1)));
 }
 .overlay > .panel .cfg-seccion[data-seccion="ia"] .cfg-card + .cfg-card { margin-top: 14px; }

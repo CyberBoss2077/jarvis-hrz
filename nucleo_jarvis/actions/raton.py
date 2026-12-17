@@ -412,9 +412,24 @@ def _hacer(accion, objetivo, en, args, log, cancelado) -> tuple[bool, str]:
                     if c is None:
                         return False, f"no encontré «{en}» en la ventana activa"
                     clic_en(c)
+                    from actions.text_input import campo_corto
+                    if campo_corto(c=c):     # campo de una línea (Fuente, Tamaño…): si el foco se fue, la 1.ª tecla caía en el doc («omic Sans MS»)
+                        time.sleep(0.25)
+                        if not campo_corto():
+                            return False, f"no escribí: el foco no quedó en «{en}» (menú cerrado u otra ventana)"
                 time.sleep(0.15)
             if args.get("reemplazar"):
+                from actions.text_input import campo_corto, _pegar
+                time.sleep(0.25)         # Docs abre su desplegable tarde: sin esto se comía las primeras letras («orgia»)
+                if not campo_corto():    # Ctrl+A fuera de un campo de una línea selecciona TODO el documento
+                    return False, f"no reemplacé: el foco no quedó en un campo de una línea{f' ({en})' if en else ''}"
                 tecla("ctrl+a")          # campos con valor (tamaño de fuente «11» → «10», no «1110»)
+                if not _pegar(objetivo):  # de golpe: teclear letra a letra perdía caracteres en Docs
+                    escribir(objetivo)
+                time.sleep(0.15)
+                if not _quedo(objetivo):
+                    return False, f"escribí «{objetivo}» pero el campo no lo muestra; revisa antes de seguir"
+                return True, f"puse «{objetivo}»" + (f" en {en}" if en else "")
             escribir(objetivo)
         return True, f"escribí «{objetivo}»" + (f" en {en}" if en else "")
     if accion in ("clic", "doble_clic", "clic_derecho"):

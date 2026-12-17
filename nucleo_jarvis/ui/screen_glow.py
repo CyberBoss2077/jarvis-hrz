@@ -52,6 +52,7 @@ Decisiones que importan
 
 from __future__ import annotations
 
+import colorsys
 import ctypes
 import math
 import threading
@@ -177,6 +178,7 @@ _DEF_TEMAS = {
     "magenta":   (310, 95, 58),
     "rosa":      (342, 95, 74),
     "rojo":      (4, 88, 54),
+    "coral":     (11, 100, 68),
     "naranja":   (30, 95, 54),
     "oro":       (52, 95, 52),
     "lima":      (82, 85, 52),
@@ -217,12 +219,24 @@ def _hsl(h: float, s: float, l: float) -> tuple:
     return (round((r + m) * 255), round((g + m) * 255), round((b + m) * 255))
 
 
+def _hsl_de_hex(clave: str):
+    """(tono, saturación, luz) de un acento personalizado '#rrggbb', o None."""
+    if len(clave) != 7 or clave[0] != "#":
+        return None
+    try:
+        r, g, b = (int(clave[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    except ValueError:
+        return None
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    return h * 360, s * 100, l * 100
+
+
 def _tema_configurado() -> str:
     """Tema de esfera elegido en Configuración (misma clave que usa la interfaz)."""
     try:
         from config.paths import read_config
         clave = str((read_config() or {}).get("sphere_theme") or "").strip().lower()
-        if clave in _DEF_TEMAS:
+        if clave in _DEF_TEMAS or _hsl_de_hex(clave):
             return clave
     except Exception:
         pass
@@ -236,9 +250,9 @@ def colores_tema(clave: str = "") -> tuple:
     en temas_esfera.js es el mismo tono con más luz. Usar esa pareja hace que el
     barrido de la aurora se lea como la misma luz que emite la esfera.
     """
-    if not clave or clave not in _DEF_TEMAS:
+    if clave not in _DEF_TEMAS and not _hsl_de_hex(clave):
         clave = _tema_configurado()
-    h, s, l = _DEF_TEMAS[clave]
+    h, s, l = _DEF_TEMAS.get(clave) or _hsl_de_hex(clave)
     base = _hsl(h, s, l)
     brillo = _hsl(h, s * 0.88, min(90.0, l + 14))
     return base, brillo
@@ -440,7 +454,7 @@ class AuroraPantalla:
         if not self._disponible:
             return False
         with self._lock:
-            self._tema = tema if tema in _DEF_TEMAS else ""
+            self._tema = tema if tema in _DEF_TEMAS or _hsl_de_hex(str(tema)) else ""
             self._pedido_ts = time.monotonic()
             self._encendido.set()
             self._asegurar_hilo()

@@ -132,8 +132,9 @@ class Sesion:
             except Exception:
                 pass
         # 4-nov-2026: el servidor empezó a cerrar con «1007 Thinking budget is not supported for this model» en
-        # cada conexión (VIERNES oía «Viernes» pero nunca conectaba). Si lo rechaza una vez, no se vuelve a enviar.
-        if self._con_thinking:
+        # cada conexión (VIERNES oía «Viernes» pero nunca conectaba). Solo los 2.5 admiten presupuesto; si aun así
+        # lo rechaza una vez, no se vuelve a enviar.
+        if self._con_thinking and "2.5" in str(c.get("modelo", "")):
             try:
                 kw["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
             except Exception:

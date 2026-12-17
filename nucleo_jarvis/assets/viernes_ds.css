@@ -1,0 +1,936 @@
+/* ============================================================
+   VIERNES · sistema de diseño (fases 1 y 2)
+   Capa encima de interfaz_nueva.css: no la reemplaza. Todo cuelga de
+   `html.ds`, así el tema «Clásico» (Configuración > Apariencia) quita la
+   clase y la interfaz vuelve a verse como antes, sin tocar nada más.
+
+   El ACENTO es el color de la esfera: temas_esfera.js escribe
+   --jarvis-base («r, g, b») y --jarvis-on (texto legible encima). No hay
+   otro selector de color para lo mismo.
+
+   Los colores de ESTADO (procesando, escribiendo, error) no dependen del
+   acento: comunican algo y deben leerse igual con cualquier tema.
+   ============================================================ */
+
+html.ds {
+  /* Superficies grafito, de la más profunda a la más elevada */
+  --ds-bg: #0f0f11;
+  --ds-s1: #141416;
+  --ds-s2: #19191c;
+  --ds-s3: #222226;
+  --ds-s4: #2b2b30;
+  --ds-borde: #26262b;
+  --ds-borde-2: #34343a;
+  --ds-texto: #ececef;
+  --ds-texto-2: #a3a3ad;
+  --ds-texto-3: #74747e;
+
+  /* Acento = color de la esfera (cian si todavía no cargó el tema) */
+  --ds-acento: rgb(var(--jarvis-base, 0, 255, 255));
+  --ds-acento-suave: rgba(var(--jarvis-base, 0, 255, 255), 0.13);
+  --ds-acento-borde: rgba(var(--jarvis-base, 0, 255, 255), 0.42);
+  --ds-acento-texto: color-mix(in srgb, var(--ds-acento), var(--ds-texto) var(--ds-mezcla, 0%));
+  --ds-sobre-acento: var(--jarvis-on, #101012);
+
+  /* Estados fijos */
+  --ds-ok: #3ccf8e;
+  --ds-aviso: #f5b83d;
+  --ds-error: #f0605d;
+
+  --ds-r-sm: 6px;
+  --ds-r-md: 10px;
+  --ds-r-lg: 14px;
+  --ds-sombra: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --ds-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ds-font-chat: var(--ds-font);
+  --ds-chat-size: 14px;
+
+  /* Las variables antiguas apuntan a las nuevas: así los ~10 000 renglones
+     de interfaz_nueva.css heredan la paleta sin reescribirse. */
+  --bg: var(--ds-bg);
+  --panel: var(--ds-s2);
+  --surface: var(--ds-s2);
+  --surface-hover: var(--ds-s3);
+  --surface-active: var(--ds-s4);
+  --border: var(--ds-borde);
+  --border-light: var(--ds-borde-2);
+  --border-bright: #45454c;
+  --text: var(--ds-texto);
+  --text-secondary: var(--ds-texto-2);
+  --text-muted: var(--ds-texto-3);
+  --accent: var(--ds-acento);
+  --blur: 0px;               /* sin vidrio esmerilado: paneles sólidos */
+  --radius: var(--ds-r-lg);
+  --radius-md: var(--ds-r-md);
+  --radius-sm: var(--ds-r-sm);
+}
+
+html.ds body,
+html.ds button,
+html.ds input,
+html.ds select,
+html.ds textarea { font-family: var(--ds-font); }
+
+/* ---- Fondo: liso, cuadrícula, puntos o imagen ---- */
+html.ds { background: var(--ds-bg); }
+html.ds body { background: transparent; }
+html.ds body::after { display: none; }
+html.ds body::before { background-image: none; z-index: -1; }
+html.ds[data-ds-fondo="cuadricula"] body::before {
+  background-image:
+    linear-gradient(rgba(var(--tinta, 255,255,255), 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--tinta, 255,255,255), 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+html.ds[data-ds-fondo="puntos"] body::before {
+  background-image: radial-gradient(rgba(var(--tinta, 255,255,255), 0.14) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+html.ds[data-ds-fondo="imagen"] body::before {
+  inset: -48px;   /* margen para que el desenfoque no deje bordes claros */
+  filter: blur(var(--ds-blur));
+  background: linear-gradient(color-mix(in srgb, var(--ds-bg) var(--ds-velo), transparent) 0 0),
+              var(--ds-fondo-img) center / cover no-repeat;
+}
+html.ds[data-ds-fondo="imagen"] :is(.header, .area-entrada) { background: color-mix(in srgb, var(--ds-bg) 72%, transparent); }
+html.ds[data-ds-fondo="imagen"] :is(.sidebar, .sidebar-contenido, .sidebar-iconos) { background: color-mix(in srgb, var(--ds-s1) 82%, transparent); }
+
+/* Foco visible con el acento, para teclado */
+html.ds :focus-visible {
+  outline: 2px solid var(--ds-acento);
+  outline-offset: 2px;
+}
+
+/* Barras de desplazamiento discretas */
+html.ds ::-webkit-scrollbar { width: 8px; height: 8px; }
+html.ds ::-webkit-scrollbar-track { background: transparent; }
+html.ds ::-webkit-scrollbar-thumb { background: var(--ds-s4); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+html.ds ::-webkit-scrollbar-thumb:hover { background-color: #3a3a40; }
+
+/* ============ SHELL: barra lateral ============ */
+html.ds .sidebar,
+html.ds .sidebar-contenido {
+  background: var(--ds-s1);
+  border-right: 1px solid var(--ds-borde);
+}
+html.ds .sidebar-icono {
+  /* Los iconos traen colores sueltos en línea (WhatsApp verde, etc.): se
+     unifican en gris y el acento marca dónde estás. */
+  color: var(--ds-texto-2) !important;
+  border-radius: var(--ds-r-md);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+html.ds .sidebar-icono:hover { background: var(--ds-s3); color: var(--ds-texto) !important; }
+html.ds .sidebar-icono.active {
+  background: var(--ds-acento-suave);
+  color: var(--ds-acento-texto) !important;
+}
+html.ds .sidebar-separador { background: var(--ds-borde); margin: 6px 12px; }
+
+/* ============ SHELL: cabecera ============ */
+html.ds .header {
+  background: var(--ds-bg);
+  border-bottom: 1px solid var(--ds-borde);
+  padding: 12px 24px;
+}
+html.ds .header-version {
+  background: var(--ds-s3);
+  border: 1px solid var(--ds-borde-2);
+  color: var(--ds-texto-2);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* ============ ESFERA: rótulo de estado ============
+   Se quita el neón del texto pero se conservan los colores por estado
+   (procesando ámbar, escribiendo rojo…) que define interfaz.html. */
+html.ds .jhrz-estado {
+  text-shadow: none;
+  background: rgba(20, 20, 22, 0.82);
+  border: 1px solid var(--ds-borde-2);
+  border-radius: 999px;
+  letter-spacing: 2.5px;
+  font-size: 12px !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.ds body.modo-pensando .jhrz-estado { text-shadow: none; border-color: rgba(255, 196, 0, 0.55); background: rgba(40, 30, 0, 0.85); }
+html.ds body.modo-escribiendo .jhrz-estado { text-shadow: none; border-color: rgba(255, 70, 70, 0.6); background: rgba(48, 6, 6, 0.85); }
+
+/* ============ CHAT ============ */
+html.ds .contenedor-chat { padding: 28px clamp(16px, 4vw, 48px); gap: 18px; }
+html.ds .mensaje-contenido {
+  font-family: var(--ds-font-chat);
+  font-size: var(--ds-chat-size);
+  line-height: 1.65;
+}
+html.ds .mensaje.asistente .mensaje-contenido {
+  background: var(--ds-s2);
+  border: 1px solid var(--ds-borde);
+  color: var(--ds-texto);
+}
+html.ds .mensaje.usuario .mensaje-contenido {
+  background: var(--ds-s4);
+  border: 1px solid var(--ds-borde-2);
+  color: var(--ds-texto);
+}
+html.ds .mensaje.usuario .mensaje-enlace { color: var(--ds-acento-texto); }
+html.ds .mensaje.usuario .mensaje-avatar { background: var(--ds-s3); border-color: var(--ds-borde-2); }
+html.ds .mensaje.sistema .mensaje-contenido {
+  background: transparent;
+  border: 1px dashed var(--ds-borde-2);
+  color: var(--ds-texto-3);
+}
+
+html.ds .area-entrada {
+  background: var(--ds-bg);
+  border-top: 1px solid var(--ds-borde);
+  padding: 14px clamp(16px, 4vw, 48px) 18px;
+}
+html.ds #userInput {
+  background: var(--ds-s1);
+  border: 1px solid var(--ds-borde-2);
+  font-family: var(--ds-font-chat);
+  font-size: var(--ds-chat-size);
+}
+html.ds #userInput:focus {
+  border-color: var(--ds-acento-borde);
+  box-shadow: 0 0 0 3px var(--ds-acento-suave);
+}
+html.ds #attachImgBtn,
+html.ds .btn-volver-esfera {
+  background: var(--ds-s2);
+  border: 1px solid var(--ds-borde-2);
+  color: var(--ds-texto-2);
+}
+html.ds #attachImgBtn:hover,
+html.ds .btn-volver-esfera:hover { background: var(--ds-s3); color: var(--ds-texto); transform: none; }
+html.ds #sendBtn:not(.modo-parar) {
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
+}
+html.ds #sendBtn:not(.modo-parar):hover { transform: none; box-shadow: none; filter: brightness(1.08); }
+
+/* ============ PANELES Y MODALES ============ */
+html.ds .overlay {
+  background: rgba(6, 6, 8, 0.62);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+html.ds .panel {
+  background: var(--ds-s1);
+  border: 1px solid var(--ds-borde-2);
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-sombra);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.ds .panel-cabecera { border-bottom: 1px solid var(--ds-borde); padding: 16px 24px; }
+html.ds .panel-cabecera h2 { font-size: 15px; font-weight: 600; color: var(--ds-texto); }
+
+/* modales.css viste los modales como HUD (esquinas, mono, brillo). Dentro de
+   la capa ds se reasignan sus variables y se apagan los adornos. Teléfono,
+   WhatsApp y la red neuronal conservan su estética propia. */
+html.ds .overlay > .panel {
+  --hud-borde: var(--ds-borde);
+  --hud-borde-f: var(--ds-borde-2);
+  --hud-cian: var(--ds-acento-texto);
+  --hud-cian-f: var(--ds-acento-texto);
+  --hud-texto: var(--ds-texto);
+  --hud-sub: var(--ds-texto-2);
+  --hud-fondo: var(--ds-s1);
+  --hud-cab: var(--ds-s1);
+  --hud-mono: var(--ds-font);
+  --surface: var(--ds-s2);
+  --surface-hover: var(--ds-s3);
+  --surface-active: var(--ds-s4);
+  --border: var(--ds-borde);
+  --border-light: var(--ds-borde-2);
+  --text: var(--ds-texto);
+  --text-secondary: var(--ds-texto-2);
+  --text-muted: var(--ds-texto-3);
+  --accent: var(--ds-acento);
+  --panel: var(--ds-s1);
+}
+html.ds .overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro) {
+  background: var(--ds-s1);
+  border-color: var(--ds-borde-2);
+  box-shadow: var(--ds-sombra);
+}
+html.ds .overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro)::before,
+html.ds .overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro)::after { display: none; }
+html.ds .overlay > .panel .panel-cabecera,
+html.ds .overlay > .panel .footer-integracion,
+html.ds .overlay > .panel .panel-config-footer,
+html.ds .overlay > .panel .guia-footer,
+html.ds .overlay > .panel .api-keys-pie { background: var(--ds-s1); border-color: var(--ds-borde); }
+html.ds .overlay > .panel .cab-icono,
+html.ds .overlay > .panel .guia-cabecera-icono { background: var(--ds-s3); border-color: var(--ds-borde-2); box-shadow: none; }
+html.ds .overlay > .panel .panel-cerrar:hover { box-shadow: none; color: var(--ds-texto); border-color: var(--ds-borde-2); background: var(--ds-s3); }
+html.ds .overlay > .panel .seccion-titulo,
+html.ds .overlay > .panel .guia-indice-titulo,
+html.ds .overlay > .panel .hud-titulo,
+html.ds .overlay > .panel .cfg-menu-titulo { letter-spacing: 0.08em; color: var(--ds-texto-3); font-size: 10.5px; }
+html.ds .overlay > .panel .cfg-seccion-titulo { letter-spacing: 0; text-transform: none; font-size: 19px; color: var(--ds-texto); }
+html.ds .overlay > .panel .cfg-card-titulos h3,
+html.ds .panel-cuerpo .cfg-card-titulos h3 { text-transform: none; letter-spacing: 0; color: var(--ds-texto); font-size: 13.5px; margin: 0; }
+html.ds .overlay > .panel .cfg-menu-item.activo { background: var(--ds-s3); color: var(--ds-texto); box-shadow: none; }
+html.ds .overlay > .panel .cfg-menu-item.activo::before { box-shadow: none; }
+html.ds .overlay > .panel .cfg-card { background: var(--ds-s2); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds .overlay > .panel .cfg-card-icon { background: var(--ds-acento-suave); border-color: transparent; }
+html.ds .overlay > .panel input:focus,
+html.ds .overlay > .panel select:focus,
+html.ds .overlay > .panel textarea:focus { box-shadow: 0 0 0 3px var(--ds-acento-suave); }
+html.ds .overlay > .panel input[type="checkbox"],
+html.ds .overlay > .panel input[type="radio"],
+html.ds .overlay > .panel input[type="range"] { accent-color: var(--ds-acento); }
+html.ds .overlay > .panel .btn-cancel:hover,
+html.ds .overlay > .panel .btn-pequeno:hover,
+html.ds .overlay > .panel .gm-btn:hover { background: var(--ds-s3); color: var(--ds-texto); border-color: var(--ds-borde-2); }
+html.ds .overlay > .panel .btn-guardar-config,
+html.ds .overlay > .panel .gm-btn-azul {
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
+  border: 1px solid transparent !important;
+  box-shadow: none;
+  letter-spacing: 0;
+}
+html.ds .overlay > .panel .btn-guardar-config:hover,
+html.ds .overlay > .panel .gm-btn-azul:hover { box-shadow: none; filter: brightness(1.08); }
+
+/* Botones genéricos */
+html.ds .btn-guardar-config {
+  background: var(--ds-acento);
+  color: var(--ds-sobre-acento);
+  border-radius: var(--ds-r-sm);
+}
+html.ds .btn-guardar-config:hover { opacity: 1; box-shadow: none; filter: brightness(1.08); }
+html.ds .btn-cancel {
+  background: var(--ds-s3);
+  border: 1px solid var(--ds-borde-2);
+}
+html.ds .btn-cancel:hover { background: var(--ds-s4); }
+
+/* Campos */
+html.ds .grupo-config input[type="text"],
+html.ds .grupo-config input[type="email"],
+html.ds .grupo-config input[type="password"],
+html.ds .grupo-config input[type="date"],
+html.ds .grupo-config input[type="time"],
+html.ds .grupo-config select,
+html.ds .grupo-config textarea {
+  background-color: var(--ds-bg);
+  border: 1px solid var(--ds-borde-2);
+  border-radius: var(--ds-r-sm);
+}
+html.ds .grupo-config input:focus,
+html.ds .grupo-config select:focus,
+html.ds .grupo-config textarea:focus {
+  border-color: var(--ds-acento-borde);
+  box-shadow: 0 0 0 3px var(--ds-acento-suave);
+}
+html.ds .grupo-config select option { background: var(--ds-s2); }
+
+/* Interruptores: el acento marca «activado» */
+html.ds .rec-switch-slider { background: var(--ds-s4); }
+html.ds .rec-switch input:checked + .rec-switch-slider { background: var(--ds-acento); }
+html.ds .rec-switch input:checked + .rec-switch-slider::before { background: var(--ds-sobre-acento); }
+html.ds .rec-switch input:focus-visible + .rec-switch-slider { outline: 2px solid var(--ds-acento); outline-offset: 2px; }
+
+/* ============ CONFIGURACIÓN ============ */
+html.ds .cfg-menu {
+  background: var(--ds-bg);
+  border-right: 1px solid var(--ds-borde);
+  padding: 16px 12px;
+}
+html.ds .cfg-menu-cuenta { background: var(--ds-s2); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds .cfg-menu-titulo { color: var(--ds-texto-3); padding-top: 10px; }
+html.ds .cfg-menu-item { color: var(--ds-texto-2); border-radius: var(--ds-r-sm); padding: 9px 12px; }
+html.ds .cfg-menu-item:hover { background: var(--ds-s2); color: var(--ds-texto); }
+html.ds .cfg-menu-item.activo { background: var(--ds-s3); color: var(--ds-texto); }
+html.ds .cfg-menu-item.activo svg { color: var(--ds-acento-texto); }
+html.ds .cfg-menu-item.activo::before { background: var(--ds-acento); }
+html.ds .cfg-menu-item:focus-visible { outline: 2px solid var(--ds-acento); outline-offset: -2px; }
+html.ds .cfg-menu-item-peligro.activo svg { color: var(--ds-error); }
+html.ds .cfg-menu-item-peligro.activo::before { background: var(--ds-error); }
+
+html.ds .cfg-contenido { padding: 24px 28px; }
+html.ds .cfg-seccion-titulo { font-size: 18px; font-weight: 600; color: var(--ds-texto); }
+html.ds .cfg-seccion-desc { color: var(--ds-texto-2); }
+html.ds .cfg-card {
+  background: var(--ds-s2);
+  border: 1px solid var(--ds-borde);
+  border-radius: var(--ds-r-md);
+  margin-bottom: 16px;
+}
+html.ds .cfg-card-head { background: transparent; border-bottom: 1px solid var(--ds-borde); padding: 14px 16px; }
+html.ds .cfg-card-icon {
+  background: var(--ds-acento-suave);
+  border: 1px solid transparent;
+  color: var(--ds-acento-texto);
+  border-radius: var(--ds-r-sm);
+}
+html.ds .cfg-card-body { padding: 16px; }
+html.ds .cfg-card-titulos h3 { font-size: 13.5px; }
+
+/* ============================================================
+   FASE 2 · coherencia dentro de Configuración
+   Solo restiliza piezas que ya existen (mismos ids y clases que usa el
+   script). Quita los azules/cian/gris sueltos de interfaz_nueva.css y los
+   pasa al acento de la esfera; los estados de peligro siguen en rojo.
+   ============================================================ */
+
+/* Jerarquía: sección > tarjeta > filas separadas por una línea fina */
+html.ds .cfg-seccion-head { margin-bottom: 18px; }
+html.ds .cfg-seccion-desc { font-size: 12.5px; line-height: 1.55; margin-top: 4px; }
+html.ds .cfg-card-titulos p { color: var(--ds-texto-3); font-size: 12px; line-height: 1.5; }
+html.ds .cfg-card-body > .cfg-fila + .cfg-fila,
+html.ds .cfg-card-body > .grupo-config + .cfg-fila,
+html.ds .cfg-card-body > .cfg-fila + .grupo-config {
+  border-top: 1px solid var(--ds-borde);
+  padding-top: 14px;
+}
+html.ds .cfg-fila-top > label:first-child { color: var(--ds-texto); font-size: 13px; font-weight: 500; }
+html.ds .cfg-fila small,
+html.ds .grupo-config small { color: var(--ds-texto-3); line-height: 1.5; }
+html.ds .cfg-card-body .grupo-config label { color: var(--ds-texto-2); }
+html.ds .cfg-divisor { background: var(--ds-borde); }
+
+/* Botones secundarios: neutros, el acento solo aparece al pasar el ratón.
+   (Escuchar muestra, Agregar, Ver uso, Buscar actualización, widget…) */
+html.ds .btn-secundario,
+html.ds .btn-agregar-chip,
+html.ds .btn-ir-widget,
+html.ds .ubic-btn,
+html.ds .cfg-upd-btn {
+  background: var(--ds-s3);
+  border: 1px solid var(--ds-borde-2);
+  color: var(--ds-texto);
+  border-radius: var(--ds-r-sm);
+  box-shadow: none;
+}
+html.ds .btn-secundario:hover:not(:disabled),
+html.ds .btn-agregar-chip:hover:not(:disabled),
+html.ds .btn-ir-widget:hover,
+html.ds .ubic-btn:hover:not(:disabled),
+html.ds .cfg-upd-btn:hover:not(:disabled) {
+  background: var(--ds-s4);
+  border-color: var(--ds-acento-borde);
+  color: var(--ds-texto);
+  box-shadow: none;
+}
+html.ds .btn-agregar-chip:focus-visible,
+html.ds .cfg-upd-btn:focus-visible,
+html.ds .wd-op:focus-visible { outline: 2px solid var(--ds-acento); outline-offset: 2px; }
+/* Acción principal de la fila: rellena con el acento */
+html.ds .ubic-btn-primario,
+html.ds .cfg-upd-btn-primario {
+  background: var(--ds-acento);
+  border-color: transparent;
+  color: var(--ds-sobre-acento);
+  font-weight: 600;
+}
+html.ds .ubic-btn-primario:hover:not(:disabled),
+html.ds .cfg-upd-btn-primario:hover:not(:disabled) {
+  background: var(--ds-acento);
+  border-color: transparent;
+  color: var(--ds-sobre-acento);
+  filter: brightness(1.08);
+}
+/* Borrar ubicación: apagado hasta que lo apuntas, como antes */
+html.ds .ubic-btn-peligro { background: transparent; color: var(--ds-texto-2); }
+html.ds .ubic-btn-peligro:hover:not(:disabled) {
+  background: rgba(240, 96, 93, 0.10);
+  border-color: rgba(240, 96, 93, 0.45);
+  color: var(--ds-error);
+}
+
+/* Proveedores de IA: filas tipo lista, el icono de marca conserva su color */
+html.ds .tarjeta-api {
+  background: var(--ds-s1);
+  border: 1px solid var(--ds-borde);
+  border-radius: var(--ds-r-md);
+}
+html.ds .tarjeta-api:hover { background: var(--ds-s3); border-color: var(--ds-borde-2); }
+html.ds .tarjeta-api:active { transform: none; }
+html.ds .tarjeta-api-sub { color: var(--ds-texto-3); }
+html.ds .tarjeta-api-flecha { color: var(--ds-texto-3); }
+html.ds .tarjeta-api:hover .tarjeta-api-flecha { color: var(--ds-texto); }
+
+/* Uso de los modelos */
+html.ds .uso-prov { background: var(--ds-s1); border-color: var(--ds-borde); border-radius: var(--ds-r-sm); }
+html.ds .uso-barra { background: var(--ds-s4); }
+html.ds .uso-barra i { background: var(--ds-acento); }
+
+/* Formas de tratamiento */
+html.ds .honorifico-chip {
+  background: var(--ds-acento-suave);
+  border-color: var(--ds-acento-borde);
+  color: var(--ds-texto);
+}
+html.ds .honorifico-chip.es-default { background: var(--ds-s3); border-color: var(--ds-borde-2); color: var(--ds-texto-2); }
+html.ds .honorifico-chip-quitar:hover { background: rgba(240, 96, 93, 0.25); color: var(--ds-error); }
+html.ds .honorifico-agregar input { background: var(--ds-bg); border-color: var(--ds-borde-2); }
+html.ds .honorifico-agregar input:focus { border-color: var(--ds-acento-borde); box-shadow: 0 0 0 3px var(--ds-acento-suave); }
+
+/* Ubicación */
+html.ds .ubic-resumen { background: var(--ds-s1); border-color: var(--ds-borde); border-left-color: var(--ds-acento); }
+html.ds .ubic-resumen.vacia { border-left-color: var(--ds-borde-2); }
+
+/* Sonidos de aviso */
+html.ds .sonido-fila + .sonido-fila { border-top-color: var(--ds-borde); }
+html.ds .sonido-icono { background: var(--ds-s3); border-color: var(--ds-borde-2); color: var(--ds-texto-2); }
+html.ds .sonido-controles select { background-color: var(--ds-bg); border-color: var(--ds-borde-2); }
+html.ds .sonido-controles select:focus { border-color: var(--ds-acento-borde); }
+html.ds .sonido-controles select option { background: var(--ds-s2); }
+
+/* Color de la esfera y diseño del widget: el elegido se marca con el acento */
+html.ds .tema-opcion.activo { box-shadow: 0 0 0 2px var(--ds-bg), 0 0 0 4px var(--ds-texto); }
+html.ds .wd-op { background: var(--ds-s1); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds .wd-op:hover { background: var(--ds-s3); border-color: var(--ds-borde-2); }
+html.ds .wd-op.activo,
+html.ds .wd-op[aria-checked="true"] {
+  background: var(--ds-acento-suave);
+  border-color: var(--ds-acento-borde);
+  color: var(--ds-texto);
+}
+
+/* Cuenta: suscripción y actualizaciones */
+html.ds .cfg-sub-barra { background: var(--ds-s4); }
+html.ds .cfg-sub-barra-fill { background: var(--ds-acento); box-shadow: none; }
+html.ds .cfg-sub-label { color: var(--ds-texto-3); }
+html.ds .cfg-upd-fila { background: var(--ds-s2); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds .cfg-upd-ico { background: var(--ds-s3); border-color: var(--ds-borde-2); border-radius: var(--ds-r-sm); }
+html.ds .cfg-upd-etq { color: var(--ds-texto-3); }
+html.ds .cfg-upd-chip { background: var(--ds-s3); border-color: var(--ds-borde-2); }
+html.ds .cfg-upd-estado::before { background: var(--ds-ok); box-shadow: none; }
+html.ds .cfg-upd-fila.hay { background: var(--ds-s2); border-color: var(--ds-acento-borde); }
+html.ds .cfg-upd-fila.hay .cfg-upd-ico,
+html.ds .cfg-upd-fila.hay .cfg-upd-estado,
+html.ds .cfg-upd-chip-nueva { color: var(--ds-acento-texto); }
+html.ds .cfg-upd-fila.hay .cfg-upd-ico,
+html.ds .cfg-upd-chip-nueva { background: var(--ds-acento-suave); border-color: var(--ds-acento-borde); box-shadow: none; }
+html.ds .cfg-upd-fila.hay .cfg-upd-estado::before { background: var(--ds-acento); }
+html.ds .cfg-upd-fila.error .cfg-upd-estado::before { background: var(--ds-aviso); }
+
+/* Zona de peligro. La fase 1 la pintaba como cualquier tarjeta (icono y título
+   con el acento): aquí recupera el rojo, que es lo que avisa del borrado. */
+html.ds .overlay > .panel .cfg-card.cfg-card-peligro {
+  background: rgba(240, 96, 93, 0.04);
+  border-color: rgba(240, 96, 93, 0.30);
+}
+html.ds .overlay > .panel .cfg-card-peligro .cfg-card-head { border-bottom-color: rgba(240, 96, 93, 0.18); }
+html.ds .overlay > .panel .cfg-card-icon.cfg-icon-peligro {
+  background: rgba(240, 96, 93, 0.12);
+  border-color: rgba(240, 96, 93, 0.35);
+  color: var(--ds-error);
+}
+html.ds .overlay > .panel .cfg-card-peligro .cfg-card-titulos h3 { color: color-mix(in srgb, #f8a3a1, var(--ds-texto) var(--ds-mezcla, 0%)); }
+html.ds .cfg-peligro-acciones { border-top-color: rgba(240, 96, 93, 0.18); }
+html.ds .cfg-aviso-peligro { border-color: rgba(240, 96, 93, 0.30); background: rgba(240, 96, 93, 0.07); color: #f8a3a1; }
+html.ds .btn-peligro { border-color: rgba(240, 96, 93, 0.45); background: rgba(240, 96, 93, 0.10); color: var(--ds-error); }
+html.ds .btn-peligro:hover { background: rgba(240, 96, 93, 0.18); }
+
+/* ============================================================
+   FASE 1 · paneles de integración (Google, Telegram, GitHub, tareas,
+   recordatorios, clima, sismos, domótica) y acento en WhatsApp, teléfono
+   y cerebro. Solo viste lo que ya existe. Varias reglas de origen van con
+   #id (p. ej. #googleOverlay .gm-btn-azul): aquí se repite el id para
+   ganarles por especificidad. Verde/ámbar/rojo y los niveles de sismo,
+   UV o cielo comunican estado y se dejan como están.
+   ============================================================ */
+
+/* ---- Campos genéricos de los modales (no los de las tres ventanas propias) ---- */
+html.ds .overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro) :is(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input:not([type]), select, textarea) {
+  background-color: var(--ds-bg);
+  border-color: var(--ds-borde-2);
+  border-radius: var(--ds-r-sm);
+}
+html.ds .overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro) :is(input, textarea)::placeholder { color: var(--ds-texto-3); }
+html.ds .overlay > .panel:not(.panel-telefono):not(.panel-whatsapp):not(.panel-cerebro) :is(input, select, textarea):focus { border-color: var(--ds-acento-borde); }
+
+/* ---- Esqueleto común de integración ---- */
+html.ds .cab-textos h2 { color: var(--ds-texto); }
+html.ds .cab-textos p { color: var(--ds-texto-3); }
+html.ds .overlay > .panel .cab-icono { color: var(--ds-texto-2); }
+html.ds .estado-integracion,
+html.ds .info-capacidades { background: var(--ds-s2); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds .info-capacidades b { color: var(--ds-texto); }
+html.ds .seccion-integracion + .seccion-integracion { border-top-color: var(--ds-borde); }
+html.ds .panel-integracion .panel-cuerpo::-webkit-scrollbar-thumb { background: var(--ds-s4); }
+html.ds .nota-campo a { color: var(--ds-acento-texto); border-bottom-color: var(--ds-acento-borde); }
+html.ds .nota-campo a:hover { color: var(--ds-texto); border-bottom-color: var(--ds-texto); }
+html.ds .campo-secreto .ojito:hover { background: var(--ds-s3); }
+
+/* «Ver guía» y «Autorizar» eran azules: ahora secundarios neutros. El modo
+   «Desconectar» y el botón del bot de Telegram conservan verde/rojo. */
+html.ds .btn-ver-guia,
+html.ds .btn-autorizar:not(.modo-desconectar):not(:disabled) {
+  background: var(--ds-s3);
+  border-color: var(--ds-borde-2);
+  color: var(--ds-texto);
+}
+html.ds .btn-ver-guia:hover,
+html.ds .btn-autorizar:not(.modo-desconectar):not(:disabled):hover {
+  background: var(--ds-s4);
+  border-color: var(--ds-acento-borde);
+  color: var(--ds-texto);
+}
+html.ds .btn-ver-guia:active { background: var(--ds-s4); }
+html.ds .servicio-chip { background: var(--ds-s2); border-color: var(--ds-borde-2); }
+
+/* ---- Google ---- */
+html.ds #googleOverlay .gm-paso { background: var(--ds-s2); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds #googleOverlay .gm-btn { background: var(--ds-s3); border-color: var(--ds-borde-2); color: var(--ds-texto); }
+html.ds #googleOverlay .gm-btn:hover { background: var(--ds-s4); border-color: var(--ds-acento-borde); }
+html.ds #googleOverlay .gm-btn-azul,
+html.ds #googleOverlay .gm-btn-azul:hover { background: var(--ds-acento); border-color: transparent; color: var(--ds-sobre-acento); }
+html.ds #googleOverlay .gm-btn-azul:hover { filter: brightness(1.08); }
+html.ds #googleOverlay .gm-btn:focus-visible { outline-color: var(--ds-acento); }
+html.ds #googleOverlay .gm-btn-quitar:hover { border-color: rgba(240, 96, 93, 0.55); color: var(--ds-error); }
+html.ds #googleOverlay .gm-cuenta { background: var(--ds-s1); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds #googleOverlay .gm-cuenta-nombre { border-color: var(--ds-borde-2); }
+html.ds #googleOverlay .gm-cuenta-nombre:focus { border-color: var(--ds-acento-borde); box-shadow: 0 0 0 3px var(--ds-acento-suave); }
+html.ds #googleOverlay .gm-chip-principal { background: var(--ds-acento-suave); color: var(--ds-acento-texto); }
+html.ds #googleOverlay .gm-cal input { accent-color: var(--ds-acento); }
+
+/* ---- Tareas y recordatorios ---- */
+html.ds .tareas-tabs { background: var(--ds-s2); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+html.ds #tareasOverlay .tareas-tabs,
+html.ds #recordatoriosOverlay .tareas-tabs {
+  background: var(--ds-s2);
+  box-shadow: 0 -20px 0 var(--ds-s1), 0 8px 12px -8px rgba(0, 0, 0, 0.6);
+}
+html.ds .tareas-tab.activa,
+html.ds .rec-filtro.activo { background: var(--ds-s4); color: var(--ds-texto); box-shadow: inset 0 -2px 0 var(--ds-acento); }
+html.ds .rec-filtros { border-color: var(--ds-borde-2); }
+html.ds :is(#tareasLista, #recLista) .tarea-item { background: var(--ds-s2); border-color: var(--ds-borde); }
+html.ds :is(#tareasLista, #recLista) .tarea-item:hover { background: var(--ds-s3); border-color: var(--ds-borde-2); }
+html.ds :is(#tareasLista, #recLista) .tarea-btn:hover { background: var(--ds-s4); }
+html.ds .dia-chip { background: var(--ds-s2); border-color: var(--ds-borde-2); }
+html.ds .dia-chip:hover { border-color: var(--ds-acento-borde); color: var(--ds-texto); }
+html.ds .dia-chip.activo { background: var(--ds-acento); border-color: transparent; color: var(--ds-sobre-acento); }
+html.ds .dia-atajo:hover { background: var(--ds-s3); color: var(--ds-texto); }
+
+/* Selectores de fecha y hora: lo elegido lleva el acento (antes blanco) */
+html.ds .picker-trigger { background: var(--ds-bg); border-color: var(--ds-borde-2); }
+html.ds .picker-trigger:hover { background: var(--ds-s2); border-color: var(--ds-acento-borde); }
+html.ds .picker-trigger svg { color: var(--ds-texto-2); }
+html.ds .picker-pop { background: var(--ds-s2); border-color: var(--ds-borde-2); border-radius: var(--ds-r-lg); box-shadow: var(--ds-sombra); }
+html.ds :is(.cal-nav, .cal-hoy):hover,
+html.ds .cal-celda:hover:not(.vacia):not(.deshabilitado):not(.seleccionado),
+html.ds :is(.reloj-punto, .reloj-min-celda):hover { background: var(--ds-s4); color: var(--ds-texto); }
+html.ds .cal-celda.hoy { box-shadow: inset 0 0 0 1px var(--ds-acento-borde); }
+html.ds .cal-celda.seleccionado,
+html.ds .cal-celda.seleccionado:hover,
+html.ds .reloj-ampm-btn.activo,
+html.ds .reloj-punto.activo,
+html.ds .reloj-min-celda.activo { background: var(--ds-acento); border-color: transparent; color: var(--ds-sobre-acento); }
+html.ds .reloj-num.activo { background: var(--ds-acento-suave); color: var(--ds-acento-texto); }
+html.ds .reloj-centro,
+html.ds .reloj-manecilla { background: var(--ds-acento); }
+html.ds .reloj-esfera { background: var(--ds-s1); border-color: var(--ds-borde-2); }
+html.ds .reloj-min-celda { background: var(--ds-s1); border-color: var(--ds-borde); }
+
+/* ---- Piezas HUD de clima, sismos y domótica: grafito, sin halos ---- */
+html.ds .overlay > .panel .dom-tit { letter-spacing: 0.08em; color: var(--ds-texto-3); font-size: 10.5px; font-family: var(--ds-font); }
+html.ds .hud-chip { background: var(--ds-s2); border-color: var(--ds-borde-2); font-family: var(--ds-font); }
+html.ds .hud-chip-estado.on i,
+html.ds .hud-chip-estado.error i,
+html.ds .sis-vig > i,
+html.ds .dom-punto.vivo { box-shadow: none; }
+html.ds .hud-btn,
+html.ds .hud-btn-ico { background: var(--ds-s3); border-color: var(--ds-borde-2); border-radius: var(--ds-r-sm); }
+html.ds .hud-btn:hover:not(:disabled),
+html.ds .hud-btn-ico:hover { background: var(--ds-s4); border-color: var(--ds-acento-borde); color: var(--ds-texto); }
+html.ds .hud-btn-prim,
+html.ds .hud-btn-prim:hover:not(:disabled) {
+  background: var(--ds-acento);
+  border-color: transparent;
+  color: var(--ds-sobre-acento);
+  box-shadow: none;
+}
+html.ds .hud-btn-prim:hover:not(:disabled) { filter: brightness(1.08); }
+html.ds .dom-eq-acc .hud-btn-ico.peligro:hover { color: var(--ds-error); border-color: rgba(240, 96, 93, 0.55); }
+html.ds .overlay > .panel select.hud-select { background-color: var(--ds-bg); }
+html.ds .hud-switch-pista { background: var(--ds-s4); }
+html.ds .hud-switch input:checked + .hud-switch-pista { background: var(--ds-acento); border-color: transparent; box-shadow: none; }
+html.ds .hud-switch input:checked + .hud-switch-pista::after { background: var(--ds-sobre-acento); }
+html.ds .hud-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--ds-acento-suave); }
+html.ds .hud-recs li { background: var(--ds-s2); border-color: var(--ds-borde); border-left-color: var(--ds-acento); color: var(--ds-texto-2); }
+html.ds :is(.cl-bloque, .cl-met, .sis-bloque, .sis-met, .sis-filtro, .sis-vig, .dom-eq) { background: var(--ds-s2); border-color: var(--ds-borde); }
+html.ds :is(.cl-bloque, .sis-bloque, .dom-eq) { border-radius: var(--ds-r-md); }
+html.ds .sis-vig.on { background: var(--ds-acento-suave); border-color: var(--ds-acento-borde); box-shadow: none; }
+html.ds .sis-vig.off { border-color: rgba(245, 184, 61, 0.35); }
+
+/* El cielo y el nivel sísmico siguen tiñendo la tarjeta; solo cambia la base */
+html.ds .cl-actual {
+  background: radial-gradient(520px 260px at 85% 0%, var(--cielo), transparent 70%), var(--ds-s2);
+  border-color: var(--ds-borde-2);
+  box-shadow: none;
+}
+html.ds .sis-estado {
+  background: radial-gradient(360px 180px at 50% 0%, color-mix(in srgb, var(--nv) 18%, transparent), transparent 70%), var(--ds-s2);
+  border-color: var(--ds-borde-2);
+}
+html.ds .sis-estado::before { box-shadow: none; }
+html.ds .sis-estado-mag { text-shadow: none; }
+html.ds .cl-actual-ico { filter: none; }
+html.ds .cl-g-linea { filter: none; }
+html.ds .cl-g-punto { fill: var(--ds-s2); }
+html.ds .cl-barra i { box-shadow: none; }
+html.ds .cl-hora.ahora { background: var(--ds-acento-suave); box-shadow: inset 0 0 0 1px var(--ds-acento-borde); }
+html.ds .cl-dia.hoy { background: var(--ds-s3); }
+html.ds .cl-horas::-webkit-scrollbar-thumb { background: var(--ds-s4); }
+html.ds .cl-dia-rango b { border-color: var(--ds-s2); box-shadow: none; }
+html.ds .sis-r-yo { filter: none; }
+html.ds .sis-vacio { border-color: var(--ds-borde-2); }
+
+/* Domótica: encendido sigue en verde (estado), sin resplandor */
+html.ds .dom-eq-ico { background: var(--ds-s3); border-color: var(--ds-borde-2); }
+html.ds .dom-eq.on .dom-eq-ico { box-shadow: none; }
+html.ds .dom-switch input:checked + .hud-switch-pista { box-shadow: none; }
+html.ds .dom-eq-meta code { color: var(--ds-texto-2); }
+
+/* ---- WhatsApp, teléfono y cerebro: estética propia (marcos, mono, esquinas
+   HUD, verde de WhatsApp, colores de categorías); solo su gris de acento
+   pasa a ser el color de la esfera. ---- */
+html.ds .panel-whatsapp {
+  --wa-cian: var(--ds-acento);
+  --wa-cian-f: var(--ds-acento);
+  --wa-sel: var(--ds-acento-suave);
+  --wa-out: var(--ds-acento-suave);
+}
+html.ds .panel-telefono {
+  --t-cian: var(--ds-acento);
+  --t-cian-f: var(--ds-acento);
+}
+html.ds {
+  --cb-acento: var(--ds-acento);
+  --cb-acento-suave: rgba(var(--jarvis-base, 0, 255, 255), 0.10);
+  --cb-acento-borde: rgba(var(--jarvis-base, 0, 255, 255), 0.32);
+}
+
+/* ============ TAMAÑOS ============ */
+@media (min-width: 781px) and (max-width: 900px) {
+  html.ds .cfg-layout { grid-template-columns: 200px minmax(0, 1fr); }
+  html.ds .cfg-contenido { padding: 18px; }
+}
+/* ≤780px: interfaz_nueva.css pone el menú arriba en horizontal; aquí solo se
+   devuelve lo que la capa ds pisaría por especificidad. */
+@media (max-width: 780px) {
+  html.ds .cfg-menu { border-right: none; border-bottom: 1px solid var(--ds-borde); padding: 12px; }
+  html.ds .cfg-menu-item.activo::before { display: none; }
+  html.ds .cfg-contenido { padding: 16px; }
+}
+@media (max-width: 600px) {
+  html.ds .mensaje { max-width: 94%; }
+  html.ds .header { padding: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ds .sidebar-icono,
+  html.ds #sendBtn { transition: none; }
+}
+
+/* ============================================================
+   AJUSTES · inicio, buscador, apariencia, agentes y «Uso»
+   ============================================================ */
+html.ds .overlay > .panel-config { width: min(96vw, 1180px); height: min(94vh, 900px); }
+html.ds .cfg-buscar {
+  width: min(320px, 32vw); margin-right: 12px; padding: 8px 12px; font: inherit; font-size: 13px;
+  color: var(--ds-texto); background: var(--ds-bg); border: 1px solid var(--ds-borde-2); border-radius: var(--ds-r-sm);
+}
+.cfg-menu-item.sin-coincidencia { display: none; }
+
+.ini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; align-items: stretch; }
+.ini-grupo { background: var(--ds-s2); border: 1px solid var(--ds-borde); border-radius: var(--ds-r-lg); padding: 10px; }
+.ini-grupo h4 { margin: 4px 8px 8px; font-size: 11.5px; font-weight: 600; color: var(--ds-texto-2); }
+.ini-item {
+  display: flex; gap: 12px; align-items: center; width: 100%; padding: 9px 8px; text-align: left;
+  background: transparent; border: 0; border-radius: var(--ds-r-md); color: var(--ds-texto); cursor: pointer;
+}
+.ini-item:hover { background: var(--ds-s3); }
+.ini-ico { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 8px; background: var(--ds-s3); color: var(--ds-texto-2); }
+.ini-ico svg { width: 16px; height: 16px; }
+.ini-txt { display: flex; flex-direction: column; min-width: 0; }
+.ini-txt strong { font-size: 13px; font-weight: 600; }
+.ini-txt small { font-size: 12px; color: var(--ds-texto-2); }
+.ini-vacio { color: var(--ds-texto-2); }
+
+.ap-btn {
+  padding: 7px 14px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap;
+  color: var(--ds-texto); background: var(--ds-s3); border: 1px solid var(--ds-borde-2); border-radius: var(--ds-r-sm);
+}
+.ap-btn:hover:not(:disabled) { border-color: var(--ds-acento-borde); }
+.ap-btn:disabled { opacity: 0.4; cursor: default; }
+.ap-btn-primario { background: var(--ds-acento); color: var(--ds-sobre-acento); border-color: transparent; }
+.ap-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ap-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--ds-borde); margin-bottom: 18px; }
+.ap-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 2px; font: inherit; font-size: 13px; color: var(--ds-texto-2); cursor: pointer; }
+.ap-tabs button[aria-selected="true"] { color: var(--ds-texto); border-bottom-color: var(--ds-texto); }
+.ap-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 22px; align-items: start; }
+.ap-cols > [data-ap-panel] { min-width: 0; }
+.ap-vista { position: sticky; top: 0; }
+.ap-vista h4, .ap-card h4 { margin: 0 0 10px; font-size: 12.5px; font-weight: 600; color: var(--ds-texto); }
+.ap-card { background: var(--ds-s2); border: 1px solid var(--ds-borde); border-radius: var(--ds-r-lg); padding: 14px; margin-bottom: 14px; }
+.ap-card small { display: block; margin-top: 8px; font-size: 11.5px; color: var(--ds-texto-2); }
+.ap-temas, .ap-fuentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ap-tema, .ap-fuente {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; min-width: 0; font: inherit; font-size: 11.5px; text-align: left;
+  color: var(--ds-texto); background: var(--ds-bg); border: 1px solid var(--ds-borde); border-radius: var(--ds-r-md); cursor: pointer;
+}
+.ap-tema > span:last-child, .ap-fuente span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-tema[aria-checked="true"], .ap-fuente[aria-checked="true"] { border-color: var(--ds-acento); box-shadow: 0 0 0 1px var(--ds-acento); }
+.ap-fuente strong { font-size: 22px; font-weight: 600; }
+.ap-mini { display: flex; flex-direction: column; gap: 4px; padding: 8px; height: 44px; border-radius: 6px; border: 1px solid var(--ds-borde-2); }
+.ap-mini i { height: 4px; border-radius: 2px; width: 70%; }
+.ap-mini i:first-child { width: 45%; }
+.ap-mini i:last-child { width: 90%; }
+html.ds .ap-card .tema-preview { margin: 14px 0 10px; background: var(--ds-bg); border-color: var(--ds-borde); border-radius: var(--ds-r-md); }
+.ap-personalizar summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ds-texto); }
+.ap-personalizar summary em { margin-left: 8px; font-style: normal; font-weight: 400; color: var(--ds-texto-2); }
+.ap-grupo { border: 1px solid var(--ds-borde); border-radius: var(--ds-r-md); margin: 12px 0; padding: 4px 12px 8px; }
+.ap-grupo legend { padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--ds-texto-2); }
+.ap-color { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 5px 0; font-size: 12.5px; color: var(--ds-texto); }
+.ap-color > span { margin-right: auto; }
+.ap-color input[type="color"] { width: 32px; height: 30px; padding: 2px; background: var(--ds-bg); border: 1px solid var(--ds-borde-2); border-radius: 6px; cursor: pointer; }
+.ap-color input[type="text"] { width: 86px; padding: 6px 8px; font: 12px Consolas, monospace; color: var(--ds-texto); background: var(--ds-bg); border: 1px solid var(--ds-borde-2); border-radius: 6px; }
+.ap-acento { margin-top: 12px; }
+.ap-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ap-rango { display: grid; grid-template-columns: 90px 1fr 48px; align-items: center; gap: 10px; padding: 6px 0; font-size: 12.5px; color: var(--ds-texto); }
+.ap-rango output { color: var(--ds-texto-2); text-align: right; }
+.ds-preview-puntos { display: flex; gap: 6px; }
+.ds-preview-puntos b { width: 8px; height: 8px; border-radius: 50%; background: var(--ds-ok); }
+.ds-preview-puntos b:nth-child(2) { background: var(--ds-aviso); }
+.ds-preview-puntos b:nth-child(3) { background: var(--ds-error); }
+
+/* Filas limpias: agentes y proveedores de IA */
+.filas-limpias { border: 1px solid var(--ds-borde); border-radius: var(--ds-r-lg); background: var(--ds-s2); margin-bottom: 14px; padding: 2px 14px; color: var(--ds-texto); font-size: 13px; }
+.fila-limpia { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 0; }
+.fila-limpia + .fila-limpia { border-top: 1px solid var(--ds-borde); }
+.fila-txt { display: flex; flex-direction: column; margin-right: auto; }
+.fila-txt small { color: var(--ds-texto-2); font-size: 12px; }
+.pill { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--ds-borde-2); color: var(--ds-texto-2); }
+.pill::before { content: '● '; }
+.pill-listo { color: var(--ds-ok); }
+.pill-instalado { color: var(--ds-aviso); }
+.ag-dialogo { margin: auto; width: min(92vw, 460px); padding: 20px; color: var(--ds-texto); background: var(--ds-menu); border: 1px solid var(--ds-borde-2); border-radius: var(--ds-r-lg); }
+.ag-dialogo::backdrop { background: rgba(0, 0, 0, 0.55); }
+.ag-dialogo h3 { margin: 0 0 8px; font-size: 15px; }
+.ag-dialogo p { font-size: 12.5px; color: var(--ds-texto-2); }
+.ag-dialogo code { display: block; margin: 10px 0 16px; padding: 10px; font-size: 12px; background: var(--ds-bg); border-radius: 6px; overflow-wrap: anywhere; user-select: text; }
+.ag-acciones { display: flex; justify-content: flex-end; gap: 8px; }
+html.ds .api-grid { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--ds-borde); border-radius: var(--ds-r-md); overflow: hidden; }
+html.ds .api-grid .tarjeta-api { border: 0; border-radius: 0; }
+html.ds .api-grid .tarjeta-api + .tarjeta-api { border-top: 1px solid var(--ds-borde); }
+
+/* Popover «Uso» */
+html.ds .header-derecha { position: relative; }
+.uso-boton { padding: 6px 14px; font: inherit; font-size: 12.5px; color: var(--ds-texto); background: var(--ds-s2); border: 1px solid var(--ds-borde-2); border-radius: 999px; cursor: pointer; }
+.uso-boton:hover, .uso-boton[aria-expanded="true"] { background: var(--ds-s3); }
+.uso-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: min(320px, 90vw); max-height: 70vh; overflow-y: auto;
+  padding: 14px; text-align: left; font-size: 12.5px; color: var(--ds-texto);
+  background: var(--ds-menu); border: 1px solid var(--ds-borde-2); border-radius: var(--ds-r-lg); box-shadow: var(--ds-sombra);
+}
+.uso-pop h4 { margin: 4px 0 8px; font-size: 11.5px; color: var(--ds-texto-2); }
+.uso-pop * + h4 { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ds-borde); }
+.uso-fila { margin-bottom: 12px; }
+.uso-fila small, .uso-nota { display: block; margin: 4px 0 0; font-size: 11.5px; color: var(--ds-texto-2); }
+.uso-cab { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+
+/* Las ventanas con lienzo o marca propia (cerebro, WhatsApp, teléfono) siguen oscuras. */
+html.ds-claro { --ds-hundir: 0.22; }
+html.ds-claro .panel:is(.panel-cerebro, .panel-whatsapp, .panel-telefono, .panel-periodico) {
+  --tinta: 255,255,255; --fondo-rgb: 14,14,16; --ds-mezcla: 0%; --ds-hundir: 1;
+  --ds-acento-texto: var(--ds-acento);
+  --ds-bg: #0f0f11; --ds-s1: #141416; --ds-s2: #19191c; --ds-s3: #222226; --ds-s4: #2b2b30; --ds-menu: #1e1e22;
+  --ds-borde: #26262b; --ds-borde-2: #34343a; --ds-texto: #ececef; --ds-texto-2: #a3a3ad; --ds-texto-3: #84848e;
+  --bg: var(--ds-bg); --panel: var(--ds-s2); --surface: var(--ds-s2); --surface-hover: var(--ds-s3); --surface-active: var(--ds-s4);
+  --border: var(--ds-borde); --border-light: var(--ds-borde-2); --text: var(--ds-texto); --text-secondary: var(--ds-texto-2); --text-muted: var(--ds-texto-3);
+  color: var(--ds-texto);
+}
+
+@media (max-width: 900px) {
+  .ap-cols { grid-template-columns: minmax(0, 1fr); }
+  .ap-vista { position: static; order: -1; }
+  html.ds .ds-preview { min-height: 180px; }
+}
+@media (max-width: 780px) {
+  html.ds .cfg-buscar { width: 140px; margin-right: 6px; }
+  html.ds .cab-textos p { display: none; }
+}
+
+/* Claro: negritas y avisos heredados que venían en blanco o rosa pálido */
+html.ds-claro :is(.seccion-integracion, .panel-reset, .cfg-card-peligro) :is(b, strong) { color: var(--ds-texto); }
+html.ds-claro :is(.panel-reset, .cfg-card-peligro) span { color: var(--ds-texto-2); }
+html.ds-claro :is(.panel-reset, .cfg-card-peligro) span b { color: var(--ds-texto); }
+
+/* ---- Segmentados y vista previa de Apariencia ---- */
+.ds-segmentado {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--ds-r-sm, 8px);
+  background: var(--ds-bg, #0e0e0e);
+  border: 1px solid var(--ds-borde-2, rgba(255,255,255,.15));
+}
+.ds-segmentado button {
+  border: 0;
+  border-radius: 5px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--ds-texto-2, #888);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.ds-segmentado button:hover { color: var(--ds-texto, #e8e8e8); }
+.ds-segmentado button[aria-checked="true"] {
+  background: var(--ds-s4, rgba(255,255,255,.12));
+  color: var(--ds-texto, #fff);
+  box-shadow: inset 0 0 0 1px var(--ds-acento-borde, rgba(255,255,255,.25));
+}
+.ds-preview {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  min-height: 260px;
+  border-radius: var(--ds-r-md, 12px);
+  overflow: hidden;
+  border: 1px solid var(--ds-borde-2, rgba(255,255,255,.15));
+  background: var(--ds-bg, #0e0e0e);
+}
+.ds-preview-lado {
+  background: var(--ds-s1, #111);
+  border-right: 1px solid var(--ds-borde, rgba(255,255,255,.08));
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px;
+}
+.ds-preview-lado i { width: 14px; height: 14px; border-radius: 4px; background: var(--ds-s4, #333); }
+.ds-preview-lado i.on { background: var(--ds-acento, #0ff); }
+.ds-preview-main { display: flex; flex-direction: column; gap: 8px; padding: 12px; font-size: 11.5px; font-family: var(--ds-font-chat, inherit); }
+.ds-preview-burbuja {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--ds-s2, #1a1a1a);
+  border: 1px solid var(--ds-borde, rgba(255,255,255,.08));
+  color: var(--ds-texto, #eee);
+}
+.ds-preview-burbuja.yo { align-self: flex-end; background: var(--ds-s4, #2a2a2a); }
+.ds-preview-entrada { margin-top: auto; display: flex; gap: 6px; }
+.ds-preview-entrada span { flex: 1; height: 24px; border-radius: 6px; border: 1px solid var(--ds-acento-borde, #555); background: var(--ds-s1, #111); }
+.ds-preview-entrada b { width: 24px; height: 24px; border-radius: 6px; background: var(--ds-acento, #fff); }
+.ds-preview-estado {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; letter-spacing: 1.5px; color: var(--ds-acento-texto);
+}
+.ds-preview-estado::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+@media (max-width: 900px) { html.ds .ds-preview { min-height: 180px; } html.ds .cfg-menu .cfg-menu-titulo { display: none; } }
+
+/* Inicio de Configuración: solo las tarjetas, sin menú lateral */
+html.ds .cfg-layout.en-inicio { grid-template-columns: minmax(0, 1fr); }
+html.ds .cfg-layout.en-inicio .cfg-menu { display: none; }
+#spotifyOverlay [data-sp] svg { width: 20px; height: 20px; display: block; margin: 0 auto; fill: currentColor; }

@@ -315,8 +315,10 @@ def computer_control(parameters: dict, response=None, player=None, hint_hwnd=Non
         # Para borrar una línea en consola lo correcto es Ctrl+U / Esc.
         en_consola = _es_consola(parameters.get("hint_hwnd"))
         if clear_first and not en_consola:
-            pyautogui.hotkey("ctrl", "a")
-            time.sleep(0.05)
+            from actions.text_input import campo_corto
+            if campo_corto():   # nunca en el cuerpo de un documento: Ctrl+A + escribir lo borraba entero
+                pyautogui.hotkey("ctrl", "a")
+                time.sleep(0.05)
         elif clear_first and en_consola:
             # Vaciar la línea actual sin insertar caracteres de control.
             # Esc limpia la línea en conhost; Ctrl+U hace lo mismo en shells

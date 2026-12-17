@@ -36,3 +36,4 @@ uso_modelos.json
 
 # cursor de un pack de terceros: solo local (sin él, VIERNES usa su flecha neón)
 nucleo_jarvis/assets/cursor/
+nucleo_jarvis/config/fondo_ui.txt

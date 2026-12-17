@@ -104,18 +104,22 @@ class Registro:
                         r = await asyncio.wait_for(h.fn(args), timeout=tope)
                     else:
                         loop = asyncio.get_running_loop()
-                        r = await asyncio.wait_for(loop.run_in_executor(_EJECUTOR, h.fn, args), timeout=tope)
+                        r = await asyncio.wait_for(loop.run_in_executor(_EJECUTOR, entrada.con_turno, turno_entrada,
+                                                                        h.fn, args), timeout=tope)
                     resultado = str(r if r is not None else "Hecho.")
                     # El candado sigue puesto mientras se comprueba: si no, un «abre X» repetido abría otra instancia
                     # antes de que apareciera la ventana de la primera.
                     estado, motivo = await asyncio.get_running_loop().run_in_executor(
                         _EJECUTOR, verificar.verificar, real, rargs, resultado)
                     resultado = verificar.texto(estado, motivo, resultado)
-                    self._turno[firma] = resultado
+                    if estado not in ("FAILED", "CANCELLED", "TIMEOUT") and not resultado.lstrip().startswith(
+                            ("[NO PUDE]", "[ELEGIR]", "[ERROR]", "[CANCELADO]", "[OCUPADO]")):
+                        self._turno[firma] = resultado      # solo los éxitos: un fallo cacheado impedía reintentar
         except _Ocupado as e:
             resultado = str(e)
         except asyncio.TimeoutError:
-            resultado = f"[ERROR] {nombre} tardó demasiado y se canceló. Díselo al usuario en una frase."
+            resultado = (f"[ERROR] {nombre} tardó demasiado y se canceló. Puede que el efecto haya llegado tarde "
+                         "(p. ej. la música empezó igual): compruébalo antes de reintentar y díselo al usuario en una frase.")
         except Exception as e:                      # la respuesta al modelo es SIEMPRE obligatoria
             if type(e).__name__ == "FailSafeException":     # «para» cortó el mouse (entrada.conectar_parar)
                 resultado = "[CANCELADO] El usuario pidió parar: la acción se detuvo a medias. No digas que está hecha."
