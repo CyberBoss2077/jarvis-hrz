@@ -666,9 +666,6 @@ class Motor:
             if elegido == "":                      # el usuario eligió Gemini Live a propósito
                 return ""
             prov = str(elegido or "")
-            # Sin elección, o la elegida sin clave: Groq (gratis y el más rápido) si tiene clave.
-            if (not prov or (prov != "chatgpt" and not get_keys(prov, cfg))) and get_keys("groq", cfg):
-                return "groq"
             if prov == "chatgpt":                  # sin API key: usa la sesión de Codex del usuario
                 import shutil
                 return prov if shutil.which("codex") else ""
@@ -739,13 +736,13 @@ class Motor:
             self._log(f"[CEREBRO] {prov} falló: {err[:300]}")
             metricas.registrar("cerebro_error", prov=prov, motivo=err[:300])     # el uso lo anota proveedores.pedir
             # "HTTP 40x" y no "40x": los contadores de tokens de un 429 traen esas cifras sueltas.
-            if any(c in err for c in ("HTTP 401", "HTTP 402", "HTTP 403", "Incorrect API key", "invalid_api_key",
+            if any(c in err for c in ("HTTP 401", "HTTP 402", "HTTP 403", "HTTP 429", "Incorrect API key", "invalid_api_key",
                                       "insufficient_quota")):
                 # Clave mala o sin saldo: no tiene caso reintentar en cada frase. Se avisa una vez y contesta Gemini
                 # hasta que se cambie la clave o el modelo en Configuración.
                 self._aplicar_cerebro("")
                 nombre = proveedores.NOMBRES.get(prov, prov)
-                motivo = "no tiene saldo" if ("quota" in err or "HTTP 402" in err) else "rechazó la API key"
+                motivo = ("se quedó sin cuota por hoy" if "HTTP 429" in err else "no tiene saldo" if ("quota" in err or "HTTP 402" in err) else "rechazó la API key")
                 import json as _json
                 self.ui._eval_js("window.mostrarToast && mostrarToast(" + _json.dumps(
                     f"{nombre} {motivo}. Mientras, VIERNES conversa con Gemini Live. OpenAI necesita una clave sk- de platform.openai.com (tu cuenta de ChatGPT o Codex no sirve como clave).")
