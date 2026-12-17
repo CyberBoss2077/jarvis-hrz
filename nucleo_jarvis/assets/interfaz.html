@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" class="ds">
 <head>
+<script src="fps.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <!-- Evitar que WebView2 sirva versiones cacheadas de HTML/CSS/JS -->
@@ -885,6 +886,7 @@
             <h3 class="cfg-seccion-titulo">Agentes</h3>
             <p class="cfg-seccion-desc">IAs de código y modelos locales de esta PC. Instalar abre una terminal visible con el comando oficial.</p>
           </div>
+          <div id="agUso" class="ag-uso"></div>
           <div id="agLista" class="filas-limpias" aria-live="polite"></div>
           <button type="button" class="ap-btn" id="agRevisar">Volver a revisar</button>
           <dialog id="agDialogo" class="ag-dialogo" aria-labelledby="agNombre">

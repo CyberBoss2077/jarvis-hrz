@@ -266,6 +266,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // La navegación vive en interfaz.html: aquí solo se reacciona a la sección visible.
   document.addEventListener('cfg:seccion', function (e) {
+    if (e.detail === 'agentes') pintarPlanes($('agUso'));
     menu.parentNode.classList.toggle('en-inicio', e.detail === 'inicio');
     if (e.detail === 'inicio') pintarInicio();
     if (e.detail === 'apariencia') {
@@ -405,18 +406,33 @@ document.addEventListener('DOMContentLoaded', function () {
     var planes = (r && r.planes) || [];
     if (!planes.length) cont.appendChild(el('p', 'uso-nota', 'Sin dato de Claude Code ni Codex en esta PC.'));
     planes.forEach(function (p) {
-      cont.appendChild(el('strong', '', p.nombre));
-      p.ventanas.forEach(function (v) {
-        var fila = el('div', 'uso-fila'), cab = el('div', 'uso-cab'), barra = el('div', 'uso-barra'), i = el('i');
-        cab.append(el('span', '', v.nombre), el('span', '', v.restante + '% restante'));
+      var caja = el('div', 'plan');
+      p.ventanas.forEach(function (v, n) {
+        var poco = v.restante <= 10, barra = el('div', 'uso-barra'), i = el('i');
         i.style.width = v.restante + '%';
         barra.appendChild(i);
-        fila.append(cab, barra);
-        if (v.reinicia) fila.appendChild(el('small', '', 'Se reinicia: ' + v.reinicia));
-        cont.appendChild(fila);
+        var fila = el('div', 'plan-fila' + (poco ? ' poco' : ''));
+        fila.append(el('strong', '', n ? '' : p.nombre), el('span', '', v.nombre), barra,
+          el('b', '', v.restante + '%'), el('small', '', v.reinicia || ''));
+        caja.appendChild(fila);
       });
+      cont.appendChild(caja);
     });
   }
+
+  // El porcentaje siempre a la vista en el botón de la cabecera.
+  async function rotularUso() {
+    if (document.hidden) return;
+    var r = await llamar('get_planes');
+    var partes = ((r && r.planes) || []).map(function (p) {
+      var v = p.ventanas[p.ventanas.length - 1];
+      return p.nombre.split(' ')[0] + ' ' + v.restante + '%';
+    });
+    if (partes.length) $('btnUso').textContent = partes.join(' · ');
+  }
+  window.addEventListener('pywebviewready', rotularUso);
+  setTimeout(rotularUso, 4000);
+  setInterval(rotularUso, 600000);
 
   function cerrarUso() { pop.hidden = true; boton.setAttribute('aria-expanded', 'false'); }
   boton.addEventListener('click', function () {

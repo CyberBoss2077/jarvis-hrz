@@ -934,3 +934,16 @@ html.ds-claro :is(.panel-reset, .cfg-card-peligro) span b { color: var(--ds-text
 html.ds .cfg-layout.en-inicio { grid-template-columns: minmax(0, 1fr); }
 html.ds .cfg-layout.en-inicio .cfg-menu { display: none; }
 #spotifyOverlay [data-sp] svg { width: 20px; height: 20px; display: block; margin: 0 auto; fill: currentColor; }
+
+/* Sin GPU el desenfoque lo calcula el procesador y es lo más caro de pintar */
+*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* Uso restante: agente · ventana · barra · % · reinicio */
+.plan { padding: 10px 0; border-bottom: 1px solid var(--ds-borde); }
+.plan-fila { display: grid; grid-template-columns: 92px 52px minmax(50px,1fr) 38px minmax(0,96px); gap: 8px; align-items: center; padding: 3px 0; font-size: 12px; }
+.plan-fila b { text-align: right; }
+.plan-fila small { color: var(--ds-texto-3); text-align: right; }
+.plan-fila.poco b, .plan-fila.poco small { color: var(--ds-aviso); }
+.plan-fila.poco .uso-barra i { background: var(--ds-aviso); }
+html.ds .uso-pop { min-width: min(400px, 92vw); }
+.ag-uso { margin-bottom: 14px; }

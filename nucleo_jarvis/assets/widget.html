@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" class="ds" data-diseno="clasico">
 <head>
+<script src="fps.js"></script>
 <meta charset="UTF-8" />
 <title>VIERNES</title>
 <style>
@@ -449,6 +450,7 @@
   html[data-diseno="holograma"] .halo { opacity: .9; inset: -6px; }
   html[data-diseno="holograma"] .btn { z-index: 1; background: rgba(var(--jc), .14); border-radius: 50%; }
 
+  *, *::before, *::after { backdrop-filter: none !important; }
 </style>
 <!-- Estilo Grafito (fase 1). Para volver al aspecto anterior basta quitar class="ds" de <html>. -->
 <link rel="stylesheet" href="widget_ds.css?v=20261216e">

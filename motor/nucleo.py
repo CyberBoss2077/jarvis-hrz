@@ -288,6 +288,10 @@ class Motor:
         txt = persona.construir(self.cfg, mapa_pantallas=mapa, perfil=ficha, ubicacion=self._ubicacion_guardada())
         if getattr(self, "_cerebro", ""):
             txt += CEREBRO_GEMINI
+        txt += ("\n\nCONVERSACIÓN: platica como un compañero brillante, al estilo Jarvis. Sigue el hilo y usa lo "
+                "ya dicho; opina con criterio, anticipa el siguiente paso y, si ayuda, cierra con una pregunta corta. "
+                "Contesta breve salvo que pidan detalle. Antes de decir que no puedes, revisa tus herramientas; "
+                "si algo falla, di qué falló e intenta otro camino.")
         decl = self.registro.declaraciones()
         mem_decl = [d for d in decl if d.get("name") in HERRAMIENTAS_MEMORIA]
         self._log(f"[PERSONA] prompt ~{persona.tokens_aprox(txt)} tokens (ficha ~{persona.tokens_aprox(ficha)}); "

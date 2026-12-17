@@ -22,7 +22,6 @@ from typing import Callable, Optional
 
 import numpy as np
 import sounddevice as sd
-from scipy.signal import resample_poly
 
 SR_MIC = 16000
 SR_OUT = 24000
