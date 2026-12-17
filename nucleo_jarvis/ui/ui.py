@@ -960,7 +960,7 @@ class _Api:
         try:
             from core.proveedores import PROVEEDORES
             provider = str(provider or "")
-            if provider and provider not in PROVEEDORES:
+            if provider and provider != "chatgpt" and provider not in PROVEEDORES:
                 return {"ok": False, "error": "Proveedor inválido."}
             cfg = _leer_cfg()
             cfg["cerebro_conversacion"] = provider
@@ -1564,7 +1564,9 @@ class _Api:
     def get_planes(self, forzar=False):
         try:
             from core import uso_planes
-            return {"ok": True, "planes": uso_planes.planes(bool(forzar))}
+            from core.proveedores import LIMITES, NOMBRES
+            extra = [{"nombre": NOMBRES.get(p, p), "ventanas": [{"nombre": "Cuota", **v}]} for p, v in LIMITES.items()]
+            return {"ok": True, "planes": uso_planes.planes(bool(forzar)) + extra}
         except Exception as e:
             return {"ok": False, "error": str(e)}
 

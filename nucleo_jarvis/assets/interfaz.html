@@ -3347,12 +3347,15 @@
       ['mistral', 'Mistral', 'https://console.mistral.ai/api-keys'],
       ['anthropic', 'Anthropic (Claude)', 'https://console.anthropic.com/settings/keys'],
       ['cohere', 'Cohere', 'https://dashboard.cohere.com/api-keys'],
+      ['nvidia', 'NVIDIA (gratis)', 'https://build.nvidia.com/settings/api-keys'],
       ['local', 'Modelos locales', 'https://ollama.com/download']
     ];
     (function _crearTarjetasExtra() {
       const grid = document.querySelector('.api-grid');
       const sel = document.getElementById('cfgProveedorTexto');
       const selCerebro = document.getElementById('cfgCerebro');
+      [[sel, 'openrouter', 'OpenRouter (tiene modelos gratis)'], [selCerebro, 'openrouter', 'OpenRouter (tiene modelos gratis)'],
+       [selCerebro, 'chatgpt', 'ChatGPT (tu cuenta, vía Codex, sin key)']].forEach(([s, v, t]) => { if (s) s.add(new Option(t, v)); });
       _API_EXTRA.forEach(([id, nombre, enlace]) => {
         const local = id === 'local';
         _API_PROVEEDORES[id] = {

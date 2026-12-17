@@ -368,25 +368,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   async function pintarUso() {
     pop.textContent = 'Cargando...';
-    var u = await llamar('get_model_usage', 30), a = await llamar('get_actividad');
+    var a = await llamar('get_actividad');
     pop.textContent = '';
     var planes = el('div');
     pop.appendChild(planes);
     pintarPlanes(planes);
-    pop.appendChild(el('h4', '', 'Uso · últimos 30 días'));
-    var provs = (u && u.proveedores) || [];
-    var max = Math.max.apply(null, provs.map(function (p) { return p.entrada + p.salida; }).concat(1));
-    if (!provs.length) pop.appendChild(el('p', 'uso-nota', u ? 'Sin dato: todavía no hay uso registrado.' : 'Sin dato.'));
-    provs.forEach(function (p) {
-      var fila = el('div', 'uso-fila'), cab = el('div', 'uso-cab'), total = p.entrada + p.salida;
-      cab.append(el('strong', '', (u.nombres && u.nombres[p.proveedor]) || p.proveedor), el('span', '', fmt(total) + ' tokens'));
-      var barra = el('div', 'uso-barra'), i = el('i');
-      i.style.width = (100 * total / max).toFixed(1) + '%';
-      barra.appendChild(i);
-      fila.append(cab, barra, el('small', '', 'Hoy ' + fmt(p.hoy) + ' · ' + fmt(p.llamadas) + ' llamadas'));
-      pop.appendChild(fila);
-    });
-    if (provs.length) pop.appendChild(el('p', 'uso-nota', 'Las barras comparan proveedores entre sí; no son tu cuota.'));
     if (!a) return;
     pop.appendChild(el('h4', '', 'Conectores'));
     a.conectores.forEach(function (c) {
@@ -421,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Los de API key no publican cuánto queda: se enseña lo gastado.
     var u = await llamar('get_model_usage', 30);
     ((u && u.proveedores) || []).forEach(function (p) {
-      if (p.proveedor === 'claude' || p.proveedor === 'codex') return;
+      if (/claude|codex/.test(p.proveedor) || !(p.entrada + p.salida)) return;
       var fila = el('div', 'plan uso-cab');
       fila.append(el('strong', 'con-ico ico-' + p.proveedor, ((u.nombres && u.nombres[p.proveedor]) || p.proveedor)),
         el('span', '', 'hoy ' + fmt(p.hoy) + ' · 30 días ' + fmt(p.entrada + p.salida) + ' tokens'));

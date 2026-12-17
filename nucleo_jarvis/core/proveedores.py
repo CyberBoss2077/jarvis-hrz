@@ -27,12 +27,14 @@ PROVEEDORES = {
     "mistral":  ("https://api.mistral.ai/v1", ("mistral-small-latest", "mistral-medium-latest")),
     "anthropic": ("https://api.anthropic.com/v1", ("haiku", "sonnet")),
     "cohere":   ("https://api.cohere.ai/compatibility/v1", ("command-a-plus", "command-a", "command")),
+    "nvidia":   ("https://integrate.api.nvidia.com/v1", ("llama-3.3-70b-instruct", "instruct")),
+    "openrouter": ("https://openrouter.ai/api/v1", (":free",)),
     "local":    ("http://localhost:11434/v1", ()),
 }
 ORDEN = tuple(PROVEEDORES)
 NOMBRES = {"openai": "OpenAI", "xai": "xAI (Grok)", "deepseek": "DeepSeek", "groq": "Groq",
            "mistral": "Mistral", "anthropic": "Anthropic (Claude)", "cohere": "Cohere",
-           "local": "Modelo local", "gemini": "Gemini", "openrouter": "OpenRouter"}
+           "local": "Modelo local", "nvidia": "NVIDIA", "chatgpt": "ChatGPT", "gemini": "Gemini", "openrouter": "OpenRouter"}
 # Los que ven imágenes con su modelo por defecto. Local depende del modelo cargado: se intenta.
 VISION = ("openai", "xai", "mistral", "anthropic", "local")
 # Cohere no lista modelos en la capa de compatibilidad: se usa su API propia.
@@ -45,6 +47,21 @@ _NO_CHAT = ("embed", "tts", "whisper", "audio", "realtime", "image", "dall",
 
 _modelo_elegido: dict[tuple[str, str], str] = {}
 _en_pausa: dict[tuple[str, str], tuple[float, str]] = {}   # (prov, clave) con 429 -> (hasta cuándo, motivo)
+
+
+# Cuota restante que publica el propio proveedor en sus cabeceras (Groq, OpenAI...). Vacío hasta la primera llamada.
+LIMITES: dict[str, dict] = {}
+
+
+def _anotar_limite(url: str, cabeceras) -> None:
+    prov = next((p for p, (base, _) in PROVEEDORES.items() if url.startswith(base)), "")
+    try:
+        tope = float(cabeceras.get("x-ratelimit-limit-requests"))
+        queda = float(cabeceras.get("x-ratelimit-remaining-requests"))
+        LIMITES[prov] = {"restante": max(0, min(100, round(100 * queda / tope))),
+                         "reinicia": "en " + str(cabeceras.get("x-ratelimit-reset-requests") or "?")}
+    except (TypeError, ValueError, ZeroDivisionError, AttributeError):
+        pass
 
 
 def _cfg() -> dict:
@@ -80,6 +97,7 @@ def _peticion(url: str, clave: str, datos: dict | None, timeout: float) -> dict:
         url, headers=cab, method="POST" if datos is not None else "GET",
         data=json.dumps(datos).encode("utf-8") if datos is not None else None)
     with urllib.request.urlopen(req, timeout=timeout) as r:
+        _anotar_limite(url, getattr(r, "headers", None))
         return json.loads(r.read().decode("utf-8"))
 
 

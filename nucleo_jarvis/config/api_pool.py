@@ -45,7 +45,7 @@ _FIELDS = {
     # Proveedores con API compatible con OpenAI (core/proveedores.py).
     # En "local" cada entrada es la dirección del servidor, no una clave.
     **{p: (f"{p}_api_keys", f"{p}_api_key")
-       for p in ("openai", "xai", "deepseek", "groq", "mistral", "anthropic", "cohere", "local")},
+       for p in ("openai", "xai", "deepseek", "groq", "mistral", "anthropic", "cohere", "nvidia", "local")},
 }
 
 # Índice de la clave activa por proveedor. Avanza al rotar.

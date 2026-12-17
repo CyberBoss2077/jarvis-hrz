@@ -147,6 +147,21 @@ CEREBRO_REGLAS = (
     "las hizo VIERNES (vienen entre corchetes) y nunca digas que vas a llamar a una herramienta."
 )
 
+PAGINAS_IA = {"groq": "https://console.groq.com/keys", "nvidia": "https://build.nvidia.com/settings/api-keys",
+              "openrouter": "https://openrouter.ai/keys", "gemini": "https://aistudio.google.com/apikey",
+              "openai": "https://platform.openai.com/api-keys", "ollama": "https://ollama.com/download",
+              "lmstudio": "https://lmstudio.ai"}
+DECL_CONFIGURAR = {
+    "name": "configurar_ia",
+    "description": "Ayuda al usuario a conectar modelos de IA: ver cuáles hay, abrir la página para sacar una clave "
+                   "o cambiar el modelo con el que conversas.",
+    "parameters": {"type": "OBJECT", "properties": {
+        "accion": {"type": "STRING", "enum": ["estado", "abrir_registro", "elegir"]},
+        "proveedor": {"type": "STRING", "description": "groq, nvidia, openrouter, gemini, openai, chatgpt, "
+                                                       "local, ollama o lmstudio"}}, "required": ["accion"]},
+}
+
+
 def _por_codex(sistema: str, mensaje: str, historial: list) -> str:
     """Respaldo cuando el proveedor con API falla: `codex exec` en solo lectura y en una carpeta vacía."""
     import shutil
@@ -561,6 +576,7 @@ class Motor:
         # Puente a Claude Code / Codex (motor/puente_ia.py): trabajos de código y proyectos, en segundo plano.
         self._pia_ult: Optional[dict] = None
         self._pia_ocupado = False
+        self.registro.registrar(Herramienta("configurar_ia", DECL_CONFIGURAR, self._tool_configurar, timeout_s=20.0))
         self.registro.registrar(Herramienta("puente_ia", DECL_PUENTE, self._tool_puente, timeout_s=20.0))
         self.registro.registrar(Herramienta("mostrar_pantalla_en_telefono", DECL_PANTALLA_TEL,
                                             self._tool_pantalla_telefono, timeout_s=15.0))
@@ -633,6 +649,9 @@ class Motor:
             from config.api_pool import get_keys
             cfg = read_config() or {}
             prov = str(cfg.get("cerebro_conversacion") or "")
+            if prov == "chatgpt":                  # sin API key: usa la sesión de Codex del usuario
+                import shutil
+                return prov if shutil.which("codex") else ""
             return prov if prov and get_keys(prov, cfg) else ""
         except Exception:
             return ""
@@ -652,6 +671,30 @@ class Motor:
             self._log("[CEREBRO] La conversación vuelve a Gemini Live.")
         return True
 
+    def _tool_configurar(self, args: dict) -> str:
+        import shutil
+        import webbrowser
+        from core import proveedores
+        accion = str(args.get("accion") or "estado")
+        prov = str(args.get("proveedor") or "").lower()
+        if accion == "abrir_registro":
+            if prov not in PAGINAS_IA:
+                return "[ERROR] No tengo la página de ese proveedor. Opciones: " + ", ".join(PAGINAS_IA)
+            webbrowser.open(PAGINAS_IA[prov])
+            return (f"Abrí la página de {prov}. Que el usuario cree la clave y la pegue él mismo en Configuración > "
+                    "Modelo de IA (nunca que la dicte ni la pegue en el chat). Ollama y LM Studio se instalan en "
+                    "Configuración > Agentes.")
+        if accion == "elegir":
+            api = getattr(self.ui, "_api", None)
+            listo = prov in ("", "gemini") or prov in proveedores.configurados() or (prov == "chatgpt" and shutil.which("codex"))
+            if api is None or not listo:
+                return f"[ERROR] «{prov}» aún no está listo: falta su clave o instalarlo."
+            threading.Timer(6.0, api.set_conversation_model, ["" if prov == "gemini" else prov]).start()
+            return "Cambio hecho: en unos segundos me reconecto. Avísale en una frase."
+        return ("Con clave: " + (", ".join(proveedores.configurados()) or "ninguno") + ". ChatGPT vía Codex: "
+                + ("disponible" if shutil.which("codex") else "no instalado") + ". Conversación actual: "
+                + (self._cerebro or "Gemini Live") + ". Gratis con registro: groq, nvidia, openrouter, gemini.")
+
     def _tool_cerebro(self, args: dict) -> str:
         from core import proveedores
         mensaje = str(args.get("mensaje") or "").strip()
@@ -659,8 +702,13 @@ class Motor:
             return "[ERROR] Falta lo que dijo el usuario."
         sistema = self._prompt().replace(CEREBRO_GEMINI, "") + CEREBRO_REGLAS
         try:
-            texto = proveedores.chat(self._cerebro, sistema, mensaje, 800,
-                                     historial=self._hist_cerebro[-12:], tarea="conversacion")
+            if self._cerebro == "chatgpt":
+                texto = _por_codex(sistema, mensaje, self._hist_cerebro[-12:])
+                if not texto:
+                    raise RuntimeError("Codex no contestó (¿sesión iniciada? prueba «codex login»)")
+            else:
+                texto = proveedores.chat(self._cerebro, sistema, mensaje, 800,
+                                         historial=self._hist_cerebro[-12:], tarea="conversacion")
         except Exception as e:
             prov, err = self._cerebro, str(e)
             self._log(f"[CEREBRO] {prov} falló: {err[:300]}")
