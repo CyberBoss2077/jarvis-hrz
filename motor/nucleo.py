@@ -662,7 +662,13 @@ class Motor:
             from config.paths import read_config
             from config.api_pool import get_keys
             cfg = read_config() or {}
-            prov = str(cfg.get("cerebro_conversacion") or "")
+            elegido = cfg.get("cerebro_conversacion")
+            if elegido == "":                      # el usuario eligió Gemini Live a propósito
+                return ""
+            prov = str(elegido or "")
+            # Sin elección, o la elegida sin clave: Groq (gratis y el más rápido) si tiene clave.
+            if (not prov or (prov != "chatgpt" and not get_keys(prov, cfg))) and get_keys("groq", cfg):
+                return "groq"
             if prov == "chatgpt":                  # sin API key: usa la sesión de Codex del usuario
                 import shutil
                 return prov if shutil.which("codex") else ""
